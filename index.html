@@ -6,7 +6,7 @@
   <title>Banking demo | Grandcrest Credit Union</title>
   <meta name="description" content="Explore the Grandcrest Credit Union banking demo, online accounts, membership, and support.">
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./site.css">
+  <link rel="stylesheet" href="./site.css?v=branch-support">
   <script>
     const callback = new URLSearchParams(location.hash.slice(1));
     if (callback.has('access_token') || callback.has('error_code')) {
@@ -16,7 +16,7 @@
     }
   </script>
 </head>
-<body>
+<body id="top">
   <div class="banner">Banking demo · All balances and transfers are simulated.</div>
   <header class="mast"><div class="wrap">
     <a class="wordmark" href="./index.html"><img src="./brand.svg" width="44" height="44" alt=""><span>Grandcrest<small>Credit Union</small></span></a>
@@ -29,12 +29,21 @@
         <p>Explore everyday banking and try a demo account. View your balance, request transfers, and follow each request from submission to review.</p>
         <div class="actions"><a class="button light" href="./membership.html">Explore membership</a><a class="button outline" href="./banking.html">Sign in</a></div>
       </div>
-      <div class="hero-art"><div class="preview-card"><div class="card-head"><p>Example dashboard</p><img src="./brand.svg" width="44" height="44" alt=""></div><strong>$2,450.00</strong><p>Illustrative balance · Demo USD</p></div></div>
+      <div class="hero-art"><img src="./branch-conversation.jpg" width="1536" height="1024" fetchpriority="high" alt="A credit union adviser and a member talking in front of a Grandcrest Credit Union wall sign."></div>
     </div></section>
     <section class="section"><div class="wrap"><h2>Explore Grandcrest</h2><div class="tiles"><article class="tile"><h3>Accounts</h3><p>See how your demo balance, account number, and activity fit together.</p><a href="./accounts.html">Explore accounts</a></article><article class="tile"><h3>Lending</h3><p>Learn how common loan types work and what to compare.</p><a href="./loans.html">Explore lending</a></article><article class="tile"><h3>Membership</h3><p>Learn how to register and confirm your email to start using the demo.</p><a href="./membership.html">Get started</a></article></div></div></section>
     <section class="section soft"><div class="wrap split">
       <div><h2>From sign-up to your first transfer</h2><p>Start at zero and use your dashboard to track each demo transaction.</p><div class="actions"><a class="button " href="./banking.html">Open online banking</a></div></div>
       <ol class="steps"><li>Create an account and confirm your email.</li><li>Find your account number on your dashboard.</li><li>Enter another demo member’s account number to submit a transfer for review.</li></ol>
+    </div></section>
+    <section class="section home-support" aria-labelledby="home-support-heading"><div class="wrap home-support-grid">
+      <div><h2 id="home-support-heading">How can we help?</h2><p>Find an answer below or send a private message to Grandcrest support.</p><a class="text-link" href="./support.html">Browse the help center</a></div>
+      <div class="home-chat">
+        <h3>Support messages</h3>
+        <div class="faq"><details><summary>Where do I find my account number?</summary><p>Sign in to Online Banking. Your 10-digit account number appears below your available demo balance.</p></details><details><summary>Why is my demo transfer pending?</summary><p>A demo administrator reviews each request. Check Demo activity for the latest status.</p></details></div>
+        <a class="button" href="./banking.html?support=1">Message support</a>
+        <p>Sign in to send a message or check for replies.</p>
+      </div>
     </div></section></main>
   <footer class="footer"><div class="wrap"><div class="foot-top">
     <a class="wordmark" href="./index.html"><img src="./brand.svg" width="44" height="44" alt=""><span>Grandcrest<small>Credit Union</small></span></a>
@@ -42,6 +51,6 @@
       <a href="./support.html">Help center</a><a href="./security.html">Security</a>
       <a href="./privacy.html">Privacy</a><a href="./terms.html">Demo terms</a>
     </nav>
-  </div><p>Grandcrest Credit Union is a demonstration website. Use demo data for all banking activity.</p></div></footer>
+  </div><div class="footer-end"><p>Grandcrest Credit Union is a demonstration website. Use demo data for all banking activity.</p><a class="back-top" href="#top">Back to top</a></div></div></footer>
 </body>
 </html>
