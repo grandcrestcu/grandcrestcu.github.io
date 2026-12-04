@@ -16,6 +16,7 @@
       <a class="portal-home" href="./index.html">Home</a>
       <a class="portal-current" href="./banking.html" aria-current="page">Online banking</a>
       <a href="./support.html">Help center</a>
+      <button type="button" class="secondary" id="support-open" hidden>Messages</button>
       <button id="logout" hidden>Sign out</button>
     </nav>
   </div></header>
@@ -67,6 +68,17 @@
       <section class="panel"><h3>Administration history</h3><ul id="audit"></ul></section>
     </section>
   </main>
+  <dialog id="support-chat" aria-labelledby="support-title">
+    <div class="chat-header"><h2 id="support-title">Support messages</h2><button type="button" class="secondary" id="support-close">Close</button></div>
+    <label id="support-picker" hidden>Conversation<select id="support-conversation"></select></label>
+    <p id="support-status" role="status"></p>
+    <ol id="support-log" class="chat-log" aria-label="Conversation" aria-live="polite"></ol>
+    <form id="support-compose">
+      <label for="support-text">Message</label>
+      <textarea id="support-text" rows="3" maxlength="2000" required></textarea>
+      <button type="submit">Send message</button>
+    </form>
+  </dialog>
   <footer class="portal-footer">
     <div class="shell">
       <div class="footer-main">

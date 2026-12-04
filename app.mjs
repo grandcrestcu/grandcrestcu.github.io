@@ -20,6 +20,11 @@ if (link.has('error_code')) {
 }
 let activeUser;
 let generation = 0;
+let supportStaff = false;
+let openSupportOnLogin = currentUrl.searchParams.get('support') === '1';
+let supportPoll;
+let supportVersion = 0;
+let displayedMessages = '';
 
 async function unwrap(result) {
   const { data, error } = await result;
@@ -56,7 +61,9 @@ async function refresh() {
   get('login').hidden = Boolean(user);
   get('logout').hidden = !user;
   get('setup').hidden = !user || !settingPassword;
+  get('support-open').hidden = true;
   if (!user || settingPassword) {
+    get('support-chat').close();
     get('dashboard').hidden = true;
     get('admin').hidden = true;
     return;
@@ -72,6 +79,12 @@ async function refresh() {
     ? await unwrap(db.from('gc_accounts').select('*').order('code'))
     : [];
   if (version !== generation) return;
+  supportStaff = Boolean(admin);
+  get('support-open').hidden = false;
+  if (openSupportOnLogin) {
+    openSupportOnLogin = false;
+    get('support-open').click();
+  }
   get('dashboard').hidden = false;
   get('admin').hidden = !admin;
   const accountNumbers = new Map(accounts.map(({ id, account_number }) => [id, account_number]));
@@ -213,10 +226,114 @@ get('logout').onclick = () => run([get('logout')], async () => {
   settingPassword = false;
 });
 
+const supportDialog = get('support-chat');
+const conversation = get('support-conversation');
+const supportText = get('support-text');
+const supportStatus = get('support-status');
+
+async function refreshSupport() {
+  const version = ++supportVersion;
+  const user = activeUser;
+  if (!user || !supportDialog.open) return;
+  try {
+    if (supportStaff) {
+      const threads = await unwrap(db.from('gc_support_threads')
+        .select('account_id,gc_accounts(account_number)')
+        .order('updated_at', { ascending: false }));
+      if (version !== supportVersion) return;
+      const selected = conversation.value;
+      conversation.replaceChildren(new Option('My conversation', user.id), ...threads
+        .filter((thread) => thread.account_id !== user.id)
+        .map((thread) => new Option(`Account ${thread.gc_accounts?.account_number || thread.account_id}`, thread.account_id)));
+      if ([...conversation.options].some((option) => option.value === selected)) conversation.value = selected;
+    }
+    const account = supportStaff ? conversation.value : user.id;
+    const messages = await unwrap(db.from('gc_support_messages').select('id,from_staff,body,created_at')
+      .eq('account_id', account).order('created_at', { ascending: false }).order('id', { ascending: false }).limit(50));
+    if (version !== supportVersion) return;
+    const signature = [account, ...messages.map(({ id }) => id)].join(',');
+    if (signature !== displayedMessages) {
+      displayedMessages = signature;
+      fillList('support-log', messages.reverse(), (item, message) => {
+        const sender = document.createElement('small');
+        sender.textContent = message.from_staff ? 'Grandcrest support' : account === user.id ? 'You' : 'Customer';
+        const date = document.createElement('time');
+        date.dateTime = message.created_at;
+        date.textContent = new Date(message.created_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });
+        sender.append(' · ', date);
+        item.classList.toggle('chat-own', message.from_staff === (account !== user.id));
+        item.append(sender, message.body);
+      }, 'No messages yet.');
+      const log = get('support-log');
+      log.scrollTop = log.scrollHeight;
+    }
+    if (supportStatus.dataset.state === 'loading' || supportStatus.dataset.state === 'load-error') {
+      supportStatus.textContent = '';
+      supportStatus.dataset.state = '';
+    }
+  } catch {
+    if (version !== supportVersion) return;
+    supportStatus.dataset.state = 'load-error';
+    supportStatus.textContent = 'Messages are temporarily unavailable. Please try again.';
+  }
+}
+
+get('support-open').onclick = () => {
+  if (supportDialog.open || !activeUser) return;
+  get('support-picker').hidden = !supportStaff;
+  conversation.replaceChildren(new Option('My conversation', activeUser.id));
+  supportStatus.dataset.state = 'loading';
+  supportStatus.textContent = 'Loading messages…';
+  supportDialog.showModal();
+  refreshSupport();
+  supportPoll = setInterval(() => { if (!document.hidden) refreshSupport(); }, 8000);
+};
+get('support-close').onclick = () => supportDialog.close();
+supportDialog.onclose = () => {
+  ++supportVersion;
+  clearInterval(supportPoll);
+  get('support-log').replaceChildren();
+  displayedMessages = '';
+  supportText.value = '';
+};
+conversation.onchange = () => {
+  supportText.value = '';
+  get('support-log').replaceChildren();
+  displayedMessages = '';
+  refreshSupport();
+};
+get('support-compose').onsubmit = async (event) => {
+  event.preventDefault();
+  if (!activeUser) return;
+  const body = supportText.value.trim();
+  if (!body) {
+    supportStatus.textContent = 'Enter a message.';
+    return;
+  }
+  const controls = [event.currentTarget.querySelector('button'), supportText, conversation];
+  controls.forEach((control) => { control.disabled = true; });
+  try {
+    await unwrap(db.rpc('gc_support_send', {
+      target_account: supportStaff ? conversation.value : activeUser.id,
+      message_body: body, message_id: crypto.randomUUID()
+    }));
+    supportText.value = '';
+    supportStatus.dataset.state = '';
+    supportStatus.textContent = 'Message sent.';
+    await refreshSupport();
+  } catch {
+    supportStatus.dataset.state = '';
+    supportStatus.textContent = 'Message could not be sent. Please try again.';
+  } finally {
+    controls.forEach((control) => { control.disabled = false; });
+  }
+};
+
 db.auth.onAuthStateChange((event, session) => {
   if (event === 'PASSWORD_RECOVERY') settingPassword = true;
   const nextUser = session?.user;
   if (event !== 'INITIAL_SESSION' && event !== 'PASSWORD_RECOVERY' && nextUser?.id === activeUser?.id) return;
+  if (nextUser?.id !== activeUser?.id && supportDialog.open) supportDialog.close();
   activeUser = nextUser;
   setTimeout(() => refresh().catch((error) => showMessage(error.message)), 0);
 });
