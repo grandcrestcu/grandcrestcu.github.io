@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home loans | Grandcrest Credit Union</title>
+  <meta name="description" content="A mortgage finances a home purchase. Compare the payment and upfront costs using Loan Estimates from lenders.">
+  <link rel="icon" href="./brand.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./site.css?v=loan-guides">
+  <script type="module" src="./loan-practice.mjs"></script>
+
+  </head>
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="mast"><div class="wrap">
+    <a class="wordmark" href="./index.html"><img src="./brand.svg" width="44" height="44" alt=""><span>Grandcrest<small>Credit Union</small></span></a>
+    <nav class="nav" aria-label="Main navigation"><a href="./accounts.html">Accounts</a><a href="./loans.html">Lending</a><a href="./digital-banking.html">Digital banking</a><a href="./about.html">About</a><a href="./support.html">Support</a></nav>
+    <div class="header-actions">
+      <a class="button header-sign-in" href="./banking.html">Sign in</a>
+      <a class="button header-join" href="./banking.html?view=signup">Create an account</a>
+    </div>
+  </div></header>
+  <main id="main-content">
+  <section class="subhero"><div class="wrap">
+    <p class="loan-breadcrumb"><a href="./loans.html">Lending</a></p>
+    <h1>Home loans</h1><p>A mortgage finances a home purchase. Compare the payment and upfront costs using Loan Estimates from lenders.</p>
+    <a class="button" href="#practice-application">Start practice application</a>
+  </div></section>
+  <section class="section"><div class="wrap"><h2>How it works</h2><div class="tiles"><article class="tile"><h3>Down payment and principal</h3><p>A down payment is paid toward the purchase price. The loan principal is the amount you borrow.</p></article><article class="tile"><h3>Monthly housing payment</h3><p>In addition to principal and interest, the total payment can include amounts for property taxes, insurance, and mortgage insurance.</p></article><article class="tile"><h3>Closing costs</h3><p>Review the Loan Estimate for lender charges and other closing costs. Compare the amount due at closing across offers.</p></article></div><p class="loan-source"><a href="https://www.consumerfinance.gov/owning-a-home/loan-estimate/">Read the Consumer Financial Protection Bureau guide</a></p></div></section>
+  <section class="section soft" id="practice-application"><div class="wrap split loan-practice">
+    <div><h2>Practice application</h2><p>Use example figures to explore this loan type. The form runs in your browser. There is no submission to a lender, credit check, or funding.</p></div>
+    <form class="loan-form" data-loan-practice aria-label="Home loans practice application">
+      <label for="loan-purpose">Purpose</label>
+      <select id="loan-purpose" required><option value="">Choose an example purpose</option><option>Home purchase</option><option>Mortgage refinance</option></select>
+      <label for="loan-amount">Example loan amount in USD</label>
+      <input id="loan-amount" type="number" min="1" max="100000000" step="0.01" inputmode="decimal" required>
+      <label for="loan-term">Example repayment term</label>
+      <select id="loan-term" required><option value="">Choose a term</option><option value="180">180 months</option><option value="240">240 months</option><option value="360">360 months</option></select>
+      <button class="button" type="submit" disabled>Review practice application</button>
+      <section class="loan-result" id="loan-result" aria-live="polite" tabindex="-1" hidden>
+        <h3>Practice application summary</h3>
+        <dl><dt>Purpose</dt><dd id="summary-purpose"></dd><dt>Loan amount</dt><dd id="summary-amount"></dd><dt>Term</dt><dd id="summary-term"></dd></dl>
+        <p>Your example stays on this page.</p>
+      </section>
+    </form>
+  </div></section></main>
+  <footer class="footer"><div class="wrap"><div class="foot-top">
+    <a class="wordmark" href="./index.html"><img src="./brand.svg" width="44" height="44" alt=""><span>Grandcrest<small>Credit Union</small></span></a>
+    <nav class="foot-links" aria-label="Members">
+      <strong>Member resources</strong><a href="./membership.html">Membership</a><a href="./transfers.html">Transfers</a><a href="./financial-education.html">Financial education</a>
+    </nav>
+    <nav class="foot-links" aria-label="Help and policies">
+      <strong>Help and policies</strong><a href="./support.html">Help center</a><a href="./security.html">Security</a><a href="./accessibility.html">Accessibility</a><a href="./privacy.html">Privacy</a><a href="./terms.html">Terms of use</a>
+    </nav>
+  </div></div></footer>
+</body>
+</html>
