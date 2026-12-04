@@ -247,7 +247,7 @@ async function run(buttons, action) {
 
 function setPasswordVisibility(button, visible) {
   get(button.getAttribute('aria-controls')).type = visible ? 'text' : 'password';
-  button.textContent = visible ? 'Hide password' : 'Show password';
+  button.textContent = `${visible ? 'Hide' : 'Show'} ${button.dataset.passwordLabel || 'password'}`;
 }
 
 for (const button of document.querySelectorAll('.password-toggle')) {
@@ -262,8 +262,9 @@ function submit(id, action, reset = true) {
   form.onsubmit = (event) => {
     event.preventDefault();
     run([form.querySelector('button:not([type="button"])')], async () => {
-      const toggle = form.querySelector('.password-toggle');
-      if (toggle) setPasswordVisibility(toggle, false);
+      for (const toggle of form.querySelectorAll('.password-toggle')) {
+        setPasswordVisibility(toggle, false);
+      }
       await action(new FormData(form));
       if (reset) form.reset();
     });
@@ -281,20 +282,39 @@ function showAuthForm(id, focus = true) {
   }
   get('sign-in').hidden = id !== 'sign-in';
   get('sign-up').hidden = id !== 'sign-up';
+  get('registration-steps').hidden = id !== 'sign-up';
+  get('registration-error').textContent = '';
+  get('confirm-password').removeAttribute('aria-invalid');
+  const pageUrl = new URL(location.href);
+  if (id === 'sign-up') pageUrl.searchParams.set('view', 'signup');
+  else pageUrl.searchParams.delete('view');
+  if (pageUrl.href !== location.href) history.replaceState(history.state, '', pageUrl);
   if (focus) get(id).querySelector('input').focus();
 }
 
 get('show-sign-up').onclick = () => showAuthForm('sign-up');
 get('show-sign-in').onclick = () => showAuthForm('sign-in');
+if (currentUrl.searchParams.get('view') === 'signup') showAuthForm('sign-up', false);
 
 submit('sign-up', async (form) => {
+  const password = form.get('password');
+  const confirmation = get('confirm-password');
+  get('registration-error').textContent = '';
+  confirmation.removeAttribute('aria-invalid');
+  if (password !== form.get('confirmation')) {
+    get('registration-error').textContent = 'The passwords don’t match. Enter the same password in both fields.';
+    confirmation.setAttribute('aria-invalid', 'true');
+    confirmation.focus();
+    return;
+  }
   const result = await unwrap(db.auth.signUp({
     email: form.get('email').trim(),
-    password: form.get('password')
+    password
   }));
   showAuthForm('sign-in', !result.session);
+  get('sign-up').reset();
   if (!result.session) showMessage('Check your email for a confirmation link, then sign in.');
-});
+}, false);
 submit('setup', async (form) => {
   await unwrap(db.auth.updateUser({ password: form.get('password') }));
   settingPassword = false;

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Online Banking | Grandcrest Credit Union</title>
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=staff-assignments">
-  <script type="module" src="./app.mjs?v=site-copy"></script>
+  <link rel="stylesheet" href="./styles.css?v=registration">
+  <script type="module" src="./app.mjs?v=registration"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -26,7 +26,14 @@
   <main class="shell" id="main-content">
     <p id="message" class="status" role="status" aria-live="polite"></p>
     <section id="login" class="intro" hidden>
-      <div class="welcome"><h1>Welcome to online banking.</h1><p>Manage your accounts and transfers with your Grandcrest login.</p></div>
+      <div class="welcome">
+        <h1>Welcome to online banking.</h1>
+        <p>Manage your accounts and transfers with your Grandcrest login.</p>
+        <div class="registration-steps" id="registration-steps" hidden>
+          <h2>What happens next</h2>
+          <ol><li>Choose a password with at least 12 characters.</li><li>Open the confirmation link sent to your email.</li><li>Sign in to find your account number and activity.</li></ol>
+        </div>
+      </div>
       <div class="sign-in-card">
         <form id="sign-in">
           <h2>Sign in</h2>
@@ -40,12 +47,19 @@
         </form>
         <form id="sign-up" hidden>
           <h2>Create an account</h2>
+          <p class="registration-intro">Use an email address you can access. We’ll send you a confirmation link.</p>
           <label>Email address<input type="email" name="email" autocomplete="username" required></label>
           <div class="password-field">
             <label for="sign-up-password">Password</label>
             <div class="password-input"><input id="sign-up-password" type="password" name="password" minlength="12" autocomplete="new-password" required aria-describedby="password-hint"><button class="password-toggle" type="button" aria-controls="sign-up-password">Show password</button></div>
           </div>
           <small id="password-hint">Use at least 12 characters.</small>
+          <div class="password-field">
+            <label for="confirm-password">Confirm password</label>
+            <div class="password-input"><input id="confirm-password" type="password" name="confirmation" autocomplete="new-password" required aria-describedby="registration-error"><button class="password-toggle" type="button" aria-controls="confirm-password" data-password-label="confirmation">Show confirmation</button></div>
+          </div>
+          <p id="registration-error" class="registration-error" aria-live="polite"></p>
+          <p class="registration-links"><a href="./privacy.html">Privacy</a><span aria-hidden="true">·</span><a href="./terms.html">Terms of use</a></p>
           <button type="submit">Create account</button>
           <button type="button" id="show-sign-in" class="secondary">Back to sign in</button>
         </form>

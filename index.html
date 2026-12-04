@@ -6,7 +6,7 @@
   <title>Home | Grandcrest Credit Union</title>
   <meta name="description" content="Explore Grandcrest Credit Union accounts, online banking, membership, and support.">
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./site.css?v=site-copy">
+  <link rel="stylesheet" href="./site.css?v=registration">
   <script>
     const callback = new URLSearchParams(location.hash.slice(1));
     if (callback.has('access_token') || callback.has('error_code')) {
@@ -17,13 +17,17 @@
   </script>
 </head>
 <body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <div class="banner">Simulated banking system · No real funds are held or transferred.</div>
   <header class="mast"><div class="wrap">
     <a class="wordmark" href="./index.html"><img src="./brand.svg" width="44" height="44" alt=""><span>Grandcrest<small>Credit Union</small></span></a>
     <nav class="nav" aria-label="Main navigation"><a href="./accounts.html">Accounts</a><a href="./loans.html">Loans</a><a href="./membership.html">Membership</a><a href="./about.html">About</a><a href="./support.html">Support</a></nav>
-    <a class="button " href="./banking.html">Online banking</a>
+    <div class="header-actions">
+      <a class="button header-sign-in" href="./banking.html">Sign in</a>
+      <a class="button header-join" href="./banking.html?view=signup">Create an account</a>
+    </div>
   </div></header>
-  <main>
+  <main id="main-content">
     <section class="hero"><div class="wrap hero-grid">
       <div class="hero-copy"><p class="eyebrow">Grandcrest Credit Union</p><h1>Online banking, made clear.</h1>
         <p>View your account balance, request transfers, and track each request from submission to review.</p>
