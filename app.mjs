@@ -25,11 +25,22 @@ let openSupportOnLogin = currentUrl.searchParams.get('support') === '1';
 let supportPoll;
 let supportVersion = 0;
 let displayedMessages = '';
+let staffData;
 
 async function unwrap(result) {
   const { data, error } = await result;
   if (error) throw error;
   return data;
+}
+
+async function readRows(query) {
+  const rows = [];
+  const size = 500;
+  for (let offset = 0; ; offset += size) {
+    const page = await unwrap(query.range(offset, offset + size - 1));
+    rows.push(...page);
+    if (page.length < size) return rows;
+  }
 }
 
 function toCents(value) {
@@ -66,17 +77,19 @@ async function refresh() {
     get('support-chat').close();
     get('dashboard').hidden = true;
     get('admin').hidden = true;
+    get('staff-link').hidden = true;
+    staffData = undefined;
     return;
   }
   await unwrap(db.rpc('gc_enroll'));
   const [account, admin, transfers, adjustments] = await Promise.all([
     unwrap(db.from('gc_accounts').select('*').eq('id', user.id).single()),
     unwrap(db.from('gc_admins').select('id').eq('id', user.id).maybeSingle()),
-    unwrap(db.from('gc_transfers').select('*').order('created_at', { ascending: false })),
-    unwrap(db.from('gc_adjustments').select('*').order('created_at', { ascending: false }))
+    readRows(db.from('gc_transfers').select('*').order('created_at', { ascending: false }).order('id')),
+    readRows(db.from('gc_adjustments').select('*').order('created_at', { ascending: false }).order('id'))
   ]);
   const accounts = admin
-    ? await unwrap(db.from('gc_accounts').select('*').order('code'))
+    ? await readRows(db.from('gc_accounts').select('id,account_number,previous_account_number,balance').order('account_number'))
     : [];
   if (version !== generation) return;
   supportStaff = Boolean(admin);
@@ -87,7 +100,7 @@ async function refresh() {
   }
   get('dashboard').hidden = false;
   get('admin').hidden = !admin;
-  const accountNumbers = new Map(accounts.map(({ id, account_number }) => [id, account_number]));
+  get('staff-link').hidden = !admin;
   get('balance').textContent = dollars(account.balance);
   get('account-number').textContent = account.account_number || 'Pending setup';
   get('copy-number').hidden = !account.account_number;
@@ -103,13 +116,44 @@ async function refresh() {
   fillList('history', history, (item, row) => {
     item.textContent = `${new Date(row.date).toLocaleDateString()} · ${row.text}`;
   }, 'No activity yet.');
-  if (!admin) return;
+  if (!admin) {
+    staffData = undefined;
+    return;
+  }
+  const accountNumbers = new Map(accounts.map(({ id, account_number }) => [id, account_number]));
+  staffData = { accounts, transfers, adjustments, accountNumbers };
+  get('staff-account-count').textContent = accounts.length;
+  const pending = transfers.filter(({ status }) => status === 'pending').length;
+  get('staff-pending-count').textContent = pending;
+  get('staff-reviewed-count').textContent = transfers.length - pending;
+  renderStaffLists();
+}
 
-  fillList('accounts', accounts, (item, row) => {
-    item.textContent = `${row.account_number || 'Pending setup'} · ${dollars(row.balance)}`;
-  }, 'No accounts yet.');
-  fillList('queue', transfers.filter((row) => row.status === 'pending'), (item, row) => {
-    item.textContent = `${dollars(row.cents)} from ${accountNumbers.get(row.sender) || 'Pending setup'} to ${accountNumbers.get(row.recipient) || 'Pending setup'}`;
+function renderStaffLists() {
+  if (!staffData) return;
+  const { accounts, transfers, adjustments, accountNumbers } = staffData;
+  const accountSearch = get('staff-account-search').value.trim();
+  const transferStatus = get('staff-transfer-status').value;
+  const auditType = get('staff-audit-type').value;
+  const matches = accounts.filter(({ account_number, previous_account_number }) =>
+    !accountSearch || account_number?.includes(accountSearch) || previous_account_number?.includes(accountSearch));
+  fillList('accounts', matches, (item, row) => {
+    item.textContent = `${row.account_number} · ${dollars(row.balance)}`;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'secondary';
+    button.textContent = 'Adjust balance';
+    button.setAttribute('aria-label', `Adjust balance for account ${row.account_number}`);
+    button.onclick = () => {
+      const field = get('adjust').elements.account;
+      field.value = row.account_number;
+      field.focus();
+    };
+    item.append(document.createElement('br'), button);
+  }, 'No matching accounts.');
+  fillList('queue', transfers.filter((row) => transferStatus === 'all' || row.status === transferStatus), (item, row) => {
+    item.textContent = `${dollars(row.cents)} from ${accountNumbers.get(row.sender) || 'Unknown account'} to ${accountNumbers.get(row.recipient) || 'Unknown account'} · ${row.status}`;
+    if (row.status !== 'pending') return;
     for (const [label, approve] of [['Approve', true], ['Reject', false]]) {
       const button = document.createElement('button');
       button.textContent = label;
@@ -120,19 +164,24 @@ async function refresh() {
       });
       item.append(button);
     }
-  }, 'No pending transfers.');
+  }, 'No transfers match this status.');
   const audit = [
     ...transfers.filter((row) => row.reviewed_at).map((row) => ({
-      date: row.reviewed_at, text: `${row.status} · ${dollars(row.cents)} · Transfer ${row.id} · By ${row.reviewed_by}`
+      type: 'transfer', date: row.reviewed_at, text: `${row.status} · ${dollars(row.cents)} · Transfer ${row.id} · By ${row.reviewed_by}`
     })),
     ...adjustments.map((row) => ({
-      date: row.created_at, text: `${dollars(row.cents)} · ${accountNumbers.get(row.account_id) || 'Pending setup'} · ${row.reason} · By ${row.administrator}`
+      type: 'adjustment', date: row.created_at, text: `${dollars(row.cents)} · ${accountNumbers.get(row.account_id) || 'Unknown account'} · ${row.reason} · By ${row.administrator}`
     }))
   ].sort((a, b) => b.date.localeCompare(a.date));
-  fillList('audit', audit, (item, row) => {
+  fillList('audit', audit.filter((row) => auditType === 'all' || row.type === auditType), (item, row) => {
     item.textContent = `${new Date(row.date).toLocaleString()} · ${row.text}`;
   }, 'No administrative actions yet.');
 }
+
+get('staff-account-search').oninput = renderStaffLists;
+get('staff-transfer-status').onchange = renderStaffLists;
+get('staff-audit-type').onchange = renderStaffLists;
+get('staff-support').onclick = () => get('support-open').click();
 
 async function run(buttons, action) {
   buttons.forEach((button) => { button.disabled = true; });

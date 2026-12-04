@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Online Banking | Grandcrest Credit Union</title>
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=support-messages">
-  <script type="module" src="./app.mjs?v=support-messages"></script>
+  <link rel="stylesheet" href="./styles.css?v=staff-workspace">
+  <script type="module" src="./app.mjs?v=staff-workspace"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -17,6 +17,7 @@
       <a class="portal-current" href="./banking.html" aria-current="page">Online banking</a>
       <a href="./support.html">Help center</a>
       <button type="button" class="secondary" id="support-open" hidden>Messages</button>
+      <a id="staff-link" href="#admin" hidden>Staff workspace</a>
       <button id="logout" hidden>Sign out</button>
     </nav>
   </div></header>
@@ -59,13 +60,21 @@
       </div>
       <section class="panel activity"><h2>Demo activity</h2><ul id="history"></ul></section>
     </section>
-    <section id="admin" hidden>
-      <h2>Staff workspace</h2>
+    <section id="admin" aria-labelledby="staff-heading" hidden>
+      <div class="staff-heading"><div><h2 id="staff-heading">Staff workspace</h2><p>Manage demo accounts, review transfers, and respond to customers.</p></div><button type="button" id="staff-support">Support inbox</button></div>
+      <dl class="staff-metrics">
+        <div><dt>Demo accounts</dt><dd id="staff-account-count">0</dd></div>
+        <div><dt>Pending transfers</dt><dd id="staff-pending-count">0</dd></div>
+        <div><dt>Reviewed transfers</dt><dd id="staff-reviewed-count">0</dd></div>
+      </dl>
       <div class="grid">
         <form id="adjust"><h3>Adjust a demo balance</h3><label>Customer account number<input name="account" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digits" required></label><label>Direction<select name="direction"><option value="1">Credit</option><option value="-1">Debit</option></select></label><label>Amount in USD<input name="amount" inputmode="decimal" required></label><label>Reason<input name="reason" maxlength="200" required></label><button>Save adjustment</button></form>
-        <section class="panel"><h3>Transfer review</h3><ul id="queue"></ul><h3>Demo accounts</h3><ul id="accounts"></ul></section>
+        <section class="panel staff-list"><h3>Account directory</h3><label for="staff-account-search">Search by account number</label><input id="staff-account-search" type="search" inputmode="numeric" placeholder="Enter part of an account number"><ul id="accounts"></ul></section>
       </div>
-      <section class="panel"><h3>Administration history</h3><ul id="audit"></ul></section>
+      <div class="grid staff-records">
+        <section class="panel staff-list"><h3>Transfer review</h3><label for="staff-transfer-status">Transfer status</label><select id="staff-transfer-status"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="all">All transfers</option></select><ul id="queue"></ul></section>
+        <section class="panel staff-list"><h3>Administration history</h3><label for="staff-audit-type">Activity type</label><select id="staff-audit-type"><option value="all">All activity</option><option value="transfer">Transfer decisions</option><option value="adjustment">Balance adjustments</option></select><ul id="audit"></ul></section>
+      </div>
     </section>
   </main>
   <dialog id="support-chat" aria-labelledby="support-title">
