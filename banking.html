@@ -6,7 +6,7 @@
   <title>Online Banking | Grandcrest Credit Union</title>
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css?v=staff-assignments">
-  <script type="module" src="./app.mjs?v=staff-assignments"></script>
+  <script type="module" src="./app.mjs?v=site-copy"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -22,11 +22,11 @@
       <button id="logout" hidden>Sign out</button>
     </nav>
   </div></header>
-  <div class="notice">Banking demonstration · All balances and transfers are simulated.</div>
+  <div class="notice">Simulated banking system · No real funds are held or transferred.</div>
   <main class="shell" id="main-content">
     <p id="message" class="status" role="status" aria-live="polite"></p>
     <section id="login" class="intro" hidden>
-      <div class="welcome"><h1>Welcome to online banking.</h1><p>Manage your demo accounts and transfers with your Grandcrest login.</p></div>
+      <div class="welcome"><h1>Welcome to online banking.</h1><p>Manage your accounts and transfers with your Grandcrest login.</p></div>
       <div class="sign-in-card">
         <form id="sign-in">
           <h2>Sign in</h2>
@@ -36,10 +36,10 @@
             <div class="password-input"><input id="sign-in-password" type="password" name="password" autocomplete="current-password" required><button class="password-toggle" type="button" aria-controls="sign-in-password">Show password</button></div>
           </div>
           <button type="submit">Sign in</button>
-          <button type="button" id="show-sign-up" class="secondary">Create a demo account</button>
+          <button type="button" id="show-sign-up" class="secondary">Create an account</button>
         </form>
         <form id="sign-up" hidden>
-          <h2>Create a demo account</h2>
+          <h2>Create an account</h2>
           <label>Email address<input type="email" name="email" autocomplete="username" required></label>
           <div class="password-field">
             <label for="sign-up-password">Password</label>
@@ -56,24 +56,24 @@
     <section id="dashboard" aria-labelledby="accounts-heading" hidden>
       <h1 id="accounts-heading">Your accounts</h1>
       <div class="grid">
-        <section class="balance"><h2>Available demo balance</h2><strong id="balance"></strong><div class="account-detail"><p>Account number</p><div><span id="account-number"></span><button type="button" id="copy-number" class="secondary">Copy</button></div></div></section>
-        <form id="send"><h2>Request a demo transfer</h2><label>Recipient account number<input name="recipient" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digits" required></label><label>Amount in USD<input name="amount" inputmode="decimal" required></label><button>Submit for review</button></form>
+        <section class="balance"><h2>Available balance</h2><strong id="balance"></strong><div class="account-detail"><p>Account number</p><div><span id="account-number"></span><button type="button" id="copy-number" class="secondary">Copy</button></div></div></section>
+        <form id="send"><h2>Request a transfer</h2><label>Recipient account number<input name="recipient" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digits" required></label><label>Amount in USD<input name="amount" inputmode="decimal" required></label><button>Submit for review</button></form>
       </div>
-      <section class="panel activity"><h2>Demo activity</h2><ul id="history"></ul></section>
+      <section class="panel activity"><h2>Account activity</h2><ul id="history"></ul></section>
     </section>
     <section id="assigned-customers" class="panel staff-list" aria-labelledby="assigned-heading" hidden>
       <div class="staff-heading"><h2 id="assigned-heading">Assigned customers</h2><button type="button" id="assigned-support">Support inbox</button></div>
       <ul id="assigned-accounts"></ul>
     </section>
     <section id="admin" aria-labelledby="staff-heading" hidden>
-      <div class="staff-heading"><div><h2 id="staff-heading">Staff workspace</h2><p>Manage demo accounts, review transfers, and respond to customers.</p></div><button type="button" id="staff-support">Support inbox</button></div>
+      <div class="staff-heading"><div><h2 id="staff-heading">Staff workspace</h2><p>Manage accounts, review transfers, and respond to customers.</p></div><button type="button" id="staff-support">Support inbox</button></div>
       <dl class="staff-metrics">
-        <div><dt>Demo accounts</dt><dd id="staff-account-count">0</dd></div>
+        <div><dt>Accounts</dt><dd id="staff-account-count">0</dd></div>
         <div><dt>Pending transfers</dt><dd id="staff-pending-count">0</dd></div>
         <div><dt>Reviewed transfers</dt><dd id="staff-reviewed-count">0</dd></div>
       </dl>
       <div class="grid">
-        <form id="adjust"><h3>Adjust a demo balance</h3><label>Customer account number<input name="account" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digits" required></label><label>Direction<select name="direction"><option value="1">Credit</option><option value="-1">Debit</option></select></label><label>Amount in USD<input name="amount" inputmode="decimal" required></label><label>Reason<input name="reason" maxlength="200" required></label><button>Save adjustment</button></form>
+        <form id="adjust"><h3>Adjust a balance</h3><label>Customer account number<input name="account" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digits" required></label><label>Direction<select name="direction"><option value="1">Credit</option><option value="-1">Debit</option></select></label><label>Amount in USD<input name="amount" inputmode="decimal" required></label><label>Reason<input name="reason" maxlength="200" required></label><button>Save adjustment</button></form>
         <section class="panel staff-list"><h3>Account directory</h3><label for="staff-account-search">Search by account number</label><input id="staff-account-search" type="search" inputmode="numeric" placeholder="Enter part of an account number"><ul id="accounts"></ul></section>
       </div>
       <div class="grid staff-records">
@@ -82,7 +82,7 @@
       </div>
       <section class="panel staff-management" aria-labelledby="staff-management-heading">
         <h3 id="staff-management-heading">Staff access</h3>
-        <p>Staff members can view their assigned demo accounts and reply to those customers’ support messages.</p>
+        <p>Staff members can view their assigned accounts and reply to those customers’ support messages.</p>
         <div class="grid">
           <form id="grant-staff">
             <h4>Grant staff access</h4>
@@ -118,7 +118,7 @@
       <div class="footer-main">
         <div>
           <a class="brand bank-home" href="./index.html"><img src="./brand.svg" width="44" height="44" alt=""><span><strong>Grandcrest</strong><small>Credit Union</small></span></a>
-          <p>Find answers about signing in, account numbers, and demo transfers.</p>
+          <p>Find answers about signing in, account numbers, and transfers.</p>
           <a class="footer-help" href="./support.html">Visit the help center</a>
         </div>
         <nav aria-labelledby="footer-banking">
@@ -131,10 +131,10 @@
           <h2 id="footer-resources">Resources</h2>
           <a href="./security.html">Security</a>
           <a href="./privacy.html">Privacy</a>
-          <a href="./terms.html">Demo terms</a>
+          <a href="./terms.html">Terms of use</a>
         </nav>
       </div>
-      <div class="footer-bottom"><a href="./about.html">About Grandcrest</a><span>Demo balances have no monetary value.</span></div>
+      <div class="footer-bottom"><a href="./about.html">About Grandcrest</a><span>Balances have no monetary value.</span></div>
     </div>
   </footer>
 </body>

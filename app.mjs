@@ -16,7 +16,7 @@ const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD
 const dollars = (cents) => money.format(cents / 100);
 const showMessage = (message) => { get('message').textContent = message; };
 if (link.has('error_code')) {
-  showMessage('This confirmation link could not be used. Sign in if you already confirmed, or contact the demo administrator.');
+  showMessage('This confirmation link could not be used. Sign in if you already confirmed, or contact your administrator.');
 }
 let activeUser;
 let generation = 0;
@@ -114,7 +114,7 @@ async function refresh() {
   get('assigned-customers').hidden = !staff;
   if (staff) {
     fillList('assigned-accounts', assigned, (item, row) => {
-      item.textContent = `${row.account_number} · ${dollars(row.balance)} demo balance`;
+      item.textContent = `${row.account_number} · ${dollars(row.balance)} balance`;
     }, 'You have no assigned customers yet.');
   }
   get('balance').textContent = dollars(account.balance);
@@ -177,7 +177,7 @@ function renderStaffLists() {
       button.onclick = () => run([...item.querySelectorAll('button')], async () => {
         await unwrap(db.rpc('gc_review', { transfer_id: row.id, approve }));
         await refresh();
-        showMessage(approve ? 'Demo transfer approved.' : 'Demo transfer rejected.');
+        showMessage(approve ? 'Transfer approved.' : 'Transfer rejected.');
       });
       item.append(button);
     }
@@ -306,7 +306,7 @@ submit('send', async (form) => {
     destination_number: form.get('recipient').trim(), amount: toCents(form.get('amount')), request_id: crypto.randomUUID()
   }));
   await refresh();
-  showMessage('Demo transfer submitted for review.');
+  showMessage('Transfer submitted for review.');
 });
 submit('adjust', async (form) => {
   await unwrap(db.rpc('gc_adjust_by_number', {
@@ -314,7 +314,7 @@ submit('adjust', async (form) => {
     note: form.get('reason'), adjustment_id: crypto.randomUUID()
   }));
   await refresh();
-  showMessage('Demo balance updated.');
+  showMessage('Balance updated.');
 });
 submit('grant-staff', async (form) => {
   await unwrap(db.rpc('gc_grant_staff', { staff_email: form.get('email') }));
