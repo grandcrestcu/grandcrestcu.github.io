@@ -92,6 +92,11 @@ button.secondary { background: #edf5ef; color: #174b38; }
 .staff-list ul { max-height: 26rem; overflow: auto; list-style: none; padding: 0; margin: .65rem 0 0; }
 .staff-list li { border-bottom: 1px solid var(--border); padding: .65rem .1rem; }
 .staff-list li:last-child { border-bottom: 0; }
+.staff-management p { color: #39594d; line-height: 1.55; }
+.staff-management form { background: #f8fbf8; }
+.staff-management form h4, .staff-management form p { margin: 0; }
+.staff-management .staff-list { margin-top: 1rem; }
+#assigned-customers { margin-top: 1.25rem; scroll-margin-top: 1rem; }
 @media (max-width: 475px) { .staff-metrics { grid-template-columns: 1fr; gap: .45rem; } .staff-metrics div { display: flex; justify-content: space-between; align-items: center; } .staff-metrics dd { margin: 0; } }
 code { overflow-wrap: anywhere; }
 ul { padding-left: 1.1rem; }

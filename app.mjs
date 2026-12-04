@@ -26,6 +26,7 @@ let supportPoll;
 let supportVersion = 0;
 let displayedMessages = '';
 let staffData;
+let supportAccountNumbers = new Map();
 
 async function unwrap(result) {
   const { data, error } = await result;
@@ -78,21 +79,29 @@ async function refresh() {
     get('dashboard').hidden = true;
     get('admin').hidden = true;
     get('staff-link').hidden = true;
+    get('assigned-link').hidden = true;
+    get('assigned-customers').hidden = true;
     staffData = undefined;
+    supportStaff = false;
+    supportAccountNumbers.clear();
     return;
   }
   await unwrap(db.rpc('gc_enroll'));
-  const [account, admin, transfers, adjustments] = await Promise.all([
+  const [account, admin, staff, transfers, adjustments] = await Promise.all([
     unwrap(db.from('gc_accounts').select('*').eq('id', user.id).single()),
     unwrap(db.from('gc_admins').select('id').eq('id', user.id).maybeSingle()),
+    unwrap(db.from('gc_staff').select('id').eq('id', user.id).maybeSingle()),
     readRows(db.from('gc_transfers').select('*').order('created_at', { ascending: false }).order('id')),
     readRows(db.from('gc_adjustments').select('*').order('created_at', { ascending: false }).order('id'))
   ]);
-  const accounts = admin
-    ? await readRows(db.from('gc_accounts').select('id,account_number,previous_account_number,balance').order('account_number'))
-    : [];
+  const [accounts, roster, assigned] = await Promise.all([
+    admin ? readRows(db.from('gc_accounts').select('id,account_number,previous_account_number,balance').order('account_number')) : [],
+    admin ? unwrap(db.rpc('gc_staff_roster')) : [],
+    staff ? readRows(db.rpc('gc_my_staff_customers')) : []
+  ]);
   if (version !== generation) return;
-  supportStaff = Boolean(admin);
+  supportStaff = Boolean(admin || staff);
+  supportAccountNumbers = new Map([...accounts, ...assigned].map(({ id, account_number }) => [id, account_number]));
   get('support-open').hidden = false;
   if (openSupportOnLogin) {
     openSupportOnLogin = false;
@@ -101,6 +110,13 @@ async function refresh() {
   get('dashboard').hidden = false;
   get('admin').hidden = !admin;
   get('staff-link').hidden = !admin;
+  get('assigned-link').hidden = !staff;
+  get('assigned-customers').hidden = !staff;
+  if (staff) {
+    fillList('assigned-accounts', assigned, (item, row) => {
+      item.textContent = `${row.account_number} · ${dollars(row.balance)} demo balance`;
+    }, 'You have no assigned customers yet.');
+  }
   get('balance').textContent = dollars(account.balance);
   get('account-number').textContent = account.account_number || 'Pending setup';
   get('copy-number').hidden = !account.account_number;
@@ -121,12 +137,13 @@ async function refresh() {
     return;
   }
   const accountNumbers = new Map(accounts.map(({ id, account_number }) => [id, account_number]));
-  staffData = { accounts, transfers, adjustments, accountNumbers };
+  staffData = { accounts, transfers, adjustments, accountNumbers, roster };
   get('staff-account-count').textContent = accounts.length;
   const pending = transfers.filter(({ status }) => status === 'pending').length;
   get('staff-pending-count').textContent = pending;
   get('staff-reviewed-count').textContent = transfers.length - pending;
   renderStaffLists();
+  renderStaffManagement();
 }
 
 function renderStaffLists() {
@@ -182,6 +199,39 @@ get('staff-account-search').oninput = renderStaffLists;
 get('staff-transfer-status').onchange = renderStaffLists;
 get('staff-audit-type').onchange = renderStaffLists;
 get('staff-support').onclick = () => get('support-open').click();
+get('assigned-support').onclick = () => get('support-open').click();
+
+function renderStaffManagement() {
+  if (!staffData) return;
+  const { accounts, roster, accountNumbers } = staffData;
+  const staffSelect = get('staff-member-select');
+  const customerSelect = get('staff-customer-select');
+  const selectedStaff = staffSelect.value;
+  staffSelect.replaceChildren(new Option('Choose a staff member', ''), ...roster.map((staff) => new Option(staff.email, staff.id)));
+  if (roster.some(({ id }) => id === selectedStaff)) staffSelect.value = selectedStaff;
+  const staff = roster.find(({ id }) => id === staffSelect.value);
+  const assignedIds = new Set(staff?.customer_ids || []);
+  const candidates = staff ? accounts.filter(({ id }) => id !== staff.id && !assignedIds.has(id)) : [];
+  customerSelect.replaceChildren(new Option('Choose a customer account', ''), ...candidates.map((row) => new Option(row.account_number, row.id)));
+  customerSelect.disabled = !candidates.length;
+  get('assign-customer').querySelector('button[type="submit"]').disabled = !candidates.length;
+  get('revoke-staff').hidden = !staff;
+  fillList('staff-customer-list', staff?.customer_ids || [], (item, account) => {
+    item.textContent = accountNumbers.get(account) || 'Customer account';
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'secondary';
+    remove.textContent = 'Remove assignment';
+    remove.onclick = () => run([remove], async () => {
+      await unwrap(db.rpc('gc_set_staff_customer', { staff_account: staff.id, customer_account: account, assigned: false }));
+      await refresh();
+      showMessage('Customer assignment removed.');
+    });
+    item.append(' ', remove);
+  }, staff ? 'No customers assigned.' : 'Choose a staff member to see their assignments.');
+}
+
+get('staff-member-select').onchange = renderStaffManagement;
 
 async function run(buttons, action) {
   buttons.forEach((button) => { button.disabled = true; });
@@ -207,7 +257,7 @@ for (const button of document.querySelectorAll('.password-toggle')) {
   };
 }
 
-function submit(id, action) {
+function submit(id, action, reset = true) {
   const form = get(id);
   form.onsubmit = (event) => {
     event.preventDefault();
@@ -215,7 +265,7 @@ function submit(id, action) {
       const toggle = form.querySelector('.password-toggle');
       if (toggle) setPasswordVisibility(toggle, false);
       await action(new FormData(form));
-      form.reset();
+      if (reset) form.reset();
     });
   };
 }
@@ -266,6 +316,27 @@ submit('adjust', async (form) => {
   await refresh();
   showMessage('Demo balance updated.');
 });
+submit('grant-staff', async (form) => {
+  await unwrap(db.rpc('gc_grant_staff', { staff_email: form.get('email') }));
+  await refresh();
+  showMessage('Staff role granted.');
+});
+submit('assign-customer', async (form) => {
+  await unwrap(db.rpc('gc_set_staff_customer', {
+    staff_account: form.get('staff'), customer_account: form.get('customer'), assigned: true
+  }));
+  await refresh();
+  showMessage('Customer assigned.');
+}, false);
+get('revoke-staff').onclick = () => {
+  const staff = staffData?.roster.find(({ id }) => id === get('staff-member-select').value);
+  if (!staff || !confirm(`Remove staff access and all customer assignments for ${staff.email}?`)) return;
+  run([get('revoke-staff')], async () => {
+    await unwrap(db.rpc('gc_revoke_staff', { staff_account: staff.id }));
+    await refresh();
+    showMessage('Staff access removed.');
+  });
+};
 get('copy-number').onclick = () => run([get('copy-number')], async () => {
   await navigator.clipboard.writeText(get('account-number').textContent);
   showMessage('Account number copied.');
@@ -287,13 +358,13 @@ async function refreshSupport() {
   try {
     if (supportStaff) {
       const threads = await unwrap(db.from('gc_support_threads')
-        .select('account_id,gc_accounts(account_number)')
+        .select('account_id')
         .order('updated_at', { ascending: false }));
       if (version !== supportVersion) return;
       const selected = conversation.value;
       conversation.replaceChildren(new Option('My conversation', user.id), ...threads
         .filter((thread) => thread.account_id !== user.id)
-        .map((thread) => new Option(`Account ${thread.gc_accounts?.account_number || thread.account_id}`, thread.account_id)));
+        .map((thread) => new Option(`Account ${supportAccountNumbers.get(thread.account_id) || thread.account_id}`, thread.account_id)));
       if ([...conversation.options].some((option) => option.value === selected)) conversation.value = selected;
     }
     const account = supportStaff ? conversation.value : user.id;
