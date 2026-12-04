@@ -23,6 +23,22 @@ const products = (rows) => rows.flatMap((row) => [
   { number: row.account_number, previous: row.previous_account_number, balance: row.balance, label: `${profileName(row)} checking`, business: row.business_name },
   { number: row.savings_number, balance: row.savings_balance, label: `${profileName(row)} savings`, business: row.business_name }
 ]);
+const testBanks = [['north', 'North Ridge Test Bank'], ['harbor', 'Harbor Point Test Bank'], ['desk', 'Grandcrest Clearing Sandbox']];
+const withdrawalMethods = {
+  wire: { label: 'Wire transfer', destinations: testBanks },
+  ach: { label: 'ACH transfer', destinations: testBanks },
+  paypal: { label: 'PayPal', destinations: [['paypal-sandbox', 'PayPal test recipient']] },
+  zelle: { label: 'Zelle', destinations: [['zelle-sandbox', 'Zelle test recipient']] },
+  crypto: { label: 'Bitcoin conversion', destinations: [['crypto-sandbox', 'Bitcoin test wallet']] },
+  card: { label: 'Debit card payout', destinations: [['card-sandbox', 'Test debit card']] }
+};
+const bitcoin = (satoshis) => `${(satoshis / 100000000).toFixed(8)} BTC`;
+function withdrawalDetails(row) {
+  const method = withdrawalMethods[row.method];
+  const destination = method.destinations.find(([code]) => code === row.destination)?.[1];
+  const conversion = row.crypto_satoshis ? ` · ${bitcoin(row.crypto_satoshis)} illustrative` : '';
+  return `${dollars(row.cents)} · ${method.label} · ${destination}${conversion} · ${row.status}`;
+}
 const showMessage = (message) => { get('message').textContent = message; };
 if (link.has('error_code')) {
   showMessage('This confirmation link could not be used. Sign in if you already confirmed, or contact your administrator.');
@@ -97,12 +113,13 @@ async function refresh() {
     return;
   }
   await unwrap(db.rpc('gc_enroll'));
-  const [account, admin, staff, transfers, adjustments] = await Promise.all([
+  const [account, admin, staff, transfers, adjustments, withdrawals] = await Promise.all([
     unwrap(db.from('gc_accounts').select('*').eq('id', user.id).single()),
     unwrap(db.from('gc_admins').select('id').eq('id', user.id).maybeSingle()),
     unwrap(db.from('gc_staff').select('id').eq('id', user.id).maybeSingle()),
     readRows(db.from('gc_transfers').select('*').order('created_at', { ascending: false }).order('id')),
-    readRows(db.from('gc_adjustments').select('*').order('created_at', { ascending: false }).order('id'))
+    readRows(db.from('gc_adjustments').select('*').order('created_at', { ascending: false }).order('id')),
+    readRows(db.from('gc_withdrawals').select('*').order('created_at', { ascending: false }).order('id'))
   ]);
   const [accounts, roster, assigned] = await Promise.all([
     admin ? readRows(db.from('gc_accounts').select('id,account_number,previous_account_number,balance,savings_number,savings_balance,profile_type,business_name').order('account_number')) : [],
@@ -154,12 +171,15 @@ async function refresh() {
   fillList('history', history, (item, row) => {
     item.textContent = `${new Date(row.date).toLocaleDateString()} · ${row.text}`;
   }, 'No activity yet.');
+  fillList('withdrawal-history', withdrawals.filter((row) => row.account_id === user.id), (item, row) => {
+    item.textContent = `${new Date(row.created_at).toLocaleDateString()} · ${productName(row.product)} · ${withdrawalDetails(row)}`;
+  }, 'No withdrawal requests yet.');
   if (!admin) {
     staffData = undefined;
     return;
   }
   const accountNumbers = new Map(accounts.map(({ id, account_number }) => [id, account_number]));
-  staffData = { accounts, transfers, adjustments, accountNumbers, roster, byOwner: new Map(accounts.map((row) => [row.id, row])) };
+  staffData = { accounts, transfers, adjustments, withdrawals, accountNumbers, roster, byOwner: new Map(accounts.map((row) => [row.id, row])) };
   get('staff-account-count').textContent = accounts.length * 2;
   const pending = transfers.filter(({ status }) => status === 'pending').length;
   get('staff-pending-count').textContent = pending;
@@ -170,7 +190,7 @@ async function refresh() {
 
 function renderStaffLists() {
   if (!staffData) return;
-  const { accounts, transfers, adjustments, byOwner } = staffData;
+  const { accounts, transfers, adjustments, withdrawals, byOwner } = staffData;
   const accountSearch = get('staff-account-search').value.trim();
   const transferStatus = get('staff-transfer-status').value;
   const auditType = get('staff-audit-type').value;
@@ -193,20 +213,19 @@ function renderStaffLists() {
   fillList('queue', transfers.filter((row) => transferStatus === 'all' || row.status === transferStatus), (item, row) => {
     item.textContent = `${dollars(row.cents)} from ${productNumber(byOwner.get(row.sender), row.source_product) || 'Unknown account'} to ${productNumber(byOwner.get(row.recipient), row.destination_product) || 'Unknown account'} · ${row.status}`;
     if (row.status !== 'pending') return;
-    for (const [label, approve] of [['Approve', true], ['Reject', false]]) {
-      const button = document.createElement('button');
-      button.textContent = label;
-      button.onclick = () => run([...item.querySelectorAll('button')], async () => {
-        await unwrap(db.rpc('gc_review', { transfer_id: row.id, approve }));
-        await refresh();
-        showMessage(approve ? 'Transfer approved.' : 'Transfer rejected.');
-      });
-      item.append(button);
-    }
+    appendReviewActions(item, 'gc_review', { transfer_id: row.id }, 'Transfer');
   }, 'No transfers match this status.');
+  const withdrawalStatus = get('withdrawal-status').value;
+  fillList('withdrawal-queue', withdrawals.filter((row) => withdrawalStatus === 'all' || row.status === withdrawalStatus), (item, row) => {
+    item.textContent = `${productNumber(byOwner.get(row.account_id), row.product) || 'Unknown account'} · ${withdrawalDetails(row)}`;
+    if (row.status === 'pending') appendReviewActions(item, 'gc_review_withdrawal', { withdrawal_id: row.id }, 'Simulated withdrawal');
+  }, 'No withdrawals match this status.');
   const audit = [
     ...transfers.filter((row) => row.reviewed_at).map((row) => ({
       type: 'transfer', date: row.reviewed_at, text: `${row.status} · ${dollars(row.cents)} · Transfer ${row.id} · By ${row.reviewed_by}`
+    })),
+    ...withdrawals.filter((row) => row.reviewed_at).map((row) => ({
+      type: 'withdrawal', date: row.reviewed_at, text: `Simulated withdrawal · ${withdrawalDetails(row)} · By ${row.reviewed_by}`
     })),
     ...adjustments.map((row) => ({
       type: 'adjustment', date: row.created_at, text: `${dollars(row.cents)} · ${productNumber(byOwner.get(row.account_id), row.product) || 'Unknown account'} · ${row.reason} · By ${row.administrator}`
@@ -217,9 +236,23 @@ function renderStaffLists() {
   }, 'No administrative actions yet.');
 }
 
+function appendReviewActions(item, procedure, params, title) {
+  for (const [label, approve] of [['Approve', true], ['Reject', false]]) {
+    const button = document.createElement('button');
+    button.textContent = label;
+    button.onclick = () => run([...item.querySelectorAll('button')], async () => {
+      await unwrap(db.rpc(procedure, { ...params, approve }));
+      await refresh();
+      showMessage(`${title} ${approve ? 'approved' : 'rejected'}.`);
+    });
+    item.append(button);
+  }
+}
+
 get('staff-account-search').oninput = renderStaffLists;
 get('staff-transfer-status').onchange = renderStaffLists;
 get('staff-audit-type').onchange = renderStaffLists;
+get('withdrawal-status').onchange = renderStaffLists;
 get('staff-support').onclick = () => get('support-open').click();
 get('assigned-support').onclick = () => get('support-open').click();
 
@@ -368,6 +401,36 @@ submit('send', async (form) => {
   await refresh();
   showMessage('Transfer submitted for review.');
 });
+function updateCryptoEstimate() {
+  const amount = get('withdraw-amount').value;
+  const preview = get('crypto-preview');
+  preview.hidden = true;
+  if (get('withdraw-method').value !== 'crypto' || !amount.trim()) return;
+  try {
+    get('crypto-estimate').textContent = bitcoin(toCents(amount) * 10);
+    preview.hidden = false;
+  } catch {
+    // The submit handler reports invalid amounts.
+  }
+}
+function updateWithdrawalDestinations() {
+  const { destinations } = withdrawalMethods[get('withdraw-method').value];
+  get('withdraw-destination').replaceChildren(...destinations.map(([value, label]) => new Option(label, value)));
+  updateCryptoEstimate();
+}
+get('withdraw-method').onchange = updateWithdrawalDestinations;
+get('withdraw-amount').oninput = updateCryptoEstimate;
+updateWithdrawalDestinations();
+submit('withdraw', async (form) => {
+  await unwrap(db.rpc('gc_request_withdrawal', {
+    source_kind: form.get('source'), method_name: form.get('method'), destination_code: form.get('destination'),
+    amount: toCents(form.get('amount')), request_id: crypto.randomUUID()
+  }));
+  get('withdraw').reset();
+  updateWithdrawalDestinations();
+  await refresh();
+  showMessage('Simulated withdrawal submitted for review.');
+}, false);
 submit('adjust', async (form) => {
   await unwrap(db.rpc('gc_adjust_by_number', {
     target_number: form.get('account').trim(), amount: Number(form.get('direction')) * toCents(form.get('amount')),

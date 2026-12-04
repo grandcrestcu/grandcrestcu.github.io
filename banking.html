@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Online Banking | Grandcrest Credit Union</title>
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=account-products">
-  <script type="module" src="./app.mjs?v=account-products"></script>
+  <link rel="stylesheet" href="./styles.css?v=withdrawals">
+  <script type="module" src="./app.mjs?v=withdrawals"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -84,6 +84,26 @@
         <form id="send"><h2>Request a transfer</h2><label>Transfer from<select name="source"><option value="checking">Checking</option><option value="savings">Savings</option></select></label><label>Recipient account number<input name="recipient" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digits" required></label><label>Amount in USD<input name="amount" inputmode="decimal" required></label><button>Submit for review</button></form>
         <section class="panel activity"><h2>Account activity</h2><ul id="history"></ul></section>
       </div>
+      <section class="panel withdrawal-panel" aria-labelledby="withdrawals-title">
+        <h2 id="withdrawals-title">Simulated withdrawals</h2>
+        <p>Use preset test destinations to try the withdrawal process. Approval changes your displayed balance only.</p>
+        <div class="grid">
+          <form id="withdraw">
+            <label>Withdraw from<select name="source"><option value="checking">Checking</option><option value="savings">Savings</option></select></label>
+            <label>Method<select id="withdraw-method" name="method"><option value="wire">Wire transfer</option><option value="ach">ACH transfer</option><option value="paypal">PayPal</option><option value="zelle">Zelle</option><option value="crypto">Convert to Bitcoin</option><option value="card">Debit card payout</option></select></label>
+            <label>Test destination<select id="withdraw-destination" name="destination" required></select></label>
+            <label>Amount in USD<input id="withdraw-amount" name="amount" inputmode="decimal" required></label>
+            <p id="crypto-preview" hidden><strong id="crypto-estimate"></strong> · Illustrative rate of $100,000 per BTC</p>
+            <button type="submit">Submit simulated withdrawal</button>
+          </form>
+          <div class="withdraw-details">
+            <h3>Test routing identifier</h3>
+            <p><strong class="routing-id">GC-SIM-742</strong></p>
+            <p>For use in this simulation only. For an actual U.S. bank lookup, use the <a href="https://banks.data.fdic.gov/bankfind-suite/bankfind/">FDIC BankFind directory</a>.</p>
+            <h3>Withdrawal history</h3><ul id="withdrawal-history"></ul>
+          </div>
+        </div>
+      </section>
     </section>
     <section id="assigned-customers" class="panel staff-list" aria-labelledby="assigned-heading" hidden>
       <div class="staff-heading"><h2 id="assigned-heading">Assigned customers</h2><button type="button" id="assigned-support">Support inbox</button></div>
@@ -102,8 +122,13 @@
       </div>
       <div class="grid staff-records">
         <section class="panel staff-list"><h3>Transfer review</h3><label for="staff-transfer-status">Transfer status</label><select id="staff-transfer-status"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="all">All transfers</option></select><ul id="queue"></ul></section>
-        <section class="panel staff-list"><h3>Administration history</h3><label for="staff-audit-type">Activity type</label><select id="staff-audit-type"><option value="all">All activity</option><option value="transfer">Transfer decisions</option><option value="adjustment">Balance adjustments</option></select><ul id="audit"></ul></section>
+        <section class="panel staff-list"><h3>Administration history</h3><label for="staff-audit-type">Activity type</label><select id="staff-audit-type"><option value="all">All activity</option><option value="transfer">Transfer decisions</option><option value="withdrawal">Withdrawal decisions</option><option value="adjustment">Balance adjustments</option></select><ul id="audit"></ul></section>
       </div>
+      <section class="panel staff-list">
+        <h3>Simulated withdrawal review</h3>
+        <label for="withdrawal-status">Withdrawal status</label><select id="withdrawal-status"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="all">All requests</option></select>
+        <ul id="withdrawal-queue"></ul>
+      </section>
       <section class="panel staff-management" aria-labelledby="staff-management-heading">
         <h3 id="staff-management-heading">Staff access</h3>
         <p>Staff members can view their assigned accounts and reply to those customers’ support messages.</p>
