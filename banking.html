@@ -56,9 +56,9 @@
           <label>Email address<input type="email" name="email" autocomplete="username" required></label>
           <div class="password-field">
             <label for="sign-up-password">Password</label>
-            <div class="password-input"><input id="sign-up-password" type="password" name="password" minlength="12" autocomplete="new-password" required aria-describedby="password-hint"><button class="password-toggle" type="button" aria-controls="sign-up-password">Show password</button></div>
+            <div class="password-input"><input id="sign-up-password" type="password" name="password" minlength="6" autocomplete="new-password" required aria-describedby="password-hint"><button class="password-toggle" type="button" aria-controls="sign-up-password">Show password</button></div>
           </div>
-          <small id="password-hint">Use at least 12 characters.</small>
+          <small id="password-hint">Use at least 6 characters.</small>
           <div class="password-field">
             <label for="confirm-password">Confirm password</label>
             <div class="password-input"><input id="confirm-password" type="password" name="confirmation" autocomplete="new-password" required aria-describedby="registration-error"><button class="password-toggle" type="button" aria-controls="confirm-password" data-password-label="confirmation">Show confirmation</button></div>
@@ -70,7 +70,7 @@
         <p class="portal-help"><a href="./support.html">Need help signing in?</a></p>
       </div>
     </section>
-    <form id="setup" hidden><h1>Set your password</h1><label>New password<input type="password" name="password" minlength="12" autocomplete="new-password" required></label><button>Save password</button></form>
+    <form id="setup" hidden><h1>Set your password</h1><label>New password<input type="password" name="password" minlength="6" autocomplete="new-password" required></label><button>Save password</button></form>
     <section id="dashboard" aria-labelledby="accounts-heading" hidden>
       <h1 id="accounts-heading">Your accounts</h1>
       <div class="grid">
