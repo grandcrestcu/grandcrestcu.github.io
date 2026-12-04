@@ -60,6 +60,13 @@ body:has(#login:not([hidden])) { background: radial-gradient(ellipse at 24% 0, #
 .account-detail p { margin-bottom: .45rem; }
 .account-detail div { display: flex; align-items: center; gap: .85rem; }
 #account-number { font-variant-numeric: tabular-nums; letter-spacing: .08em; font-weight: 700; overflow-wrap: anywhere; }
+#savings-number { font-variant-numeric: tabular-nums; letter-spacing: .08em; font-weight: 700; overflow-wrap: anywhere; }
+.account-owner { margin: -.6rem 0 1.25rem; color: #36594b; font-size: 1.1rem; }
+.product-activity { margin-top: 1.25rem; }
+.product-activity ul { max-height: 25rem; overflow: auto; }
+.balance.savings { background: #e4f1e6; color: #143d32; }
+.savings .account-detail { border-color: #bbd2bf; }
+.savings button.secondary { background: #f8fcf9; }
 .portal-footer { background: var(--forest); color: #f3f8f3; border-top: 4px solid #a8dfb8; }
 .footer-main { display: grid; grid-template-columns: minmax(0, 1.8fr) 1fr 1fr; gap: 1.75rem clamp(1.5rem, 6vw, 4.5rem); padding-block: clamp(2rem, 5vw, 3.5rem); }
 .footer-main p { max-width: 32ch; margin: .85rem 0; color: #cfdfd5; line-height: 1.6; }

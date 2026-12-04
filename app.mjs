@@ -16,6 +16,13 @@ if (currentUrl.searchParams.get('portal') === 'staff') {
 }
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 const dollars = (cents) => money.format(cents / 100);
+const productName = (kind) => kind === 'savings' ? 'Savings' : 'Checking';
+const profileName = (row) => row.profile_type === 'business' ? 'Business' : 'Personal';
+const productNumber = (row, kind) => kind === 'savings' ? row?.savings_number : row?.account_number;
+const products = (rows) => rows.flatMap((row) => [
+  { number: row.account_number, previous: row.previous_account_number, balance: row.balance, label: `${profileName(row)} checking`, business: row.business_name },
+  { number: row.savings_number, balance: row.savings_balance, label: `${profileName(row)} savings`, business: row.business_name }
+]);
 const showMessage = (message) => { get('message').textContent = message; };
 if (link.has('error_code')) {
   showMessage('This confirmation link could not be used. Sign in if you already confirmed, or contact your administrator.');
@@ -98,9 +105,9 @@ async function refresh() {
     readRows(db.from('gc_adjustments').select('*').order('created_at', { ascending: false }).order('id'))
   ]);
   const [accounts, roster, assigned] = await Promise.all([
-    admin ? readRows(db.from('gc_accounts').select('id,account_number,previous_account_number,balance').order('account_number')) : [],
+    admin ? readRows(db.from('gc_accounts').select('id,account_number,previous_account_number,balance,savings_number,savings_balance,profile_type,business_name').order('account_number')) : [],
     admin ? unwrap(db.rpc('gc_staff_roster')) : [],
-    staff ? readRows(db.rpc('gc_my_staff_customers')) : []
+    staff ? readRows(db.rpc('gc_assigned_account_products')) : []
   ]);
   if (version !== generation) return;
   supportStaff = Boolean(admin || staff);
@@ -116,21 +123,33 @@ async function refresh() {
   get('assigned-link').hidden = !staff;
   get('assigned-customers').hidden = !staff;
   if (staff) {
-    fillList('assigned-accounts', assigned, (item, row) => {
-      item.textContent = `${row.account_number} · ${dollars(row.balance)} balance`;
+    fillList('assigned-accounts', products(assigned), (item, row) => {
+      item.textContent = `${row.business ? row.business + ' · ' : ''}${row.label} · ${row.number} · ${dollars(row.balance)}`;
     }, 'You have no assigned customers yet.');
   }
   get('balance').textContent = dollars(account.balance);
+  get('checking-title').textContent = `${profileName(account)} checking`;
+  get('savings-title').textContent = `${profileName(account)} savings`;
+  get('account-owner').hidden = !account.business_name;
+  get('account-owner').textContent = account.business_name || '';
+  get('savings-balance').textContent = dollars(account.savings_balance);
+  get('savings-number').textContent = account.savings_number;
   get('account-number').textContent = account.account_number || 'Pending setup';
   get('copy-number').hidden = !account.account_number;
+  get('copy-savings').hidden = !account.savings_number;
   get('send').querySelector('button').disabled = !account.account_number;
   get('adjust').querySelector('button').disabled = !account.account_number;
   if (!account.account_number) showMessage('Account numbers are pending setup. Transfers and balance adjustments will be available once setup is complete.');
   const history = [
     ...transfers.filter((t) => t.sender === user.id || (t.recipient === user.id && t.status === 'approved'))
-      .map((t) => ({ date: t.created_at, text: `${t.sender === user.id ? 'Sent' : 'Received'} ${dollars(t.cents)} · ${t.status}` })),
+      .map((t) => ({
+        date: t.created_at,
+        text: t.sender === user.id && t.recipient === user.id
+          ? `${productName(t.source_product)} to ${productName(t.destination_product)} · ${dollars(t.cents)} · ${t.status}`
+          : `${t.sender === user.id ? 'Sent from ' + productName(t.source_product) : 'Received in ' + productName(t.destination_product)} · ${dollars(t.cents)} · ${t.status}`
+      })),
     ...adjustments.filter((a) => a.account_id === user.id)
-      .map((a) => ({ date: a.created_at, text: `Adjustment ${dollars(a.cents)} · ${a.reason}` }))
+      .map((a) => ({ date: a.created_at, text: `${productName(a.product)} adjustment · ${dollars(a.cents)} · ${a.reason}` }))
   ].sort((a, b) => b.date.localeCompare(a.date));
   fillList('history', history, (item, row) => {
     item.textContent = `${new Date(row.date).toLocaleDateString()} · ${row.text}`;
@@ -140,8 +159,8 @@ async function refresh() {
     return;
   }
   const accountNumbers = new Map(accounts.map(({ id, account_number }) => [id, account_number]));
-  staffData = { accounts, transfers, adjustments, accountNumbers, roster };
-  get('staff-account-count').textContent = accounts.length;
+  staffData = { accounts, transfers, adjustments, accountNumbers, roster, byOwner: new Map(accounts.map((row) => [row.id, row])) };
+  get('staff-account-count').textContent = accounts.length * 2;
   const pending = transfers.filter(({ status }) => status === 'pending').length;
   get('staff-pending-count').textContent = pending;
   get('staff-reviewed-count').textContent = transfers.length - pending;
@@ -151,28 +170,28 @@ async function refresh() {
 
 function renderStaffLists() {
   if (!staffData) return;
-  const { accounts, transfers, adjustments, accountNumbers } = staffData;
+  const { accounts, transfers, adjustments, byOwner } = staffData;
   const accountSearch = get('staff-account-search').value.trim();
   const transferStatus = get('staff-transfer-status').value;
   const auditType = get('staff-audit-type').value;
-  const matches = accounts.filter(({ account_number, previous_account_number }) =>
-    !accountSearch || account_number?.includes(accountSearch) || previous_account_number?.includes(accountSearch));
+  const matches = products(accounts).filter(({ number, previous }) =>
+    !accountSearch || number?.includes(accountSearch) || previous?.includes(accountSearch));
   fillList('accounts', matches, (item, row) => {
-    item.textContent = `${row.account_number} · ${dollars(row.balance)}`;
+    item.textContent = `${row.business ? row.business + ' · ' : ''}${row.label} · ${row.number} · ${dollars(row.balance)}`;
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'secondary';
     button.textContent = 'Adjust balance';
-    button.setAttribute('aria-label', `Adjust balance for account ${row.account_number}`);
+    button.setAttribute('aria-label', `Adjust balance for account ${row.number}`);
     button.onclick = () => {
       const field = get('adjust').elements.account;
-      field.value = row.account_number;
+      field.value = row.number;
       field.focus();
     };
     item.append(document.createElement('br'), button);
   }, 'No matching accounts.');
   fillList('queue', transfers.filter((row) => transferStatus === 'all' || row.status === transferStatus), (item, row) => {
-    item.textContent = `${dollars(row.cents)} from ${accountNumbers.get(row.sender) || 'Unknown account'} to ${accountNumbers.get(row.recipient) || 'Unknown account'} · ${row.status}`;
+    item.textContent = `${dollars(row.cents)} from ${productNumber(byOwner.get(row.sender), row.source_product) || 'Unknown account'} to ${productNumber(byOwner.get(row.recipient), row.destination_product) || 'Unknown account'} · ${row.status}`;
     if (row.status !== 'pending') return;
     for (const [label, approve] of [['Approve', true], ['Reject', false]]) {
       const button = document.createElement('button');
@@ -190,7 +209,7 @@ function renderStaffLists() {
       type: 'transfer', date: row.reviewed_at, text: `${row.status} · ${dollars(row.cents)} · Transfer ${row.id} · By ${row.reviewed_by}`
     })),
     ...adjustments.map((row) => ({
-      type: 'adjustment', date: row.created_at, text: `${dollars(row.cents)} · ${accountNumbers.get(row.account_id) || 'Unknown account'} · ${row.reason} · By ${row.administrator}`
+      type: 'adjustment', date: row.created_at, text: `${dollars(row.cents)} · ${productNumber(byOwner.get(row.account_id), row.product) || 'Unknown account'} · ${row.reason} · By ${row.administrator}`
     }))
   ].sort((a, b) => b.date.localeCompare(a.date));
   fillList('audit', audit.filter((row) => auditType === 'all' || row.type === auditType), (item, row) => {
@@ -299,10 +318,23 @@ function showAuthForm(id, focus = true) {
 
 get('show-sign-up').onclick = () => showAuthForm('sign-up');
 get('show-sign-in').onclick = () => showAuthForm('sign-in');
+function updateBusinessField() {
+  const business = get('registration-profile').value === 'business';
+  get('business-name-field').hidden = !business;
+  get('registration-business').disabled = !business;
+  get('registration-business').required = business;
+}
+get('registration-profile').onchange = updateBusinessField;
+if (currentUrl.searchParams.get('profile') === 'business') {
+  get('registration-profile').value = 'business';
+  updateBusinessField();
+}
 if (currentUrl.searchParams.get('view') === 'signup') showAuthForm('sign-up', false);
 
 submit('sign-up', async (form) => {
   const password = form.get('password');
+  const isBusiness = form.get('profile') === 'business';
+  const businessName = form.get('business')?.trim();
   const confirmation = get('confirm-password');
   get('registration-error').textContent = '';
   confirmation.removeAttribute('aria-invalid');
@@ -312,12 +344,15 @@ submit('sign-up', async (form) => {
     confirmation.focus();
     return;
   }
+  if (isBusiness && !businessName) throw new Error('Enter your business name.');
   const result = await unwrap(db.auth.signUp({
     email: form.get('email').trim(),
-    password
+    password,
+    options: { data: isBusiness ? { profile_type: 'business', business_name: businessName } : { profile_type: 'personal' } }
   }));
   showAuthForm('sign-in', !result.session);
   get('sign-up').reset();
+  updateBusinessField();
   if (!result.session) showMessage('Check your email for a confirmation link, then sign in.');
 }, false);
 submit('setup', async (form) => {
@@ -327,8 +362,8 @@ submit('setup', async (form) => {
   showMessage('Password saved.');
 });
 submit('send', async (form) => {
-  await unwrap(db.rpc('gc_request_by_number', {
-    destination_number: form.get('recipient').trim(), amount: toCents(form.get('amount')), request_id: crypto.randomUUID()
+  await unwrap(db.rpc('gc_request_product', {
+    destination_number: form.get('recipient').trim(), source_kind: form.get('source'), amount: toCents(form.get('amount')), request_id: crypto.randomUUID()
   }));
   await refresh();
   showMessage('Transfer submitted for review.');
@@ -362,10 +397,12 @@ get('revoke-staff').onclick = () => {
     showMessage('Staff access removed.');
   });
 };
-get('copy-number').onclick = () => run([get('copy-number')], async () => {
-  await navigator.clipboard.writeText(get('account-number').textContent);
-  showMessage('Account number copied.');
-});
+for (const [buttonId, numberId] of [['copy-number', 'account-number'], ['copy-savings', 'savings-number']]) {
+  get(buttonId).onclick = () => run([get(buttonId)], async () => {
+    await navigator.clipboard.writeText(get(numberId).textContent);
+    showMessage('Account number copied.');
+  });
+}
 get('logout').onclick = () => run([get('logout')], async () => {
   signingOut = true;
   activeUser = undefined;

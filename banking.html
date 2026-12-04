@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Online Banking | Grandcrest Credit Union</title>
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=grandcrest-access">
-  <script type="module" src="./app.mjs?v=sign-out"></script>
+  <link rel="stylesheet" href="./styles.css?v=account-products">
+  <script type="module" src="./app.mjs?v=account-products"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -53,6 +53,8 @@
         </form>
         <form id="sign-up" hidden>
           <div class="form-heading"><h2>Create an account</h2><p>Use an email address you can access. We’ll send you a confirmation link.</p></div>
+          <label>Account type<select id="registration-profile" name="profile"><option value="personal">Personal checking and savings</option><option value="business">Business checking and savings</option></select></label>
+          <label id="business-name-field" hidden>Business name<input id="registration-business" name="business" autocomplete="organization" maxlength="120" disabled></label>
           <label>Email address<input type="email" name="email" autocomplete="username" required></label>
           <div class="password-field">
             <label for="sign-up-password">Password</label>
@@ -73,11 +75,15 @@
     <form id="setup" hidden><h1>Set your password</h1><label>New password<input type="password" name="password" minlength="6" autocomplete="new-password" required></label><button>Save password</button></form>
     <section id="dashboard" aria-labelledby="accounts-heading" hidden>
       <h1 id="accounts-heading">Your accounts</h1>
-      <div class="grid">
-        <section class="balance"><h2>Available balance</h2><strong id="balance"></strong><div class="account-detail"><p>Account number</p><div><span id="account-number"></span><button type="button" id="copy-number" class="secondary">Copy</button></div></div></section>
-        <form id="send"><h2>Request a transfer</h2><label>Recipient account number<input name="recipient" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digits" required></label><label>Amount in USD<input name="amount" inputmode="decimal" required></label><button>Submit for review</button></form>
+      <p id="account-owner" class="account-owner" hidden></p>
+      <div class="grid product-grid">
+        <section class="balance"><h2 id="checking-title">Personal checking</h2><strong id="balance"></strong><div class="account-detail"><p>Account number</p><div><span id="account-number"></span><button type="button" id="copy-number" class="secondary" aria-label="Copy checking account number">Copy</button></div></div></section>
+        <section class="balance savings"><h2 id="savings-title">Personal savings</h2><strong id="savings-balance"></strong><div class="account-detail"><p>Account number</p><div><span id="savings-number"></span><button type="button" id="copy-savings" class="secondary" aria-label="Copy savings account number">Copy</button></div></div></section>
       </div>
-      <section class="panel activity"><h2>Account activity</h2><ul id="history"></ul></section>
+      <div class="grid product-activity">
+        <form id="send"><h2>Request a transfer</h2><label>Transfer from<select name="source"><option value="checking">Checking</option><option value="savings">Savings</option></select></label><label>Recipient account number<input name="recipient" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digits" required></label><label>Amount in USD<input name="amount" inputmode="decimal" required></label><button>Submit for review</button></form>
+        <section class="panel activity"><h2>Account activity</h2><ul id="history"></ul></section>
+      </div>
     </section>
     <section id="assigned-customers" class="panel staff-list" aria-labelledby="assigned-heading" hidden>
       <div class="staff-heading"><h2 id="assigned-heading">Assigned customers</h2><button type="button" id="assigned-support">Support inbox</button></div>
