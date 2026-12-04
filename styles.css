@@ -1,0 +1,35 @@
+:root { font-family: system-ui, sans-serif; color: #142d2b; background: #f4f7f4; font-synthesis: none; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+.shell { width: min(1100px, 92%); margin-inline: auto; }
+header { background: #102e2a; color: #fff; }
+.masthead, .brand { display: flex; align-items: center; gap: .75rem; }
+.masthead { justify-content: space-between; min-height: 72px; }
+.brand span { display: grid; place-items: center; background: #b9e8cb; color: #102e2a; width: 38px; height: 38px; border-radius: 11px; font: bold 1.5rem Georgia, serif; }
+.notice { padding: .7rem 4%; background: #dceee3; text-align: center; }
+main { padding-block: 1rem 4rem; }
+.intro, .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+.intro { align-items: center; padding-block: clamp(1rem, 7vw, 6rem); }
+.intro h1 { font: 500 clamp(2.9rem, 7vw, 5.5rem)/.98 Georgia, serif; letter-spacing: -.055em; margin: 0; }
+.intro p { max-width: 33ch; line-height: 1.6; }
+form, .panel, .balance { padding: clamp(1rem, 3vw, 2rem); border: 1px solid #d5e2da; border-radius: 18px; background: #fff; }
+form { display: grid; align-content: start; gap: 1rem; }
+form h1, form h2, form h3, .panel h2, .panel h3 { margin-block: 0 .4rem; }
+label { display: grid; gap: .35rem; font-weight: 600; }
+input, select, button { font: inherit; border-radius: 8px; }
+input, select { width: 100%; border: 1px solid #9ab0a4; padding: .7rem; background: white; color: inherit; }
+button { border: 0; background: #166046; color: white; padding: .65rem 1rem; cursor: pointer; }
+button:disabled { opacity: .6; cursor: wait; }
+button.secondary { background: #edf5ef; color: #174b38; }
+:focus-visible { outline: 3px solid #217c59; outline-offset: 3px; }
+.balance { background: #173e35; color: white; }
+.balance strong { font-size: clamp(1.8rem, 4vw, 3rem); }
+code { overflow-wrap: anywhere; }
+ul { padding-left: 1.1rem; }
+li { padding: .4rem 0; overflow-wrap: anywhere; }
+li button { margin: .4rem .4rem 0 0; }
+.panel { margin-top: 1rem; }
+.grid .panel { margin-top: 0; }
+#message { min-height: 1.3rem; }
+@media (max-width: 700px) { .grid, .intro { grid-template-columns: 1fr; } .intro h1 { max-width: 12ch; } }
