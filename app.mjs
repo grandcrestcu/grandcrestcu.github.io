@@ -2,9 +2,11 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
 const link = new URLSearchParams(location.hash.slice(1));
 let settingPassword = ['invite', 'recovery'].includes(link.get('type'));
+const authStorageKey = 'sb-ffltgwghqldxereumjap-auth-token';
 const db = createClient(
   'https://ffltgwghqldxereumjap.supabase.co',
-  'sb_publishable_R9YFz2lfDO0fWaZF6dJklQ_f0Vb7jx5'
+  'sb_publishable_R9YFz2lfDO0fWaZF6dJklQ_f0Vb7jx5',
+  { auth: { storageKey: authStorageKey } }
 );
 const get = (id) => document.getElementById(id);
 const currentUrl = new URL(location.href);
@@ -19,6 +21,7 @@ if (link.has('error_code')) {
   showMessage('This confirmation link could not be used. Sign in if you already confirmed, or contact your administrator.');
 }
 let activeUser;
+let signingOut = false;
 let generation = 0;
 let supportStaff = false;
 let openSupportOnLogin = currentUrl.searchParams.get('support') === '1';
@@ -364,8 +367,20 @@ get('copy-number').onclick = () => run([get('copy-number')], async () => {
   showMessage('Account number copied.');
 });
 get('logout').onclick = () => run([get('logout')], async () => {
-  await unwrap(db.auth.signOut());
+  signingOut = true;
+  activeUser = undefined;
   settingPassword = false;
+  await refresh();
+  try {
+    await unwrap(db.auth.signOut({ scope: 'local' }));
+  } catch {
+    // A stale or unreachable session can prevent the SDK from clearing storage.
+    await db.auth.stopAutoRefresh();
+    for (const suffix of ['', '-user', '-code-verifier']) {
+      localStorage.removeItem(authStorageKey + suffix);
+    }
+  }
+  location.replace(new URL('./banking.html', location.href));
 });
 
 const supportDialog = get('support-chat');
@@ -472,6 +487,7 @@ get('support-compose').onsubmit = async (event) => {
 };
 
 db.auth.onAuthStateChange((event, session) => {
+  if (signingOut) return;
   if (event === 'PASSWORD_RECOVERY') settingPassword = true;
   const nextUser = session?.user;
   if (event !== 'INITIAL_SESSION' && event !== 'PASSWORD_RECOVERY' && nextUser?.id === activeUser?.id) return;
