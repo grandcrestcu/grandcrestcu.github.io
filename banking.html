@@ -6,7 +6,7 @@
   <title>Online Banking | Grandcrest Credit Union</title>
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css?v=profiles">
-  <script type="module" src="./app.mjs?v=profiles"></script>
+  <script type="module" src="./app.mjs?v=clean-copy"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -55,7 +55,7 @@
         <form id="sign-up" hidden>
           <div class="form-heading"><h2>Create an account</h2><p>Use an email address you can access. We’ll send you a confirmation link.</p></div>
           <label>Display name<input name="display_name" maxlength="60" aria-describedby="registration-name-hint" required></label>
-          <small id="registration-name-hint">Use a nickname or test name for this simulation.</small>
+          <small id="registration-name-hint">You can use a nickname.</small>
           <label>Age range <select id="registration-age" name="age_range"><option value="">Prefer not to say</option></select></label>
           <label>Account type<select id="registration-profile" name="profile"><option value="personal">Personal checking and savings</option><option value="business">Business checking and savings</option></select></label>
           <label id="business-name-field" hidden>Business name<input id="registration-business" name="business" autocomplete="organization" maxlength="120" disabled></label>
@@ -90,21 +90,21 @@
         <section class="panel activity"><h2>Account activity</h2><ul id="history"></ul></section>
       </div>
       <section class="panel withdrawal-panel" aria-labelledby="withdrawals-title">
-        <h2 id="withdrawals-title">Simulated withdrawals</h2>
-        <p>Use preset test destinations to try the withdrawal process. Approval changes your displayed balance only.</p>
+        <h2 id="withdrawals-title">Withdrawals</h2>
+        <p>Choose a preset destination and submit a request for review. Approval updates your displayed Grandcrest balance only.</p>
         <div class="grid">
           <form id="withdraw">
             <label>Withdraw from<select name="source"><option value="checking">Checking</option><option value="savings">Savings</option></select></label>
             <label>Method<select id="withdraw-method" name="method"><option value="wire">Wire transfer</option><option value="ach">ACH transfer</option><option value="paypal">PayPal</option><option value="zelle">Zelle</option><option value="crypto">Convert to Bitcoin</option><option value="card">Debit card payout</option></select></label>
-            <label>Test destination<select id="withdraw-destination" name="destination" required></select></label>
+            <label>Preset destination<select id="withdraw-destination" name="destination" required></select></label>
             <label>Amount in USD<input id="withdraw-amount" name="amount" inputmode="decimal" required></label>
             <p id="crypto-preview" hidden><strong id="crypto-estimate"></strong> · Illustrative rate of $100,000 per BTC</p>
-            <button type="submit">Submit simulated withdrawal</button>
+            <button type="submit">Submit withdrawal request</button>
           </form>
           <div class="withdraw-details">
-            <h3>Test routing identifier</h3>
+            <h3>Grandcrest routing reference</h3>
             <p><strong class="routing-id">GC-SIM-742</strong></p>
-            <p>For use in this simulation only. For an actual U.S. bank lookup, use the <a href="https://banks.data.fdic.gov/bankfind-suite/bankfind/">FDIC BankFind directory</a>.</p>
+            <p>This reference is for Grandcrest only. For U.S. bank lookup, use the <a href="https://banks.data.fdic.gov/bankfind-suite/bankfind/">FDIC BankFind directory</a>.</p>
             <h3>Withdrawal history</h3><ul id="withdrawal-history"></ul>
           </div>
         </div>
@@ -112,7 +112,7 @@
     </section>
     <section id="profile-section" class="panel profile-panel" aria-labelledby="profile-heading" hidden>
       <h2 id="profile-heading">Your profile</h2>
-      <p>Only you can view these details in Online Banking. Use a nickname or test name.</p>
+      <p>Only you can view these details in Online Banking. You can use a nickname as your display name.</p>
       <form id="edit-profile">
         <div class="grid">
           <label>Display name<input name="display_name" maxlength="60" required></label>
@@ -145,7 +145,7 @@
         <section class="panel staff-list"><h3>Administration history</h3><label for="staff-audit-type">Activity type</label><select id="staff-audit-type"><option value="all">All activity</option><option value="transfer">Transfer decisions</option><option value="withdrawal">Withdrawal decisions</option><option value="adjustment">Balance adjustments</option></select><ul id="audit"></ul></section>
       </div>
       <section class="panel staff-list">
-        <h3>Simulated withdrawal review</h3>
+        <h3>Withdrawal review</h3>
         <label for="withdrawal-status">Withdrawal status</label><select id="withdrawal-status"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="all">All requests</option></select>
         <ul id="withdrawal-queue"></ul>
       </section>

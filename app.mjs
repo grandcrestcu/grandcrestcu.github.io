@@ -23,14 +23,14 @@ const products = (rows) => rows.flatMap((row) => [
   { number: row.account_number, previous: row.previous_account_number, balance: row.balance, label: `${profileName(row)} checking`, business: row.business_name },
   { number: row.savings_number, balance: row.savings_balance, label: `${profileName(row)} savings`, business: row.business_name }
 ]);
-const testBanks = [['north', 'North Ridge Test Bank'], ['harbor', 'Harbor Point Test Bank'], ['desk', 'Grandcrest Clearing Sandbox']];
+const presetBanks = [['north', 'Example bank A'], ['harbor', 'Example bank B'], ['desk', 'Grandcrest clearing example']];
 const withdrawalMethods = {
-  wire: { label: 'Wire transfer', destinations: testBanks },
-  ach: { label: 'ACH transfer', destinations: testBanks },
-  paypal: { label: 'PayPal', destinations: [['paypal-sandbox', 'PayPal test recipient']] },
-  zelle: { label: 'Zelle', destinations: [['zelle-sandbox', 'Zelle test recipient']] },
-  crypto: { label: 'Bitcoin conversion', destinations: [['crypto-sandbox', 'Bitcoin test wallet']] },
-  card: { label: 'Debit card payout', destinations: [['card-sandbox', 'Test debit card']] }
+  wire: { label: 'Wire transfer', destinations: presetBanks },
+  ach: { label: 'ACH transfer', destinations: presetBanks },
+  paypal: { label: 'PayPal', destinations: [['paypal-sandbox', 'Example PayPal recipient']] },
+  zelle: { label: 'Zelle', destinations: [['zelle-sandbox', 'Example Zelle recipient']] },
+  crypto: { label: 'Bitcoin conversion', destinations: [['crypto-sandbox', 'Example Bitcoin wallet']] },
+  card: { label: 'Debit card payout', destinations: [['card-sandbox', 'Example debit card']] }
 };
 const bitcoin = (satoshis) => `${(satoshis / 100000000).toFixed(8)} BTC`;
 function withdrawalDetails(row) {
@@ -240,14 +240,14 @@ function renderStaffLists() {
   const withdrawalStatus = get('withdrawal-status').value;
   fillList('withdrawal-queue', withdrawals.filter((row) => withdrawalStatus === 'all' || row.status === withdrawalStatus), (item, row) => {
     item.textContent = `${productNumber(byOwner.get(row.account_id), row.product) || 'Unknown account'} · ${withdrawalDetails(row)}`;
-    if (row.status === 'pending') appendReviewActions(item, 'gc_review_withdrawal', { withdrawal_id: row.id }, 'Simulated withdrawal');
+    if (row.status === 'pending') appendReviewActions(item, 'gc_review_withdrawal', { withdrawal_id: row.id }, 'Withdrawal request');
   }, 'No withdrawals match this status.');
   const audit = [
     ...transfers.filter((row) => row.reviewed_at).map((row) => ({
       type: 'transfer', date: row.reviewed_at, text: `${row.status} · ${dollars(row.cents)} · Transfer ${row.id} · By ${row.reviewed_by}`
     })),
     ...withdrawals.filter((row) => row.reviewed_at).map((row) => ({
-      type: 'withdrawal', date: row.reviewed_at, text: `Simulated withdrawal · ${withdrawalDetails(row)} · By ${row.reviewed_by}`
+      type: 'withdrawal', date: row.reviewed_at, text: `Withdrawal · ${withdrawalDetails(row)} · By ${row.reviewed_by}`
     })),
     ...adjustments.map((row) => ({
       type: 'adjustment', date: row.created_at, text: `${dollars(row.cents)} · ${productNumber(byOwner.get(row.account_id), row.product) || 'Unknown account'} · ${row.reason} · By ${row.administrator}`
@@ -475,14 +475,19 @@ get('withdraw-method').onchange = updateWithdrawalDestinations;
 get('withdraw-amount').oninput = updateCryptoEstimate;
 updateWithdrawalDestinations();
 submit('withdraw', async (form) => {
+  const method = form.get('method');
+  const destination = form.get('destination');
+  if (!withdrawalMethods[method]?.destinations.some(([code]) => code === destination)) {
+    throw new Error('Choose a preset destination.');
+  }
   await unwrap(db.rpc('gc_request_withdrawal', {
-    source_kind: form.get('source'), method_name: form.get('method'), destination_code: form.get('destination'),
+    source_kind: form.get('source'), method_name: method, destination_code: destination,
     amount: toCents(form.get('amount')), request_id: crypto.randomUUID()
   }));
   get('withdraw').reset();
   updateWithdrawalDestinations();
   await refresh();
-  showMessage('Simulated withdrawal submitted for review.');
+  showMessage('Withdrawal request submitted for review.');
 }, false);
 submit('adjust', async (form) => {
   await unwrap(db.rpc('gc_adjust_by_number', {
