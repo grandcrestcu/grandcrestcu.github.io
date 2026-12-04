@@ -7,13 +7,10 @@ const db = createClient(
   'sb_publishable_R9YFz2lfDO0fWaZF6dJklQ_f0Vb7jx5'
 );
 const get = (id) => document.getElementById(id);
-const staffPortal = new URLSearchParams(location.search).get('portal') === 'staff';
-get(staffPortal ? 'staff-portal' : 'customer-portal').setAttribute('aria-current', 'page');
-if (staffPortal) {
-  get('portal-title').textContent = 'Grandcrest staff portal.';
-  get('portal-description').textContent = 'Review demo transfers, manage account balances, and view administrative activity.';
-  get('sign-in-title').textContent = 'Staff sign-in';
-  get('show-sign-up').hidden = true;
+const currentUrl = new URL(location.href);
+if (currentUrl.searchParams.get('portal') === 'staff') {
+  currentUrl.searchParams.delete('portal');
+  history.replaceState(history.state, '', currentUrl);
 }
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 const dollars = (cents) => money.format(cents / 100);
@@ -59,7 +56,6 @@ async function refresh() {
   get('login').hidden = Boolean(user);
   get('logout').hidden = !user;
   get('setup').hidden = !user || !settingPassword;
-  get('staff-denied').hidden = true;
   if (!user || settingPassword) {
     get('dashboard').hidden = true;
     get('admin').hidden = true;
@@ -72,14 +68,12 @@ async function refresh() {
     unwrap(db.from('gc_transfers').select('*').order('created_at', { ascending: false })),
     unwrap(db.from('gc_adjustments').select('*').order('created_at', { ascending: false }))
   ]);
-  const accounts = staffPortal && admin
+  const accounts = admin
     ? await unwrap(db.from('gc_accounts').select('*').order('code'))
     : [];
   if (version !== generation) return;
-  get('staff-denied').hidden = !staffPortal || Boolean(admin);
-  get('dashboard').hidden = staffPortal;
-  get('admin').hidden = !staffPortal || !admin;
-  if (staffPortal && !admin) return;
+  get('dashboard').hidden = false;
+  get('admin').hidden = !admin;
   const accountNumbers = new Map(accounts.map(({ id, account_number }) => [id, account_number]));
   get('balance').textContent = dollars(account.balance);
   get('account-number').textContent = account.account_number || 'Pending setup';
@@ -96,7 +90,7 @@ async function refresh() {
   fillList('history', history, (item, row) => {
     item.textContent = `${new Date(row.date).toLocaleDateString()} · ${row.text}`;
   }, 'No activity yet.');
-  if (!staffPortal) return;
+  if (!admin) return;
 
   fillList('accounts', accounts, (item, row) => {
     item.textContent = `${row.account_number || 'Pending setup'} · ${dollars(row.balance)}`;
@@ -139,11 +133,25 @@ async function run(buttons, action) {
   }
 }
 
+function setPasswordVisibility(button, visible) {
+  get(button.getAttribute('aria-controls')).type = visible ? 'text' : 'password';
+  button.textContent = visible ? 'Hide password' : 'Show password';
+}
+
+for (const button of document.querySelectorAll('.password-toggle')) {
+  button.onclick = () => {
+    const input = get(button.getAttribute('aria-controls'));
+    setPasswordVisibility(button, input.type === 'password');
+  };
+}
+
 function submit(id, action) {
   const form = get(id);
   form.onsubmit = (event) => {
     event.preventDefault();
-    run([form.querySelector('button')], async () => {
+    run([form.querySelector('button:not([type="button"])')], async () => {
+      const toggle = form.querySelector('.password-toggle');
+      if (toggle) setPasswordVisibility(toggle, false);
       await action(new FormData(form));
       form.reset();
     });
@@ -156,6 +164,9 @@ submit('sign-in', async (form) => {
 });
 
 function showAuthForm(id, focus = true) {
+  for (const button of document.querySelectorAll('.password-toggle')) {
+    setPasswordVisibility(button, false);
+  }
   get('sign-in').hidden = id !== 'sign-in';
   get('sign-up').hidden = id !== 'sign-up';
   if (focus) get(id).querySelector('input').focus();

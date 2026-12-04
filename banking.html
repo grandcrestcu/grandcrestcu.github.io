@@ -11,21 +11,39 @@
 <body>
   <header><div class="shell masthead">
     <a class="brand bank-home" href="./index.html"><img src="./brand.svg" width="44" height="44" alt=""><span><strong>Grandcrest</strong><small>Credit Union</small></span></a>
-    <nav class="portal-links" aria-label="Banking portals"><a id="customer-portal" href="./banking.html">Customer banking</a><a id="staff-portal" href="./banking.html?portal=staff">Staff portal</a><button id="logout" hidden>Sign out</button></nav>
+    <nav class="portal-links" aria-label="Banking"><a href="./support.html">Help center</a><button id="logout" hidden>Sign out</button></nav>
   </div></header>
   <div class="notice">Banking demonstration · All balances and transfers are simulated.</div>
   <main class="shell">
     <p id="message" class="status" role="status" aria-live="polite"></p>
     <section id="login" class="intro" hidden>
-      <div class="welcome"><img src="./brand.svg" width="58" height="58" alt=""><h1 id="portal-title">Welcome to online banking.</h1><p id="portal-description">View your demo balance, find your account number, and manage your transfers.</p></div>
+      <div class="welcome"><img src="./brand.svg" width="58" height="58" alt=""><h1>Welcome to online banking.</h1><p>Manage your demo accounts and transfers with your Grandcrest login.</p></div>
       <div class="sign-in-card">
-        <form id="sign-in"><h2 id="sign-in-title">Customer sign-in</h2><label>Email address<input type="email" name="email" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button>Sign in</button><button type="button" id="show-sign-up" class="secondary">Create a demo account</button></form>
-        <form id="sign-up" hidden><h2>Create a demo account</h2><label>Email address<input type="email" name="email" autocomplete="username" required></label><label>Password<input type="password" name="password" minlength="12" autocomplete="new-password" required aria-describedby="password-hint"></label><small id="password-hint">Use at least 12 characters.</small><button>Create account</button><button type="button" id="show-sign-in" class="secondary">Back to sign in</button></form>
+        <form id="sign-in">
+          <h2>Sign in</h2>
+          <label>Email address<input type="email" name="email" autocomplete="username" required></label>
+          <div class="password-field">
+            <label for="sign-in-password">Password</label>
+            <div class="password-input"><input id="sign-in-password" type="password" name="password" autocomplete="current-password" required><button class="password-toggle" type="button" aria-controls="sign-in-password">Show password</button></div>
+          </div>
+          <button type="submit">Sign in</button>
+          <button type="button" id="show-sign-up" class="secondary">Create a demo account</button>
+        </form>
+        <form id="sign-up" hidden>
+          <h2>Create a demo account</h2>
+          <label>Email address<input type="email" name="email" autocomplete="username" required></label>
+          <div class="password-field">
+            <label for="sign-up-password">Password</label>
+            <div class="password-input"><input id="sign-up-password" type="password" name="password" minlength="12" autocomplete="new-password" required aria-describedby="password-hint"><button class="password-toggle" type="button" aria-controls="sign-up-password">Show password</button></div>
+          </div>
+          <small id="password-hint">Use at least 12 characters.</small>
+          <button type="submit">Create account</button>
+          <button type="button" id="show-sign-in" class="secondary">Back to sign in</button>
+        </form>
         <p class="portal-help">Need help signing in? <a href="./support.html">Visit the help center</a>.</p>
       </div>
     </section>
     <form id="setup" hidden><h1>Set your password</h1><label>New password<input type="password" name="password" minlength="12" autocomplete="new-password" required></label><button>Save password</button></form>
-    <section id="staff-denied" class="panel" hidden><h1>Staff access required</h1><p>This area is available to authorized Grandcrest staff.</p><a href="./banking.html">Go to customer banking</a></section>
     <section id="dashboard" hidden>
       <h1>Your accounts</h1>
       <div class="grid">
@@ -35,7 +53,7 @@
       <section class="panel"><h2>Demo activity</h2><ul id="history"></ul></section>
     </section>
     <section id="admin" hidden>
-      <h1>Staff workspace</h1>
+      <h2>Staff workspace</h2>
       <div class="grid">
         <form id="adjust"><h3>Adjust a demo balance</h3><label>Customer account number<input name="account" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digits" required></label><label>Direction<select name="direction"><option value="1">Credit</option><option value="-1">Debit</option></select></label><label>Amount in USD<input name="amount" inputmode="decimal" required></label><label>Reason<input name="reason" maxlength="200" required></label><button>Save adjustment</button></form>
         <section class="panel"><h3>Transfer review</h3><ul id="queue"></ul><h3>Demo accounts</h3><ul id="accounts"></ul></section>
