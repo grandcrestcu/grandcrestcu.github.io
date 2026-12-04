@@ -62,6 +62,13 @@ body:has(#login:not([hidden])) { background: radial-gradient(ellipse at 24% 0, #
 #account-number { font-variant-numeric: tabular-nums; letter-spacing: .08em; font-weight: 700; overflow-wrap: anywhere; }
 #savings-number { font-variant-numeric: tabular-nums; letter-spacing: .08em; font-weight: 700; overflow-wrap: anywhere; }
 .account-owner { margin: -.6rem 0 1.25rem; color: #36594b; font-size: 1.1rem; }
+.profile-panel { margin-top: 1.25rem; scroll-margin-top: 1rem; }
+.profile-panel > p { color: #36594b; line-height: 1.55; }
+.profile-panel form { border: 0; padding: 0; }
+.profile-panel button { justify-self: start; }
+#profile-status { margin: 0; color: #174b38; }
+#profile-status:empty { display: none; }
+#registration-name-hint { color: #425d55; }
 .product-activity { margin-top: 1.25rem; }
 .product-activity ul { max-height: 25rem; overflow: auto; }
 .withdrawal-panel { margin-top: 1.25rem; }

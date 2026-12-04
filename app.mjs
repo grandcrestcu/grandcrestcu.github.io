@@ -52,6 +52,7 @@ let supportPoll;
 let supportVersion = 0;
 let displayedMessages = '';
 let staffData;
+let profileUserId;
 let supportAccountNumbers = new Map();
 
 async function unwrap(result) {
@@ -100,6 +101,7 @@ async function refresh() {
   get('logout').hidden = !user;
   get('setup').hidden = !user || !settingPassword;
   get('support-open').hidden = true;
+  get('profile-link').hidden = true;
   if (!user || settingPassword) {
     get('support-chat').close();
     get('dashboard').hidden = true;
@@ -107,19 +109,25 @@ async function refresh() {
     get('staff-link').hidden = true;
     get('assigned-link').hidden = true;
     get('assigned-customers').hidden = true;
+    get('profile-section').hidden = true;
+    get('edit-profile').reset();
+    get('profile-status').textContent = '';
+    profileUserId = undefined;
     staffData = undefined;
     supportStaff = false;
     supportAccountNumbers.clear();
     return;
   }
   await unwrap(db.rpc('gc_enroll'));
-  const [account, admin, staff, transfers, adjustments, withdrawals] = await Promise.all([
+  await unwrap(db.rpc('gc_seed_profile'));
+  const [account, admin, staff, transfers, adjustments, withdrawals, profile] = await Promise.all([
     unwrap(db.from('gc_accounts').select('*').eq('id', user.id).single()),
     unwrap(db.from('gc_admins').select('id').eq('id', user.id).maybeSingle()),
     unwrap(db.from('gc_staff').select('id').eq('id', user.id).maybeSingle()),
     readRows(db.from('gc_transfers').select('*').order('created_at', { ascending: false }).order('id')),
     readRows(db.from('gc_adjustments').select('*').order('created_at', { ascending: false }).order('id')),
-    readRows(db.from('gc_withdrawals').select('*').order('created_at', { ascending: false }).order('id'))
+    readRows(db.from('gc_withdrawals').select('*').order('created_at', { ascending: false }).order('id')),
+    unwrap(db.from('gc_profiles').select('*').eq('id', user.id).single())
   ]);
   const [accounts, roster, assigned] = await Promise.all([
     admin ? readRows(db.from('gc_accounts').select('id,account_number,previous_account_number,balance,savings_number,savings_balance,profile_type,business_name').order('account_number')) : [],
@@ -135,6 +143,8 @@ async function refresh() {
     get('support-open').click();
   }
   get('dashboard').hidden = false;
+  get('profile-section').hidden = false;
+  get('profile-link').hidden = false;
   get('admin').hidden = !admin;
   get('staff-link').hidden = !admin;
   get('assigned-link').hidden = !staff;
@@ -145,8 +155,17 @@ async function refresh() {
     }, 'You have no assigned customers yet.');
   }
   get('balance').textContent = dollars(account.balance);
-  get('checking-title').textContent = `${profileName(account)} checking`;
-  get('savings-title').textContent = `${profileName(account)} savings`;
+  get('checking-title').textContent = `${profileName(account)} checking${profile.checking_nickname ? ' · ' + profile.checking_nickname : ''}`;
+  get('savings-title').textContent = `${profileName(account)} savings${profile.savings_nickname ? ' · ' + profile.savings_nickname : ''}`;
+  get('profile-greeting').hidden = !profile.display_name;
+  get('profile-greeting').textContent = profile.display_name ? `Welcome, ${profile.display_name}` : '';
+  if (profileUserId !== user.id) {
+    const fields = get('edit-profile').elements;
+    for (const key of ['display_name', 'age_range', 'time_zone', 'checking_nickname', 'savings_nickname']) {
+      fields.namedItem(key).value = profile[key] || '';
+    }
+    profileUserId = user.id;
+  }
   get('account-owner').hidden = !account.business_name;
   get('account-owner').textContent = account.business_name || '';
   get('savings-balance').textContent = dollars(account.savings_balance);
@@ -157,6 +176,9 @@ async function refresh() {
   get('send').querySelector('button').disabled = !account.account_number;
   get('adjust').querySelector('button').disabled = !account.account_number;
   if (!account.account_number) showMessage('Account numbers are pending setup. Transfers and balance adjustments will be available once setup is complete.');
+  const activityDate = new Intl.DateTimeFormat(undefined, {
+    dateStyle: 'medium', timeZone: profile.time_zone === 'device' ? undefined : profile.time_zone
+  });
   const history = [
     ...transfers.filter((t) => t.sender === user.id || (t.recipient === user.id && t.status === 'approved'))
       .map((t) => ({
@@ -169,10 +191,10 @@ async function refresh() {
       .map((a) => ({ date: a.created_at, text: `${productName(a.product)} adjustment · ${dollars(a.cents)} · ${a.reason}` }))
   ].sort((a, b) => b.date.localeCompare(a.date));
   fillList('history', history, (item, row) => {
-    item.textContent = `${new Date(row.date).toLocaleDateString()} · ${row.text}`;
+    item.textContent = `${activityDate.format(new Date(row.date))} · ${row.text}`;
   }, 'No activity yet.');
   fillList('withdrawal-history', withdrawals.filter((row) => row.account_id === user.id), (item, row) => {
-    item.textContent = `${new Date(row.created_at).toLocaleDateString()} · ${productName(row.product)} · ${withdrawalDetails(row)}`;
+    item.textContent = `${activityDate.format(new Date(row.created_at))} · ${productName(row.product)} · ${withdrawalDetails(row)}`;
   }, 'No withdrawal requests yet.');
   if (!admin) {
     staffData = undefined;
@@ -351,6 +373,10 @@ function showAuthForm(id, focus = true) {
 
 get('show-sign-up').onclick = () => showAuthForm('sign-up');
 get('show-sign-in').onclick = () => showAuthForm('sign-in');
+for (const selectId of ['registration-age', 'profile-age']) {
+  get(selectId).append(...['18-24', '25-34', '35-44', '45-54', '55-64', '65+']
+    .map((age) => new Option(age.replace('-', '–'), age)));
+}
 function updateBusinessField() {
   const business = get('registration-profile').value === 'business';
   get('business-name-field').hidden = !business;
@@ -366,6 +392,7 @@ if (currentUrl.searchParams.get('view') === 'signup') showAuthForm('sign-up', fa
 
 submit('sign-up', async (form) => {
   const password = form.get('password');
+  const displayName = form.get('display_name')?.trim();
   const isBusiness = form.get('profile') === 'business';
   const businessName = form.get('business')?.trim();
   const confirmation = get('confirm-password');
@@ -377,16 +404,42 @@ submit('sign-up', async (form) => {
     confirmation.focus();
     return;
   }
+  if (!displayName) throw new Error('Enter a display name.');
   if (isBusiness && !businessName) throw new Error('Enter your business name.');
+  const details = {
+    display_name: displayName,
+    age_range: form.get('age_range') || null,
+    profile_type: isBusiness ? 'business' : 'personal'
+  };
+  if (isBusiness) details.business_name = businessName;
   const result = await unwrap(db.auth.signUp({
     email: form.get('email').trim(),
     password,
-    options: { data: isBusiness ? { profile_type: 'business', business_name: businessName } : { profile_type: 'personal' } }
+    options: { data: details }
   }));
   showAuthForm('sign-in', !result.session);
   get('sign-up').reset();
   updateBusinessField();
   if (!result.session) showMessage('Check your email for a confirmation link, then sign in.');
+}, false);
+submit('edit-profile', async (form) => {
+  const status = get('profile-status');
+  status.textContent = '';
+  try {
+    await unwrap(db.rpc('gc_save_profile', {
+      profile_name: form.get('display_name'),
+      profile_age: form.get('age_range') || null,
+      profile_zone: form.get('time_zone'),
+      checking_name: form.get('checking_nickname'),
+      savings_name: form.get('savings_nickname')
+    }));
+  } catch (error) {
+    status.textContent = error.message || 'Could not save your profile. Please try again.';
+    return;
+  }
+  profileUserId = undefined;
+  status.textContent = 'Profile saved.';
+  await refresh();
 }, false);
 submit('setup', async (form) => {
   await unwrap(db.auth.updateUser({ password: form.get('password') }));

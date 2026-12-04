@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Online Banking | Grandcrest Credit Union</title>
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=withdrawals">
-  <script type="module" src="./app.mjs?v=withdrawals"></script>
+  <link rel="stylesheet" href="./styles.css?v=profiles">
+  <script type="module" src="./app.mjs?v=profiles"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -17,6 +17,7 @@
       <a class="portal-current" href="./banking.html" aria-current="page">Online banking</a>
       <a href="./support.html">Help center</a>
       <button type="button" class="secondary" id="support-open" hidden>Messages</button>
+      <a id="profile-link" href="#profile-section" hidden>Profile</a>
       <a id="staff-link" href="#admin" hidden>Staff workspace</a>
       <a id="assigned-link" href="#assigned-customers" hidden>Assigned customers</a>
       <button id="logout" hidden>Sign out</button>
@@ -53,6 +54,9 @@
         </form>
         <form id="sign-up" hidden>
           <div class="form-heading"><h2>Create an account</h2><p>Use an email address you can access. We’ll send you a confirmation link.</p></div>
+          <label>Display name<input name="display_name" maxlength="60" aria-describedby="registration-name-hint" required></label>
+          <small id="registration-name-hint">Use a nickname or test name for this simulation.</small>
+          <label>Age range <select id="registration-age" name="age_range"><option value="">Prefer not to say</option></select></label>
           <label>Account type<select id="registration-profile" name="profile"><option value="personal">Personal checking and savings</option><option value="business">Business checking and savings</option></select></label>
           <label id="business-name-field" hidden>Business name<input id="registration-business" name="business" autocomplete="organization" maxlength="120" disabled></label>
           <label>Email address<input type="email" name="email" autocomplete="username" required></label>
@@ -75,6 +79,7 @@
     <form id="setup" hidden><h1>Set your password</h1><label>New password<input type="password" name="password" minlength="6" autocomplete="new-password" required></label><button>Save password</button></form>
     <section id="dashboard" aria-labelledby="accounts-heading" hidden>
       <h1 id="accounts-heading">Your accounts</h1>
+      <p id="profile-greeting" class="account-owner" hidden></p>
       <p id="account-owner" class="account-owner" hidden></p>
       <div class="grid product-grid">
         <section class="balance"><h2 id="checking-title">Personal checking</h2><strong id="balance"></strong><div class="account-detail"><p>Account number</p><div><span id="account-number"></span><button type="button" id="copy-number" class="secondary" aria-label="Copy checking account number">Copy</button></div></div></section>
@@ -104,6 +109,21 @@
           </div>
         </div>
       </section>
+    </section>
+    <section id="profile-section" class="panel profile-panel" aria-labelledby="profile-heading" hidden>
+      <h2 id="profile-heading">Your profile</h2>
+      <p>Only you can view these details in Online Banking. Use a nickname or test name.</p>
+      <form id="edit-profile">
+        <div class="grid">
+          <label>Display name<input name="display_name" maxlength="60" required></label>
+          <label>Age range <select id="profile-age" name="age_range"><option value="">Prefer not to say</option></select></label>
+          <label>Checking nickname<input name="checking_nickname" maxlength="30" placeholder="Optional"></label>
+          <label>Savings nickname<input name="savings_nickname" maxlength="30" placeholder="Optional"></label>
+          <label>Activity time zone<select name="time_zone"><option value="device">Use this device’s time zone</option><option value="UTC">UTC</option><option value="America/New_York">U.S. Eastern</option><option value="America/Chicago">U.S. Central</option><option value="America/Denver">U.S. Mountain</option><option value="America/Los_Angeles">U.S. Pacific</option><option value="Africa/Lagos">Lagos</option><option value="Europe/London">London</option></select></label>
+        </div>
+        <button type="submit">Save profile</button>
+        <p id="profile-status" role="status" aria-live="polite"></p>
+      </form>
     </section>
     <section id="assigned-customers" class="panel staff-list" aria-labelledby="assigned-heading" hidden>
       <div class="staff-heading"><h2 id="assigned-heading">Assigned customers</h2><button type="button" id="assigned-support">Support inbox</button></div>
