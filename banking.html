@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Online Banking | Grandcrest Credit Union</title>
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=registration">
-  <script type="module" src="./app.mjs?v=registration"></script>
+  <link rel="stylesheet" href="./styles.css?v=grandcrest-access">
+  <script type="module" src="./app.mjs?v=grandcrest-access"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -25,29 +25,34 @@
   <div class="notice">Simulated banking system · No real funds are held or transferred.</div>
   <main class="shell" id="main-content">
     <p id="message" class="status" role="status" aria-live="polite"></p>
-    <section id="login" class="intro" hidden>
+    <section id="login" class="intro" aria-labelledby="banking-heading" hidden>
       <div class="welcome">
-        <h1>Welcome to online banking.</h1>
-        <p>Manage your accounts and transfers with your Grandcrest login.</p>
-        <div class="registration-steps" id="registration-steps" hidden>
-          <h2>What happens next</h2>
-          <ol><li>Choose a password with at least 12 characters.</li><li>Open the confirmation link sent to your email.</li><li>Sign in to find your account number and activity.</li></ol>
+        <div class="welcome-copy">
+          <h1 id="banking-heading">Online<br> banking</h1>
+          <p>View your balance, follow transfers, or reach Grandcrest support.</p>
+          <div class="registration-steps" id="registration-steps" hidden>
+            <h2>What happens next</h2>
+            <ol><li>Set a password and confirm your email.</li><li>Sign in to find your account number and activity.</li></ol>
+          </div>
         </div>
+        <img class="welcome-photo" src="./branch-conversation.jpg" width="1536" height="1024" alt="">
       </div>
       <div class="sign-in-card">
+        <div class="auth-switch" role="group" aria-label="Account access">
+          <button type="button" id="show-sign-in" aria-controls="sign-in" aria-pressed="true">Sign in</button>
+          <button type="button" id="show-sign-up" aria-controls="sign-up" aria-pressed="false">Create an account</button>
+        </div>
         <form id="sign-in">
-          <h2>Sign in</h2>
+          <div class="form-heading"><h2>Welcome back</h2><p>Customers and staff use the same Grandcrest sign-in.</p></div>
           <label>Email address<input type="email" name="email" autocomplete="username" required></label>
           <div class="password-field">
             <label for="sign-in-password">Password</label>
             <div class="password-input"><input id="sign-in-password" type="password" name="password" autocomplete="current-password" required><button class="password-toggle" type="button" aria-controls="sign-in-password">Show password</button></div>
           </div>
-          <button type="submit">Sign in</button>
-          <button type="button" id="show-sign-up" class="secondary">Create an account</button>
+          <button type="submit" class="auth-submit">Sign in</button>
         </form>
         <form id="sign-up" hidden>
-          <h2>Create an account</h2>
-          <p class="registration-intro">Use an email address you can access. We’ll send you a confirmation link.</p>
+          <div class="form-heading"><h2>Create an account</h2><p>Use an email address you can access. We’ll send you a confirmation link.</p></div>
           <label>Email address<input type="email" name="email" autocomplete="username" required></label>
           <div class="password-field">
             <label for="sign-up-password">Password</label>
@@ -60,10 +65,9 @@
           </div>
           <p id="registration-error" class="registration-error" aria-live="polite"></p>
           <p class="registration-links"><a href="./privacy.html">Privacy</a><span aria-hidden="true">·</span><a href="./terms.html">Terms of use</a></p>
-          <button type="submit">Create account</button>
-          <button type="button" id="show-sign-in" class="secondary">Back to sign in</button>
+          <button type="submit" class="auth-submit">Create account</button>
         </form>
-        <p class="portal-help">Need help signing in? <a href="./support.html">Visit the help center</a>.</p>
+        <p class="portal-help"><a href="./support.html">Need help signing in?</a></p>
       </div>
     </section>
     <form id="setup" hidden><h1>Set your password</h1><label>New password<input type="password" name="password" minlength="12" autocomplete="new-password" required></label><button>Save password</button></form>

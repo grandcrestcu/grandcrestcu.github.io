@@ -282,6 +282,8 @@ function showAuthForm(id, focus = true) {
   }
   get('sign-in').hidden = id !== 'sign-in';
   get('sign-up').hidden = id !== 'sign-up';
+  get('show-sign-in').setAttribute('aria-pressed', String(id === 'sign-in'));
+  get('show-sign-up').setAttribute('aria-pressed', String(id === 'sign-up'));
   get('registration-steps').hidden = id !== 'sign-up';
   get('registration-error').textContent = '';
   get('confirm-password').removeAttribute('aria-invalid');
