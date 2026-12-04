@@ -10,6 +10,9 @@ const get = (id) => document.getElementById(id);
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 const dollars = (cents) => money.format(cents / 100);
 const showMessage = (message) => { get('message').textContent = message; };
+if (link.has('error_code')) {
+  showMessage('This confirmation link could not be used. Sign in if you already confirmed, or contact the demo administrator.');
+}
 let activeUser;
 let generation = 0;
 

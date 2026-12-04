@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grandcrest Credit Union • Demo banking</title>
+  <link rel="icon" href="./brand.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header><div class="shell masthead"><a class="brand bank-home" href="./index.html"><img src="./brand.svg" width="40" height="40" alt=""><strong>Grandcrest Credit Union</strong></a><button id="logout" hidden>Sign out</button></div></header>
+  <div class="notice">Banking demonstration · All balances and transfers are simulated.</div>
+  <main class="shell">
+    <p id="message" role="status" aria-live="polite"></p>
+    <section id="login" class="intro" hidden>
+      <div><h1>Welcome to Grandcrest.</h1><p>Create a demo account to view your balance and request simulated transfers.</p></div>
+      <form id="sign-in"><h2>Sign in</h2><label>Email<input type="email" name="email" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button>Sign in</button><button type="button" id="show-sign-up" class="secondary">Create an account</button></form>
+      <form id="sign-up" hidden><h2>Create a demo account</h2><label>Email<input type="email" name="email" autocomplete="username" required></label><label>Password<input type="password" name="password" minlength="12" autocomplete="new-password" required aria-describedby="password-hint"></label><small id="password-hint">Use at least 12 characters.</small><button>Create account</button><button type="button" id="show-sign-in" class="secondary">Back to sign in</button></form>
+    </section>
+    <form id="setup" hidden><h1>Set your password</h1><label>New password<input type="password" name="password" minlength="12" autocomplete="new-password" required></label><button>Save password</button></form>
+    <section id="dashboard" hidden>
+      <h1>Your dashboard</h1>
+      <div class="grid">
+        <section class="balance"><h2>Available demo balance</h2><strong id="balance"></strong><p>Your transfer account code</p><code id="code"></code></section>
+        <form id="send"><h2>Request a demo transfer</h2><label>Recipient account code<input name="recipient" required></label><label>Amount in USD<input name="amount" inputmode="decimal" required></label><button>Submit for review</button></form>
+      </div>
+      <section class="panel"><h2>Demo activity</h2><ul id="history"></ul></section>
+    </section>
+    <section id="admin" hidden>
+      <h2>Administration</h2>
+      <div class="grid">
+        <form id="adjust"><h3>Adjust a demo balance</h3><label>Account code<input name="account" required></label><label>Direction<select name="direction"><option value="1">Credit</option><option value="-1">Debit</option></select></label><label>Amount in USD<input name="amount" inputmode="decimal" required></label><label>Reason<input name="reason" maxlength="200" required></label><button>Save adjustment</button></form>
+        <section class="panel"><h3>Transfer review</h3><ul id="queue"></ul><h3>Demo accounts</h3><ul id="accounts"></ul></section>
+      </div>
+      <section class="panel"><h3>Administration history</h3><ul id="audit"></ul></section>
+    </section>
+  </main>
+</body>
+</html>

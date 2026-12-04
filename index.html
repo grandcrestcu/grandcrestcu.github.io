@@ -3,37 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Grandcrest Credit Union • Demo banking</title>
-  <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./app.mjs"></script>
+  <title>Banking demo | Grandcrest Credit Union</title>
+  <meta name="description" content="Explore the Grandcrest Credit Union banking demo, online accounts, membership, and support.">
+  <link rel="icon" href="./brand.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./site.css">
+  <script>
+    const callback = new URLSearchParams(location.hash.slice(1));
+    if (callback.has('access_token') || callback.has('error_code')) {
+      const banking = new URL('./banking.html', location.href);
+      banking.hash = location.hash;
+      location.replace(banking);
+    }
+  </script>
 </head>
 <body>
-  <header><div class="shell masthead"><div class="brand"><span aria-hidden="true">G</span><strong>Grandcrest Credit Union</strong></div><button id="logout" hidden>Sign out</button></div></header>
-  <div class="notice">Banking demonstration · All balances and transfers are simulated.</div>
-  <main class="shell">
-    <p id="message" role="status" aria-live="polite"></p>
-    <section id="login" class="intro" hidden>
-      <div><h1>Welcome to Grandcrest.</h1><p>Create a demo account to view your balance and request simulated transfers.</p></div>
-      <form id="sign-in"><h2>Sign in</h2><label>Email<input type="email" name="email" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button>Sign in</button><button type="button" id="show-sign-up" class="secondary">Create an account</button></form>
-      <form id="sign-up" hidden><h2>Create a demo account</h2><label>Email<input type="email" name="email" autocomplete="username" required></label><label>Password<input type="password" name="password" minlength="12" autocomplete="new-password" required aria-describedby="password-hint"></label><small id="password-hint">Use at least 12 characters.</small><button>Create account</button><button type="button" id="show-sign-in" class="secondary">Back to sign in</button></form>
-    </section>
-    <form id="setup" hidden><h1>Set your password</h1><label>New password<input type="password" name="password" minlength="12" autocomplete="new-password" required></label><button>Save password</button></form>
-    <section id="dashboard" hidden>
-      <h1>Your dashboard</h1>
-      <div class="grid">
-        <section class="balance"><h2>Available demo balance</h2><strong id="balance"></strong><p>Your transfer account code</p><code id="code"></code></section>
-        <form id="send"><h2>Request a demo transfer</h2><label>Recipient account code<input name="recipient" required></label><label>Amount in USD<input name="amount" inputmode="decimal" required></label><button>Submit for review</button></form>
+  <div class="banner">Banking demo · All balances and transfers are simulated.</div>
+  <header class="mast"><div class="wrap">
+    <a class="wordmark" href="./index.html"><img src="./brand.svg" width="44" height="44" alt=""><span>Grandcrest<small>Credit Union</small></span></a>
+    <nav class="nav" aria-label="Main navigation"><a href="./accounts.html">Accounts</a><a href="./loans.html">Loans</a><a href="./membership.html">Membership</a><a href="./about.html">About</a><a href="./support.html">Support</a></nav>
+    <a class="button " href="./banking.html">Online banking</a>
+  </div></header>
+  <main>
+    <section class="hero"><div class="wrap hero-grid">
+      <div class="hero-copy"><p class="eyebrow">Grandcrest Credit Union</p><h1>Online banking, made clear.</h1>
+        <p>Explore everyday banking and try a demo account. View your balance, request transfers, and follow each request from submission to review.</p>
+        <div class="actions"><a class="button light" href="./membership.html">Explore membership</a><a class="button outline" href="./banking.html">Sign in</a></div>
       </div>
-      <section class="panel"><h2>Demo activity</h2><ul id="history"></ul></section>
-    </section>
-    <section id="admin" hidden>
-      <h2>Administration</h2>
-      <div class="grid">
-        <form id="adjust"><h3>Adjust a demo balance</h3><label>Account code<input name="account" required></label><label>Direction<select name="direction"><option value="1">Credit</option><option value="-1">Debit</option></select></label><label>Amount in USD<input name="amount" inputmode="decimal" required></label><label>Reason<input name="reason" maxlength="200" required></label><button>Save adjustment</button></form>
-        <section class="panel"><h3>Transfer review</h3><ul id="queue"></ul><h3>Demo accounts</h3><ul id="accounts"></ul></section>
-      </div>
-      <section class="panel"><h3>Administration history</h3><ul id="audit"></ul></section>
-    </section>
-  </main>
+      <div class="hero-art"><div class="preview-card"><div class="card-head"><p>Example dashboard</p><img src="./brand.svg" width="44" height="44" alt=""></div><strong>$2,450.00</strong><p>Illustrative balance · Demo USD</p></div></div>
+    </div></section>
+    <section class="section"><div class="wrap"><h2>Explore Grandcrest</h2><div class="tiles"><article class="tile"><h3>Accounts</h3><p>See how your demo balance, transfer code, and activity fit together.</p><a href="./accounts.html">Explore accounts</a></article><article class="tile"><h3>Lending</h3><p>Learn how common loan types work and what to compare.</p><a href="./loans.html">Explore lending</a></article><article class="tile"><h3>Membership</h3><p>Learn how to register and confirm your email to start using the demo.</p><a href="./membership.html">Get started</a></article></div></div></section>
+    <section class="section soft"><div class="wrap split">
+      <div><h2>From sign-up to your first transfer</h2><p>Start at zero and use your dashboard to track each demo transaction.</p><div class="actions"><a class="button " href="./banking.html">Open online banking</a></div></div>
+      <ol class="steps"><li>Create an account and confirm your email.</li><li>Find your account code on your dashboard.</li><li>Enter another demo member’s code to submit a transfer for review.</li></ol>
+    </div></section></main>
+  <footer class="footer"><div class="wrap"><div class="foot-top">
+    <a class="wordmark" href="./index.html"><img src="./brand.svg" width="44" height="44" alt=""><span>Grandcrest<small>Credit Union</small></span></a>
+    <nav class="foot-links" aria-label="Footer navigation">
+      <a href="./support.html">Help center</a><a href="./security.html">Security</a>
+      <a href="./privacy.html">Privacy</a><a href="./terms.html">Demo terms</a>
+    </nav>
+  </div><p>Grandcrest Credit Union is a demonstration website. Use demo data for all banking activity.</p></div></footer>
 </body>
 </html>
