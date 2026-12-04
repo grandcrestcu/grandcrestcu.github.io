@@ -74,6 +74,8 @@ body:has(#login:not([hidden])) { background: radial-gradient(ellipse at 24% 0, #
 .withdrawal-panel { margin-top: 1.25rem; }
 .withdrawal-panel > p, .withdraw-details p { color: #36594b; line-height: 1.55; }
 .withdrawal-panel form { background: #f8fbf8; }
+#withdraw-bank-field { display: grid; gap: .35rem; }
+#withdraw-bank-hint { color: #36594b; line-height: 1.4; }
 .withdraw-details h3 { margin: .5rem 0; }
 .withdraw-details a { color: #174b38; }
 .routing-id { font-family: ui-monospace, monospace; letter-spacing: .07em; }

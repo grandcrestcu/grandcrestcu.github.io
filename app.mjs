@@ -23,10 +23,11 @@ const products = (rows) => rows.flatMap((row) => [
   { number: row.account_number, previous: row.previous_account_number, balance: row.balance, label: `${profileName(row)} checking`, business: row.business_name },
   { number: row.savings_number, balance: row.savings_balance, label: `${profileName(row)} savings`, business: row.business_name }
 ]);
-const presetBanks = [['north', 'Example bank A'], ['harbor', 'Example bank B'], ['desk', 'Grandcrest clearing example']];
+const legacyBanks = new Map([['north', 'Example bank A'], ['harbor', 'Example bank B'], ['desk', 'Grandcrest clearing example']]);
+const usesBankDirectory = (method) => method === 'wire' || method === 'ach';
 const withdrawalMethods = {
-  wire: { label: 'Wire transfer', destinations: presetBanks },
-  ach: { label: 'ACH transfer', destinations: presetBanks },
+  wire: { label: 'Wire transfer' },
+  ach: { label: 'ACH transfer' },
   paypal: { label: 'PayPal', destinations: [['paypal-sandbox', 'Example PayPal recipient']] },
   zelle: { label: 'Zelle', destinations: [['zelle-sandbox', 'Example Zelle recipient']] },
   crypto: { label: 'Bitcoin conversion', destinations: [['crypto-sandbox', 'Example Bitcoin wallet']] },
@@ -35,7 +36,8 @@ const withdrawalMethods = {
 const bitcoin = (satoshis) => `${(satoshis / 100000000).toFixed(8)} BTC`;
 function withdrawalDetails(row) {
   const method = withdrawalMethods[row.method];
-  const destination = method.destinations.find(([code]) => code === row.destination)?.[1];
+  const destination = row.destination_bank_name || legacyBanks.get(row.destination)
+    || method.destinations?.find(([code]) => code === row.destination)?.[1] || 'Withdrawal destination';
   const conversion = row.crypto_satoshis ? ` · ${bitcoin(row.crypto_satoshis)} illustrative` : '';
   return `${dollars(row.cents)} · ${method.label} · ${destination}${conversion} · ${row.status}`;
 }
@@ -467,23 +469,69 @@ function updateCryptoEstimate() {
   }
 }
 function updateWithdrawalDestinations() {
-  const { destinations } = withdrawalMethods[get('withdraw-method').value];
-  get('withdraw-destination').replaceChildren(...destinations.map(([value, label]) => new Option(label, value)));
+  const method = get('withdraw-method').value;
+  const bankMethod = usesBankDirectory(method);
+  const bank = get('withdraw-bank');
+  const preset = get('withdraw-destination');
+  get('withdraw-bank-field').hidden = !bankMethod;
+  get('withdraw-preset-field').hidden = bankMethod;
+  bank.disabled = !bankMethod;
+  bank.required = bankMethod;
+  preset.disabled = bankMethod;
+  preset.required = !bankMethod;
+  preset.replaceChildren(...(withdrawalMethods[method].destinations || []).map(([value, label]) => new Option(label, value)));
   updateCryptoEstimate();
 }
+
+let bankDirectoryRequest;
+async function updateBankSuggestions() {
+  const field = get('withdraw-bank');
+  const list = get('bank-suggestions');
+  try {
+    bankDirectoryRequest ||= fetch(new URL('./us-bank-directory.json', import.meta.url))
+      .then((response) => {
+        if (!response.ok) throw new Error('Bank directory unavailable');
+        return response.json();
+      });
+    const { banks } = await bankDirectoryRequest;
+    const words = field.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const suggestions = [];
+    for (const [name, city, state] of banks) {
+      if (!words.every((word) => `${name} ${city} ${state}`.toLowerCase().includes(word))) continue;
+      const option = document.createElement('option');
+      option.value = name;
+      option.label = [city, state].filter(Boolean).join(', ');
+      suggestions.push(option);
+      if (suggestions.length === 40) break;
+    }
+    list.replaceChildren(...suggestions);
+    get('withdraw-bank-hint').textContent = 'Select a suggestion or type an unlisted bank name. Enter the name only.';
+  } catch {
+    bankDirectoryRequest = undefined;
+    get('withdraw-bank-hint').textContent = 'Suggestions are temporarily unavailable. You can still type the bank name.';
+  }
+}
+
+get('withdraw-bank').onfocus = updateBankSuggestions;
+get('withdraw-bank').oninput = updateBankSuggestions;
 get('withdraw-method').onchange = updateWithdrawalDestinations;
 get('withdraw-amount').oninput = updateCryptoEstimate;
 updateWithdrawalDestinations();
 submit('withdraw', async (form) => {
   const method = form.get('method');
-  const destination = form.get('destination');
-  if (!withdrawalMethods[method]?.destinations.some(([code]) => code === destination)) {
-    throw new Error('Choose a preset destination.');
+  const request = { source_kind: form.get('source'), method_name: method, amount: toCents(form.get('amount')), request_id: crypto.randomUUID() };
+  if (usesBankDirectory(method)) {
+    const name = form.get('bank_name')?.trim() || '';
+    if (name.length < 2 || name.length > 120 || !/^[\p{L}\p{N}][\p{L}\p{M}\p{N} .,&'’()/+\-]*$/u.test(name)
+      || !/\p{L}/u.test(name) || /[0-9]{5,}/.test(name)) throw new Error('Enter the bank name only.');
+    await unwrap(db.rpc('gc_request_bank_withdrawal', { ...request, bank_name: name }));
+  } else {
+    const destination = form.get('destination');
+    if (!withdrawalMethods[method]?.destinations?.some(([code]) => code === destination)) {
+      throw new Error('Choose a preset destination.');
+    }
+    await unwrap(db.rpc('gc_request_withdrawal', { ...request, destination_code: destination }));
   }
-  await unwrap(db.rpc('gc_request_withdrawal', {
-    source_kind: form.get('source'), method_name: method, destination_code: destination,
-    amount: toCents(form.get('amount')), request_id: crypto.randomUUID()
-  }));
   get('withdraw').reset();
   updateWithdrawalDestinations();
   await refresh();

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Online Banking | Grandcrest Credit Union</title>
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=profiles">
-  <script type="module" src="./app.mjs?v=clean-copy"></script>
+  <link rel="stylesheet" href="./styles.css?v=bank-directory">
+  <script type="module" src="./app.mjs?v=bank-directory"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -91,12 +91,18 @@
       </div>
       <section class="panel withdrawal-panel" aria-labelledby="withdrawals-title">
         <h2 id="withdrawals-title">Withdrawals</h2>
-        <p>Choose a preset destination and submit a request for review. Approval updates your displayed Grandcrest balance only.</p>
+        <p>Choose a destination and submit a request for review. Approval updates your displayed Grandcrest balance only.</p>
         <div class="grid">
           <form id="withdraw">
             <label>Withdraw from<select name="source"><option value="checking">Checking</option><option value="savings">Savings</option></select></label>
             <label>Method<select id="withdraw-method" name="method"><option value="wire">Wire transfer</option><option value="ach">ACH transfer</option><option value="paypal">PayPal</option><option value="zelle">Zelle</option><option value="crypto">Convert to Bitcoin</option><option value="card">Debit card payout</option></select></label>
-            <label>Preset destination<select id="withdraw-destination" name="destination" required></select></label>
+            <div id="withdraw-bank-field">
+              <label for="withdraw-bank">Bank name</label>
+              <input id="withdraw-bank" name="bank_name" list="bank-suggestions" placeholder="Start typing a U.S. bank name" autocomplete="off" maxlength="120" required aria-describedby="withdraw-bank-hint">
+              <datalist id="bank-suggestions"></datalist>
+              <small id="withdraw-bank-hint">Select a suggestion or type an unlisted bank name. Enter the name only.</small>
+            </div>
+            <label id="withdraw-preset-field" hidden>Preset destination<select id="withdraw-destination" name="destination" disabled></select></label>
             <label>Amount in USD<input id="withdraw-amount" name="amount" inputmode="decimal" required></label>
             <p id="crypto-preview" hidden><strong id="crypto-estimate"></strong> · Illustrative rate of $100,000 per BTC</p>
             <button type="submit">Submit withdrawal request</button>
