@@ -6,7 +6,7 @@
   <title>Online Banking | Grandcrest Credit Union</title>
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css?v=account-overview">
-  <script type="module" src="./app.mjs?v=account-overview"></script>
+  <script type="module" src="./app.mjs?v=virtual-withdrawal"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -166,6 +166,16 @@
               <datalist id="bank-suggestions"></datalist>
               <small id="withdraw-bank-hint">Select a suggestion or type an unlisted bank name. Enter the name only.</small>
             </div>
+            <fieldset id="withdraw-virtual-details">
+              <legend>Virtual destination</legend>
+              <p id="withdraw-virtual-hint">Use the practice values shown below. These fields stay in your browser.</p>
+              <label>Virtual routing number
+                <input type="text" pattern="VR000742001" maxlength="11" placeholder="VR000742001" title="Enter VR000742001" autocomplete="off" spellcheck="false" aria-describedby="withdraw-virtual-hint" required>
+              </label>
+              <label>Virtual account number
+                <input type="text" pattern="VA1000000000" maxlength="12" placeholder="VA1000000000" title="Enter VA1000000000" autocomplete="off" spellcheck="false" aria-describedby="withdraw-virtual-hint" required>
+              </label>
+            </fieldset>
             <p id="withdraw-preset-message" hidden>This method uses a preset destination. No external payout is made.</p>
             <label>Amount in USD<input id="withdraw-amount" name="amount" inputmode="decimal" required></label>
             <p id="crypto-preview" hidden><strong id="crypto-estimate"></strong> · Illustrative rate of $100,000 per BTC</p>
