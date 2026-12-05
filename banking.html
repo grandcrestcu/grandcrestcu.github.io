@@ -6,7 +6,7 @@
   <title>Online Banking | Grandcrest Credit Union</title>
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css?v=account-overview">
-  <script type="module" src="./app.mjs?v=virtual-destinations"></script>
+  <script type="module" src="./app.mjs?v=virtual-destination-entry"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -176,11 +176,11 @@
                 <input type="text" pattern="VA1000000000" maxlength="12" placeholder="VA1000000000" title="Enter VA1000000000" autocomplete="off" spellcheck="false" aria-describedby="withdraw-virtual-hint" required>
               </label>
             </fieldset>
-            <fieldset id="withdraw-preset-message" hidden>
-              <legend id="withdraw-destination-label">Virtual destination</legend>
-              <code id="withdraw-destination-code"></code>
-              <p>This reference is saved with the request. No external payout is made.</p>
-            </fieldset>
+            <div id="withdraw-preset-message" hidden>
+              <label for="withdraw-destination-code" id="withdraw-destination-label">Virtual destination</label>
+              <input id="withdraw-destination-code" type="text" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="withdraw-destination-hint" required disabled>
+              <small id="withdraw-destination-hint"></small>
+            </div>
             <label>Amount in USD<input id="withdraw-amount" name="amount" inputmode="decimal" required></label>
             <p id="crypto-preview" hidden><strong id="crypto-estimate"></strong> · Illustrative rate of $100,000 per BTC</p>
             <button type="submit">Submit withdrawal request</button>

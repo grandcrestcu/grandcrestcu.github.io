@@ -501,11 +501,20 @@ function updateWithdrawalDestinations() {
   const virtualDetails = get('withdraw-virtual-details');
   virtualDetails.hidden = !bankMethod;
   virtualDetails.disabled = !bankMethod;
+  const destination = get('withdraw-destination-code');
   get('withdraw-preset-message').hidden = bankMethod;
+  destination.disabled = bankMethod;
   if (!bankMethod) {
     const { destinationLabel, destinationCode } = withdrawalMethods[method];
+    if (destination.pattern !== destinationCode) destination.value = '';
     get('withdraw-destination-label').textContent = destinationLabel;
-    get('withdraw-destination-code').textContent = destinationCode;
+    destination.pattern = destinationCode;
+    destination.maxLength = destinationCode.length;
+    destination.title = `Enter ${destinationCode}`;
+    get('withdraw-destination-hint').textContent =
+      `Enter ${destinationCode}. This virtual reference is saved with the request.`;
+  } else {
+    destination.value = '';
   }
   bank.disabled = !bankMethod;
   bank.required = bankMethod;
