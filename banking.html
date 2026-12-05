@@ -6,7 +6,7 @@
   <title>Online Banking | Grandcrest Credit Union</title>
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css?v=withdrawal-form">
-  <script type="module" src="./app.mjs?v=withdrawal-form"></script>
+  <script type="module" src="./app.mjs?v=payout-method"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -146,7 +146,7 @@
               <datalist id="bank-suggestions"></datalist>
               <small id="withdraw-bank-hint">Select a suggestion or type an unlisted bank name. Enter the name only.</small>
             </div>
-            <label id="withdraw-preset-field" hidden>Preset destination<select id="withdraw-destination" name="destination" disabled></select></label>
+            <p id="withdraw-preset-message" hidden>This method uses a preset destination. No external payout is made.</p>
             <label>Amount in USD<input id="withdraw-amount" name="amount" inputmode="decimal" required></label>
             <p id="crypto-preview" hidden><strong id="crypto-estimate"></strong> · Illustrative rate of $100,000 per BTC</p>
             <button type="submit">Submit withdrawal request</button>

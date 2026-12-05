@@ -474,14 +474,10 @@ function updateWithdrawalDestinations() {
   const method = get('withdraw-method').value;
   const bankMethod = usesBankDirectory(method);
   const bank = get('withdraw-bank');
-  const preset = get('withdraw-destination');
   get('withdraw-bank-field').hidden = !bankMethod;
-  get('withdraw-preset-field').hidden = bankMethod;
+  get('withdraw-preset-message').hidden = bankMethod;
   bank.disabled = !bankMethod;
   bank.required = bankMethod;
-  preset.disabled = bankMethod;
-  preset.required = !bankMethod;
-  preset.replaceChildren(...(withdrawalMethods[method].destinations || []).map(([value, label]) => new Option(label, value)));
   updateCryptoEstimate();
 }
 
@@ -528,10 +524,8 @@ submit('withdraw', async (form) => {
       || !/\p{L}/u.test(name) || /[0-9]{5,}/.test(name)) throw new Error('Enter the bank name only.');
     await unwrap(db.rpc('gc_request_bank_withdrawal', { ...request, bank_name: name }));
   } else {
-    const destination = form.get('destination');
-    if (!withdrawalMethods[method]?.destinations?.some(([code]) => code === destination)) {
-      throw new Error('Choose a preset destination.');
-    }
+    const destination = withdrawalMethods[method]?.destinations?.[0]?.[0];
+    if (!destination) throw new Error('Choose a withdrawal method.');
     await unwrap(db.rpc('gc_request_withdrawal', { ...request, destination_code: destination }));
   }
   get('withdraw').reset();
