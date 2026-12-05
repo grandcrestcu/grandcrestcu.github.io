@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Online Banking | Grandcrest Credit Union</title>
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=bank-directory">
+  <link rel="stylesheet" href="./styles.css?v=onboarding-example">
   <script type="module" src="./app.mjs?v=bank-directory"></script>
 </head>
 <body>
@@ -73,6 +73,28 @@
           <p class="registration-links"><a href="./privacy.html">Privacy</a><span aria-hidden="true">·</span><a href="./terms.html">Terms of use</a></p>
           <button type="submit" class="auth-submit">Create account</button>
         </form>
+        <details class="onboarding-example">
+          <summary>Preview the onboarding questions</summary>
+          <p>Practice with the fictional details below. The example is separate from registration and is never sent.</p>
+          <dl>
+            <div><dt>First name</dt><dd>Alex</dd></div>
+            <div><dt>Middle name (optional)</dt><dd>Jordan</dd></div>
+            <div><dt>Last name</dt><dd>Example</dd></div>
+            <div><dt>Suffix (optional)</dt><dd>Jr.</dd></div>
+            <div><dt>Date of birth</dt><dd>January 15, 1990</dd></div>
+            <div><dt>Email</dt><dd>alex@example.invalid</dd></div>
+            <div><dt>Phone number</dt><dd>202-555-0142</dd></div>
+            <div><dt>Street address</dt><dd>123 Example Avenue</dd></div>
+            <div><dt>Suite, apartment, or other (optional)</dt><dd>Unit 4</dd></div>
+            <div><dt>City</dt><dd>Sample City</dd></div>
+            <div><dt>ZIP code</dt><dd>00000</dd></div>
+          </dl>
+          <label>State<select><option value="">Choose one</option><option>California</option><option>Illinois</option><option>New York</option><option>Texas</option><option>Washington</option></select></label>
+          <fieldset><legend>Is the fictional applicant a U.S. citizen?</legend>
+            <label><input type="radio" name="example-citizenship"> Yes</label>
+            <label><input type="radio" name="example-citizenship"> No</label>
+          </fieldset>
+        </details>
         <p class="portal-help"><a href="./support.html">Need help signing in?</a></p>
       </div>
     </section>
