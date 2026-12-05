@@ -511,8 +511,7 @@ function updateWithdrawalDestinations() {
     destination.pattern = destinationCode;
     destination.maxLength = destinationCode.length;
     destination.title = `Enter ${destinationCode}`;
-    get('withdraw-destination-hint').textContent =
-      `Enter ${destinationCode}. This virtual reference is saved with the request.`;
+    destination.placeholder = destinationCode;
   } else {
     destination.value = '';
   }
