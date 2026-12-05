@@ -12,8 +12,12 @@ const get = (id) => document.getElementById(id);
 const currentUrl = new URL(location.href);
 if (currentUrl.searchParams.get('portal') === 'staff') {
   currentUrl.searchParams.delete('portal');
+  currentUrl.searchParams.set('view', 'staff');
   history.replaceState(history.state, '', currentUrl);
 }
+const dashboardPanels = [...document.querySelectorAll('[data-bank-panel]')];
+const dashboardLinks = [...document.querySelectorAll('[data-bank-view]')];
+const routingReference = get('transfer-routing-reference').textContent;
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 const dollars = (cents) => money.format(cents / 100);
 const productName = (kind) => kind === 'savings' ? 'Savings' : 'Checking';
@@ -49,13 +53,14 @@ let activeUser;
 let signingOut = false;
 let generation = 0;
 let supportStaff = false;
-let openSupportOnLogin = currentUrl.searchParams.get('support') === '1';
 let supportPoll;
 let supportVersion = 0;
 let displayedMessages = '';
 let staffData;
 let profileUserId;
 let supportAccountNumbers = new Map();
+let dashboardReady = false;
+let dashboardRole = {};
 
 async function unwrap(result) {
   const { data, error } = await result;
@@ -102,16 +107,11 @@ async function refresh() {
   get('login').hidden = Boolean(user);
   get('logout').hidden = !user;
   get('setup').hidden = !user || !settingPassword;
-  get('support-open').hidden = true;
-  get('profile-link').hidden = true;
   if (!user || settingPassword) {
-    get('support-chat').close();
-    get('dashboard').hidden = true;
-    get('admin').hidden = true;
+    dashboardReady = false;
+    applyDashboardView();
     get('staff-link').hidden = true;
     get('assigned-link').hidden = true;
-    get('assigned-customers').hidden = true;
-    get('profile-section').hidden = true;
     get('edit-profile').reset();
     get('profile-status').textContent = '';
     profileUserId = undefined;
@@ -139,18 +139,9 @@ async function refresh() {
   if (version !== generation) return;
   supportStaff = Boolean(admin || staff);
   supportAccountNumbers = new Map([...accounts, ...assigned].map(({ id, account_number }) => [id, account_number]));
-  get('support-open').hidden = false;
-  if (openSupportOnLogin) {
-    openSupportOnLogin = false;
-    get('support-open').click();
-  }
-  get('dashboard').hidden = false;
-  get('profile-section').hidden = false;
-  get('profile-link').hidden = false;
-  get('admin').hidden = !admin;
+  dashboardRole = { staff: Boolean(admin), assigned: Boolean(staff) };
   get('staff-link').hidden = !admin;
   get('assigned-link').hidden = !staff;
-  get('assigned-customers').hidden = !staff;
   if (staff) {
     fillList('assigned-accounts', products(assigned), (item, row) => {
       item.textContent = `${row.business ? row.business + ' · ' : ''}${row.label} · ${row.number} · ${dollars(row.balance)}`;
@@ -161,6 +152,9 @@ async function refresh() {
   get('savings-title').textContent = `${profileName(account)} savings${profile.savings_nickname ? ' · ' + profile.savings_nickname : ''}`;
   get('profile-greeting').hidden = !profile.display_name;
   get('profile-greeting').textContent = profile.display_name ? `Welcome, ${profile.display_name}` : '';
+  get('profile-summary-name').textContent = profile.display_name || 'Grandcrest member';
+  get('profile-email').textContent = user.email || '';
+  get('profile-account-type').textContent = account.business_name || `${profileName(account)} profile`;
   if (profileUserId !== user.id) {
     const fields = get('edit-profile').elements;
     for (const key of ['display_name', 'age_range', 'time_zone', 'checking_nickname', 'savings_nickname']) {
@@ -198,6 +192,8 @@ async function refresh() {
   fillList('withdrawal-history', withdrawals.filter((row) => row.account_id === user.id), (item, row) => {
     item.textContent = `${activityDate.format(new Date(row.created_at))} · ${productName(row.product)} · ${withdrawalDetails(row)}`;
   }, 'No withdrawal requests yet.');
+  dashboardReady = true;
+  applyDashboardView();
   if (!admin) {
     staffData = undefined;
     return;
@@ -277,8 +273,8 @@ get('staff-account-search').oninput = renderStaffLists;
 get('staff-transfer-status').onchange = renderStaffLists;
 get('staff-audit-type').onchange = renderStaffLists;
 get('withdrawal-status').onchange = renderStaffLists;
-get('staff-support').onclick = () => get('support-open').click();
-get('assigned-support').onclick = () => get('support-open').click();
+get('staff-support').onclick = () => navigateDashboard('messages');
+get('assigned-support').onclick = () => navigateDashboard('messages');
 
 function renderStaffManagement() {
   if (!staffData) return;
@@ -453,6 +449,9 @@ submit('setup', async (form) => {
   showMessage('Password saved.');
 });
 submit('send', async (form) => {
+  if (form.get('routing')?.trim() !== routingReference) {
+    throw new Error('Enter the nine-digit Grandcrest routing reference shown beside the form.');
+  }
   await unwrap(db.rpc('gc_request_product', {
     destination_number: form.get('recipient').trim(), source_kind: form.get('source'), amount: toCents(form.get('amount')), request_id: crypto.randomUUID()
   }));
@@ -592,7 +591,7 @@ get('logout').onclick = () => run([get('logout')], async () => {
   location.replace(new URL('./banking.html', location.href));
 });
 
-const supportDialog = get('support-chat');
+const supportPanel = get('support-chat');
 const conversation = get('support-conversation');
 const supportText = get('support-text');
 const supportStatus = get('support-status');
@@ -600,7 +599,7 @@ const supportStatus = get('support-status');
 async function refreshSupport() {
   const version = ++supportVersion;
   const user = activeUser;
-  if (!user || !supportDialog.open) return;
+  if (!user || supportPanel.hidden) return;
   try {
     if (supportStaff) {
       const threads = await unwrap(db.from('gc_support_threads')
@@ -644,24 +643,64 @@ async function refreshSupport() {
   }
 }
 
-get('support-open').onclick = () => {
-  if (supportDialog.open || !activeUser) return;
+function enterMessages() {
   get('support-picker').hidden = !supportStaff;
   conversation.replaceChildren(new Option('My conversation', activeUser.id));
   supportStatus.dataset.state = 'loading';
   supportStatus.textContent = 'Loading messages…';
-  supportDialog.showModal();
   refreshSupport();
   supportPoll = setInterval(() => { if (!document.hidden) refreshSupport(); }, 8000);
-};
-get('support-close').onclick = () => supportDialog.close();
-supportDialog.onclose = () => {
+}
+function leaveMessages() {
   ++supportVersion;
   clearInterval(supportPoll);
   get('support-log').replaceChildren();
   displayedMessages = '';
   supportText.value = '';
-};
+}
+
+function applyDashboardView(focus = false) {
+  const url = new URL(location.href);
+  const requested = url.searchParams.get('support') === '1' ? 'messages' : url.searchParams.get('view');
+  const available = dashboardPanels.some((panel) => panel.dataset.bankPanel === requested)
+    && (!['staff', 'assigned'].includes(requested) || dashboardRole[requested]);
+  const view = dashboardReady ? (available ? requested : 'accounts') : '';
+  const messagesWereOpen = !supportPanel.hidden;
+  get('dashboard-nav').hidden = !view;
+  for (const panel of dashboardPanels) {
+    panel.hidden = panel.dataset.bankPanel !== view;
+    if (!panel.hidden && focus) {
+      const heading = get(panel.getAttribute('aria-labelledby'));
+      heading.tabIndex = -1;
+      heading.focus();
+    }
+  }
+  for (const link of dashboardLinks) {
+    if (link.dataset.bankView === view && link.closest('#dashboard-nav')) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  if (messagesWereOpen && view !== 'messages') leaveMessages();
+  if (!messagesWereOpen && view === 'messages') enterMessages();
+}
+
+function navigateDashboard(view) {
+  const url = new URL(location.href);
+  url.searchParams.delete('support');
+  url.searchParams.set('view', view);
+  url.hash = '';
+  if (url.href !== location.href) history.pushState(history.state, '', url);
+  showMessage('');
+  applyDashboardView(true);
+}
+
+for (const link of dashboardLinks) {
+  link.onclick = (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    navigateDashboard(link.dataset.bankView);
+  };
+}
+window.addEventListener('popstate', () => applyDashboardView(true));
 conversation.onchange = () => {
   supportText.value = '';
   get('support-log').replaceChildren();
@@ -700,7 +739,10 @@ db.auth.onAuthStateChange((event, session) => {
   if (event === 'PASSWORD_RECOVERY') settingPassword = true;
   const nextUser = session?.user;
   if (event !== 'INITIAL_SESSION' && event !== 'PASSWORD_RECOVERY' && nextUser?.id === activeUser?.id) return;
-  if (nextUser?.id !== activeUser?.id && supportDialog.open) supportDialog.close();
+  if (nextUser?.id !== activeUser?.id) {
+    dashboardReady = false;
+    applyDashboardView();
+  }
   activeUser = nextUser;
   setTimeout(() => refresh().catch((error) => showMessage(error.message)), 0);
 });

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Online Banking | Grandcrest Credit Union</title>
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=registration-name">
-  <script type="module" src="./app.mjs?v=registration-name"></script>
+  <link rel="stylesheet" href="./styles.css?v=banking-views">
+  <script type="module" src="./app.mjs?v=banking-views"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -16,10 +16,6 @@
       <a class="portal-home" href="./index.html">Home</a>
       <a class="portal-current" href="./banking.html" aria-current="page">Online banking</a>
       <a href="./support.html">Help center</a>
-      <button type="button" class="secondary" id="support-open" hidden>Messages</button>
-      <a id="profile-link" href="#profile-section" hidden>Profile</a>
-      <a id="staff-link" href="#admin" hidden>Staff workspace</a>
-      <a id="assigned-link" href="#assigned-customers" hidden>Assigned customers</a>
       <button id="logout" hidden>Sign out</button>
     </nav>
   </div></header>
@@ -107,7 +103,17 @@
       </div>
     </section>
     <form id="setup" hidden><h1>Set your password</h1><label>New password<input type="password" name="password" minlength="6" autocomplete="new-password" required></label><button>Save password</button></form>
-    <section id="dashboard" aria-labelledby="accounts-heading" hidden>
+    <nav id="dashboard-nav" class="dashboard-nav" aria-label="Account navigation" hidden>
+      <a data-bank-view="accounts" href="./banking.html?view=accounts">Accounts</a>
+      <a data-bank-view="transfers" href="./banking.html?view=transfers">Transfers</a>
+      <a data-bank-view="withdrawals" href="./banking.html?view=withdrawals">Withdrawals</a>
+      <a data-bank-view="activity" href="./banking.html?view=activity">Activity</a>
+      <a data-bank-view="profile" href="./banking.html?view=profile">Profile</a>
+      <a data-bank-view="messages" href="./banking.html?view=messages">Messages</a>
+      <a id="staff-link" data-bank-view="staff" href="./banking.html?view=staff" hidden>Staff workspace</a>
+      <a id="assigned-link" data-bank-view="assigned" href="./banking.html?view=assigned" hidden>Assigned customers</a>
+    </nav>
+    <section id="dashboard" data-bank-panel="accounts" aria-labelledby="accounts-heading" hidden>
       <h1 id="accounts-heading">Your accounts</h1>
       <p id="profile-greeting" class="account-owner" hidden></p>
       <p id="account-owner" class="account-owner" hidden></p>
@@ -115,12 +121,20 @@
         <section class="balance"><h2 id="checking-title">Personal checking</h2><strong id="balance"></strong><div class="account-detail"><p>Account number</p><div><span id="account-number"></span><button type="button" id="copy-number" class="secondary" aria-label="Copy checking account number">Copy</button></div></div></section>
         <section class="balance savings"><h2 id="savings-title">Personal savings</h2><strong id="savings-balance"></strong><div class="account-detail"><p>Account number</p><div><span id="savings-number"></span><button type="button" id="copy-savings" class="secondary" aria-label="Copy savings account number">Copy</button></div></div></section>
       </div>
-      <div class="grid product-activity">
-        <form id="send"><h2>Request a transfer</h2><label>Transfer from<select name="source"><option value="checking">Checking</option><option value="savings">Savings</option></select></label><label>Recipient account number<input name="recipient" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digits" required></label><label>Amount in USD<input name="amount" inputmode="decimal" required></label><button>Submit for review</button></form>
-        <section class="panel activity"><h2>Account activity</h2><ul id="history"></ul></section>
+    </section>
+    <section data-bank-panel="transfers" aria-labelledby="transfer-heading" hidden>
+      <h1 id="transfer-heading">Transfers</h1>
+      <div class="grid transfer-layout">
+        <form id="send"><h2>Request a transfer</h2><label>Transfer from<select name="source"><option value="checking">Checking</option><option value="savings">Savings</option></select></label><label>Routing reference<input name="routing" inputmode="numeric" pattern="[0-9]{9}" maxlength="9" placeholder="9 digits" aria-describedby="transfer-routing-hint" required></label><label>Recipient account number<input name="recipient" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digits" required></label><label>Amount in USD<input name="amount" inputmode="decimal" required></label><button>Submit for review</button></form>
+        <aside class="panel transfer-guide"><h2>Grandcrest routing reference</h2><p><strong id="transfer-routing-reference" class="routing-id">000742001</strong></p><p id="transfer-routing-hint">Enter this reference and the recipient’s 10-digit Grandcrest account number. This reference works only within the simulation.</p><a data-bank-view="activity" href="./banking.html?view=activity">View account activity</a></aside>
       </div>
-      <section class="panel withdrawal-panel" aria-labelledby="withdrawals-title">
-        <h2 id="withdrawals-title">Withdrawals</h2>
+    </section>
+    <section data-bank-panel="activity" aria-labelledby="activity-heading" hidden>
+      <h1 id="activity-heading">Account activity</h1>
+      <div class="grid"><section class="panel activity"><h2>Transfers and adjustments</h2><ul id="history"></ul></section><section class="panel activity"><h2>Withdrawal history</h2><ul id="withdrawal-history"></ul></section></div>
+    </section>
+    <section class="panel withdrawal-panel" data-bank-panel="withdrawals" aria-labelledby="withdrawals-title" hidden>
+        <h1 id="withdrawals-title">Withdrawals</h1>
         <p>Choose a destination and submit a request for review. Approval updates your displayed Grandcrest balance only.</p>
         <div class="grid">
           <form id="withdraw">
@@ -141,31 +155,35 @@
             <h3>Grandcrest routing reference</h3>
             <p><strong class="routing-id">000742001</strong></p>
             <p>For display only. This reference cannot be used for external transfers. For U.S. bank lookup, use the <a href="https://banks.data.fdic.gov/bankfind-suite/bankfind/">FDIC BankFind directory</a>.</p>
-            <h3>Withdrawal history</h3><ul id="withdrawal-history"></ul>
+            <a data-bank-view="activity" href="./banking.html?view=activity">View withdrawal history</a>
           </div>
         </div>
-      </section>
     </section>
-    <section id="profile-section" class="panel profile-panel" aria-labelledby="profile-heading" hidden>
-      <h2 id="profile-heading">Your profile</h2>
-      <p>Only you can view these details in Online Banking. You can use a nickname as your display name.</p>
-      <form id="edit-profile">
-        <div class="grid">
+    <section id="profile-section" class="profile-panel" data-bank-panel="profile" aria-labelledby="profile-heading" hidden>
+      <h1 id="profile-heading">Your profile</h1>
+      <div class="profile-layout">
+        <aside class="panel profile-summary"><h2 id="profile-summary-name">Grandcrest member</h2><p id="profile-email"></p><p id="profile-account-type"></p></aside>
+        <form id="edit-profile">
+          <fieldset><legend>Personal details</legend>
+          <div class="grid">
           <label>Display name<input name="display_name" maxlength="60" required></label>
           <label>Age range <select id="profile-age" name="age_range"><option value="">Prefer not to say</option></select></label>
+          </div></fieldset>
+          <fieldset><legend>Account preferences</legend><div class="grid">
           <label>Checking nickname<input name="checking_nickname" maxlength="30" placeholder="Optional"></label>
           <label>Savings nickname<input name="savings_nickname" maxlength="30" placeholder="Optional"></label>
           <label>Activity time zone<select name="time_zone"><option value="device">Use this device’s time zone</option><option value="UTC">UTC</option><option value="America/New_York">U.S. Eastern</option><option value="America/Chicago">U.S. Central</option><option value="America/Denver">U.S. Mountain</option><option value="America/Los_Angeles">U.S. Pacific</option><option value="Africa/Lagos">Lagos</option><option value="Europe/London">London</option></select></label>
-        </div>
-        <button type="submit">Save profile</button>
-        <p id="profile-status" role="status" aria-live="polite"></p>
-      </form>
+          </div></fieldset>
+          <button type="submit">Save profile</button>
+          <p id="profile-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
     </section>
-    <section id="assigned-customers" class="panel staff-list" aria-labelledby="assigned-heading" hidden>
+    <section id="assigned-customers" class="panel staff-list" data-bank-panel="assigned" aria-labelledby="assigned-heading" hidden>
       <div class="staff-heading"><h2 id="assigned-heading">Assigned customers</h2><button type="button" id="assigned-support">Support inbox</button></div>
       <ul id="assigned-accounts"></ul>
     </section>
-    <section id="admin" aria-labelledby="staff-heading" hidden>
+    <section id="admin" data-bank-panel="staff" aria-labelledby="staff-heading" hidden>
       <div class="staff-heading"><div><h2 id="staff-heading">Staff workspace</h2><p>Manage accounts, review transfers, and respond to customers.</p></div><button type="button" id="staff-support">Support inbox</button></div>
       <dl class="staff-metrics">
         <div><dt>Accounts</dt><dd id="staff-account-count">0</dd></div>
@@ -206,9 +224,8 @@
         <div class="staff-list"><h4>Current assignments</h4><ul id="staff-customer-list"></ul></div>
       </section>
     </section>
-  </main>
-  <dialog id="support-chat" aria-labelledby="support-title">
-    <div class="chat-header"><h2 id="support-title">Support messages</h2><button type="button" class="secondary" id="support-close">Close</button></div>
+    <section id="support-chat" class="panel" data-bank-panel="messages" aria-labelledby="support-title" hidden>
+    <div class="chat-header"><h1 id="support-title">Support messages</h1></div>
     <label id="support-picker" hidden>Conversation<select id="support-conversation"></select></label>
     <p id="support-status" role="status"></p>
     <ol id="support-log" class="chat-log" aria-label="Conversation" aria-live="polite"></ol>
@@ -217,7 +234,8 @@
       <textarea id="support-text" rows="3" maxlength="2000" required></textarea>
       <button type="submit">Send message</button>
     </form>
-  </dialog>
+    </section>
+  </main>
   <footer class="portal-footer">
     <div class="shell">
       <div class="footer-main">
