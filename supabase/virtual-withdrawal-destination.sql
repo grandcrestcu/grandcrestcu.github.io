@@ -26,7 +26,7 @@ begin
   if method_name is null or method_name not in ('wire', 'ach') then raise exception 'Choose wire or ACH'; end if;
   if amount is null or amount not between 1 and 1000000000000 then raise exception 'Invalid amount'; end if;
   if bank is null or char_length(bank) not between 2 and 120 or bank !~ '[[:alpha:]]'
-    or bank !~ $pattern$^[[:alnum:]][[:alnum:] .,&'â€™()/+-]*$$pattern$ or bank ~ '[0-9]{5,}'
+    or bank !~ $pattern$^[[:alnum:]][[:alnum:] .,&'’()/+-]*$$pattern$ or bank ~ '[0-9]{5,}'
     then raise exception 'Enter the bank name only'; end if;
   insert into public.gc_withdrawals(id, account_id, product, method, destination, cents, destination_bank_name,
     virtual_routing_number, virtual_account_number)
