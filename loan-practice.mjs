@@ -10,6 +10,8 @@ form.addEventListener('input', () => { result.hidden = true; });
 form.addEventListener('submit', (event) => {
   event.preventDefault();
   if (!form.reportValidity()) return;
+  document.getElementById('summary-applicant').textContent = document.getElementById('loan-applicant').value;
+  document.getElementById('summary-email').textContent = document.getElementById('loan-email').value;
   document.getElementById('summary-purpose').textContent = purpose.value;
   document.getElementById('summary-amount').textContent = currency.format(amount.valueAsNumber);
   document.getElementById('summary-term').textContent = `${term.value} months`;

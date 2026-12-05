@@ -8,7 +8,7 @@
   <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./site.css?v=loan-guides">
-  <script type="module" src="./loan-practice.mjs"></script>
+  <script type="module" src="./loan-practice.mjs?v=applicant-fields"></script>
 
   </head>
 <body id="top">
@@ -25,22 +25,27 @@
   <section class="subhero"><div class="wrap">
     <p class="loan-breadcrumb"><a href="./loans.html">Lending</a></p>
     <h1>Personal loans</h1><p>A personal installment loan provides a lump sum that you repay in scheduled payments.</p>
-    <a class="button" href="#practice-application">Start practice application</a>
+    <a class="button" href="#practice-application">Open loan simulator</a>
   </div></section>
   <section class="section"><div class="wrap"><h2>How it works</h2><div class="tiles"><article class="tile"><h3>Amount and term</h3><p>The principal is the amount borrowed. The term is the period over which you repay it.</p></article><article class="tile"><h3>Interest and fees</h3><p>The annual percentage rate, or APR, helps compare borrowing costs. Ask what fees apply and how they are charged.</p></article><article class="tile"><h3>Repayment</h3><p>Compare the scheduled payment and the total amount you would repay over the entire term.</p></article></div><p class="loan-source"><a href="https://www.consumerfinance.gov/ask-cfpb/do-personal-installment-loans-have-fees-en-2120/">Read the Consumer Financial Protection Bureau guide</a></p></div></section>
   <section class="section soft" id="practice-application"><div class="wrap split loan-practice">
-    <div><h2>Practice application</h2><p>Review your entries in the browser. The form does not send a loan application or run a credit check.</p></div>
-    <form class="loan-form" data-loan-practice aria-label="Personal loans practice application">
+    <div><h2>Loan application simulator</h2><p>Review your entries in the browser. The form does not send a loan application or run a credit check.</p></div>
+    <form class="loan-form" data-loan-practice aria-label="Personal loans simulated application">
+      <label for="loan-applicant">Fictional applicant name</label>
+      <input id="loan-applicant" type="text" pattern="Jordan Sample" placeholder="Jordan Sample" autocomplete="off" aria-describedby="loan-applicant-hint" required>
+      <label for="loan-email">Fictional applicant email</label>
+      <input id="loan-email" type="email" pattern="jordan@example[.]invalid" placeholder="jordan@example.invalid" autocomplete="off" aria-describedby="loan-applicant-hint" required>
+      <p id="loan-applicant-hint">Use Jordan Sample and jordan@example.invalid for this simulation.</p>
       <label for="loan-purpose">Purpose</label>
       <select id="loan-purpose" required><option value="">Choose a purpose</option><option>Household expense</option><option>Home improvement</option><option>Debt consolidation</option></select>
       <label for="loan-amount">Loan amount in USD</label>
       <input id="loan-amount" type="number" min="1" max="100000000" step="0.01" inputmode="decimal" required>
       <label for="loan-term">Repayment term</label>
       <select id="loan-term" required><option value="">Choose a term</option><option value="12">12 months</option><option value="24">24 months</option><option value="36">36 months</option><option value="48">48 months</option><option value="60">60 months</option></select>
-      <button class="button" type="submit" disabled>Review practice application</button>
+      <button class="button" type="submit" disabled>Review simulated application</button>
       <section class="loan-result" id="loan-result" aria-live="polite" tabindex="-1" hidden>
-        <h3>Practice application summary</h3>
-        <dl><dt>Purpose</dt><dd id="summary-purpose"></dd><dt>Loan amount</dt><dd id="summary-amount"></dd><dt>Term</dt><dd id="summary-term"></dd></dl>
+        <h3>Simulated application summary</h3>
+        <dl><dt>Applicant</dt><dd id="summary-applicant"></dd><dt>Email</dt><dd id="summary-email"></dd><dt>Purpose</dt><dd id="summary-purpose"></dd><dt>Loan amount</dt><dd id="summary-amount"></dd><dt>Term</dt><dd id="summary-term"></dd></dl>
       </section>
     </form>
   </div></section></main>
