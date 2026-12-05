@@ -28,19 +28,18 @@
   </div></section>
   <section class="section"><div class="wrap"><h2>How it works</h2><div class="tiles"><article class="tile"><h3>Amount financed</h3><p>The amount borrowed can include the purchase price and financed charges, reduced by a down payment or trade-in credit.</p></article><article class="tile"><h3>Term and monthly payment</h3><p>A longer term can lower the monthly payment while increasing total interest. Compare both numbers across offers.</p></article><article class="tile"><h3>Vehicle costs</h3><p>The loan payment is one part of ownership. Insurance, registration, and maintenance add to the total cost.</p></article></div><p class="loan-source"><a href="https://www.consumerfinance.gov/ask-cfpb/how-do-i-compare-auto-loan-offers-what-should-i-look-at-besides-the-monthly-payment-en-753/">Read the Consumer Financial Protection Bureau guide</a></p></div></section>
   <section class="section soft" id="practice-application"><div class="wrap split loan-practice">
-    <div><h2>Practice application</h2><p>Use example figures to explore this loan type. The form runs in your browser. There is no submission to a lender, credit check, or funding.</p></div>
+    <div><h2>Practice application</h2><p>Review your entries in the browser. The form does not send a loan application or run a credit check.</p></div>
     <form class="loan-form" data-loan-practice aria-label="Auto loans practice application">
       <label for="loan-purpose">Purpose</label>
-      <select id="loan-purpose" required><option value="">Choose an example purpose</option><option>New vehicle purchase</option><option>Used vehicle purchase</option></select>
-      <label for="loan-amount">Example loan amount in USD</label>
+      <select id="loan-purpose" required><option value="">Choose a purpose</option><option>New vehicle purchase</option><option>Used vehicle purchase</option></select>
+      <label for="loan-amount">Loan amount in USD</label>
       <input id="loan-amount" type="number" min="1" max="100000000" step="0.01" inputmode="decimal" required>
-      <label for="loan-term">Example repayment term</label>
+      <label for="loan-term">Repayment term</label>
       <select id="loan-term" required><option value="">Choose a term</option><option value="24">24 months</option><option value="36">36 months</option><option value="48">48 months</option><option value="60">60 months</option><option value="72">72 months</option></select>
       <button class="button" type="submit" disabled>Review practice application</button>
       <section class="loan-result" id="loan-result" aria-live="polite" tabindex="-1" hidden>
         <h3>Practice application summary</h3>
         <dl><dt>Purpose</dt><dd id="summary-purpose"></dd><dt>Loan amount</dt><dd id="summary-amount"></dd><dt>Term</dt><dd id="summary-term"></dd></dl>
-        <p>Your example stays on this page.</p>
       </section>
     </form>
   </div></section></main>

@@ -52,7 +52,7 @@
           <div class="form-heading"><h2>Create an account</h2><p>Use an email address you can access. We’ll send you a confirmation link.</p></div>
           <fieldset class="registration-name" aria-describedby="registration-name-hint">
             <legend>Display name</legend>
-            <small id="registration-name-hint">You can use a nickname or fictional name. Use up to 60 characters in total.</small>
+            <small id="registration-name-hint">A nickname is fine. Use up to 60 characters in total.</small>
             <div class="registration-name-grid">
               <label>First name<input name="first_name" maxlength="60" required></label>
               <label>Middle name (optional)<input name="middle_name" maxlength="60"></label>
@@ -79,7 +79,7 @@
         </form>
         <details class="onboarding-example">
           <summary>Preview the onboarding questions</summary>
-          <p>Practice with the fictional details below. The example is separate from registration and is never sent.</p>
+          <p>These sample answers stay on this page.</p>
           <dl>
             <div><dt>First name</dt><dd>Alex</dd></div>
             <div><dt>Middle name (optional)</dt><dd>Jordan</dd></div>
@@ -94,7 +94,7 @@
             <div><dt>ZIP code</dt><dd>00000</dd></div>
           </dl>
           <label>State<select><option value="">Choose one</option><option>California</option><option>Illinois</option><option>New York</option><option>Texas</option><option>Washington</option></select></label>
-          <fieldset><legend>Is the fictional applicant a U.S. citizen?</legend>
+          <fieldset><legend>Is the sample applicant a U.S. citizen?</legend>
             <label><input type="radio" name="example-citizenship"> Yes</label>
             <label><input type="radio" name="example-citizenship"> No</label>
           </fieldset>
@@ -126,7 +126,7 @@
       <h1 id="transfer-heading">Transfers</h1>
       <div class="grid transfer-layout">
         <form id="send"><h2>Request a transfer</h2><label>Transfer from<select name="source"><option value="checking">Checking</option><option value="savings">Savings</option></select></label><label>Routing reference<input name="routing" inputmode="numeric" pattern="[0-9]{9}" maxlength="9" placeholder="9 digits" aria-describedby="transfer-routing-hint" required></label><label>Recipient account number<input name="recipient" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digits" required></label><label>Amount in USD<input name="amount" inputmode="decimal" required></label><button>Submit for review</button></form>
-        <aside class="panel transfer-guide"><h2>Grandcrest routing reference</h2><p><strong id="transfer-routing-reference" class="routing-id">000742001</strong></p><p id="transfer-routing-hint">Enter this reference and the recipient’s 10-digit Grandcrest account number. This reference works only within the simulation.</p><a data-bank-view="activity" href="./banking.html?view=activity">View account activity</a></aside>
+        <aside class="panel transfer-guide"><h2>Grandcrest routing reference</h2><p><strong id="transfer-routing-reference" class="routing-id">000742001</strong></p><p id="transfer-routing-hint">Use this internal reference and the recipient’s 10-digit Grandcrest account number.</p><a data-bank-view="activity" href="./banking.html?view=activity">View account activity</a></aside>
       </div>
     </section>
     <section data-bank-panel="activity" aria-labelledby="activity-heading" hidden>
@@ -148,8 +148,8 @@
             </div>
             <label id="withdraw-preset-field" hidden>Preset destination<select id="withdraw-destination" name="destination" disabled></select></label>
             <fieldset class="withdraw-recipient">
-              <legend>Example recipient details</legend>
-              <p>Use the supplied examples. No payment goes to these destinations.</p>
+              <legend>Sample recipient details</legend>
+              <p>Select the supplied values.</p>
               <div id="withdraw-recipient-fields"></div>
             </fieldset>
             <label>Amount in USD<input id="withdraw-amount" name="amount" inputmode="decimal" required></label>
@@ -159,7 +159,7 @@
           <div class="withdraw-details">
             <h3>Grandcrest routing reference</h3>
             <p><strong class="routing-id">000742001</strong></p>
-            <p>For display only. This reference cannot be used for external transfers. For U.S. bank lookup, use the <a href="https://banks.data.fdic.gov/bankfind-suite/bankfind/">FDIC BankFind directory</a>.</p>
+            <p>Internal use only. For U.S. bank lookup, use the <a href="https://banks.data.fdic.gov/bankfind-suite/bankfind/">FDIC BankFind directory</a>.</p>
             <a data-bank-view="activity" href="./banking.html?view=activity">View withdrawal history</a>
           </div>
         </div>
