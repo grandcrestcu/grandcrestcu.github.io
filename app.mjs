@@ -32,16 +32,17 @@ const usesBankDirectory = (method) => method === 'wire' || method === 'ach';
 const withdrawalMethods = {
   wire: { label: 'Wire transfer' },
   ach: { label: 'ACH transfer' },
-  paypal: { label: 'PayPal', destinations: [['paypal-sandbox', 'Example PayPal recipient']] },
-  zelle: { label: 'Zelle', destinations: [['zelle-sandbox', 'Example Zelle recipient']] },
-  crypto: { label: 'Bitcoin conversion', destinations: [['crypto-sandbox', 'Example Bitcoin wallet']] },
-  card: { label: 'Debit card payout', destinations: [['card-sandbox', 'Example debit card']] }
+  paypal: { label: 'PayPal', destinationCode: 'paypal-sandbox', destinationLabel: 'Virtual PayPal recipient' },
+  zelle: { label: 'Zelle', destinationCode: 'zelle-sandbox', destinationLabel: 'Virtual Zelle recipient' },
+  crypto: { label: 'Bitcoin conversion', destinationCode: 'crypto-sandbox', destinationLabel: 'Virtual Bitcoin wallet' },
+  card: { label: 'Debit card payout', destinationCode: 'card-sandbox', destinationLabel: 'Virtual debit card' }
 };
 const bitcoin = (satoshis) => `${(satoshis / 100000000).toFixed(8)} BTC`;
 function withdrawalDetails(row) {
   const method = withdrawalMethods[row.method];
-  const destination = row.destination_bank_name || legacyBanks.get(row.destination)
-    || method.destinations?.find(([code]) => code === row.destination)?.[1] || 'Withdrawal destination';
+  const preset = method.destinationCode === row.destination
+    ? `${method.destinationLabel} (${row.destination})` : '';
+  const destination = row.destination_bank_name || legacyBanks.get(row.destination) || preset || 'Withdrawal destination';
   const virtualDestination = row.virtual_routing_number && row.virtual_account_number
     ? ` · Virtual routing ${row.virtual_routing_number} · Virtual account ${row.virtual_account_number}` : '';
   const conversion = row.crypto_satoshis ? ` · ${bitcoin(row.crypto_satoshis)} illustrative` : '';
@@ -501,6 +502,11 @@ function updateWithdrawalDestinations() {
   virtualDetails.hidden = !bankMethod;
   virtualDetails.disabled = !bankMethod;
   get('withdraw-preset-message').hidden = bankMethod;
+  if (!bankMethod) {
+    const { destinationLabel, destinationCode } = withdrawalMethods[method];
+    get('withdraw-destination-label').textContent = destinationLabel;
+    get('withdraw-destination-code').textContent = destinationCode;
+  }
   bank.disabled = !bankMethod;
   bank.required = bankMethod;
   updateCryptoEstimate();
@@ -549,7 +555,7 @@ submit('withdraw', async (form) => {
       || !/\p{L}/u.test(name) || /[0-9]{5,}/.test(name)) throw new Error('Enter the bank name only.');
     await unwrap(db.rpc('gc_request_bank_withdrawal', { ...request, bank_name: name }));
   } else {
-    const destination = withdrawalMethods[method]?.destinations?.[0]?.[0];
+    const destination = withdrawalMethods[method]?.destinationCode;
     if (!destination) throw new Error('Choose a withdrawal method.');
     await unwrap(db.rpc('gc_request_withdrawal', { ...request, destination_code: destination }));
   }
