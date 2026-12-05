@@ -76,6 +76,10 @@ body:has(#login:not([hidden])) { background: radial-gradient(ellipse at 24% 0, #
 .profile-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr); gap: 1.25rem; align-items: start; }
 .profile-summary { margin-top: 0; background: #e4f1e6; overflow-wrap: anywhere; }
 .profile-summary p { margin: .55rem 0 0; color: #36594b; }
+.profile-summary dl { margin: 1.1rem 0; padding-top: 1rem; border-top: 1px solid var(--border); }
+.profile-summary dt { font-size: .85rem; font-weight: 650; }
+.profile-summary dd { margin: .25rem 0 0; }
+.profile-summary a { color: #174b38; font-weight: 650; }
 .profile-panel fieldset { min-inline-size: 0; margin: 0; padding: 1rem; border: 1px solid var(--border); border-radius: 10px; }
 .profile-panel legend { font-weight: 700; padding-inline: .4rem; }
 .profile-panel button { justify-self: start; }

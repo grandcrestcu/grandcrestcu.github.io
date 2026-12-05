@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Online Banking | Grandcrest Credit Union</title>
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=account-overview">
-  <script type="module" src="./app.mjs?v=virtual-destination-placeholder"></script>
+  <link rel="stylesheet" href="./styles.css?v=profile-name-fields">
+  <script type="module" src="./app.mjs?v=profile-name-fields"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -193,11 +193,19 @@
     <section id="profile-section" class="profile-panel" data-bank-panel="profile" aria-labelledby="profile-heading" hidden>
       <h1 id="profile-heading">Your profile</h1>
       <div class="profile-layout">
-        <aside class="panel profile-summary"><h2 id="profile-summary-name">Grandcrest member</h2><p id="profile-email"></p><p id="profile-account-type"></p></aside>
+        <aside class="panel profile-summary">
+          <h2 id="profile-summary-name">Grandcrest member</h2>
+          <p id="profile-account-type"></p>
+          <dl><dt>Sign-in email</dt><dd id="profile-email"></dd></dl>
+          <a data-bank-view="messages" href="./banking.html?view=messages">Message support</a>
+        </aside>
         <form id="edit-profile">
           <fieldset><legend>Personal details</legend>
           <div class="grid">
-          <label>Display name<input name="display_name" maxlength="60" required></label>
+          <label>First name<input name="first_name" autocomplete="given-name" maxlength="60" required></label>
+          <label>Middle name (optional)<input name="middle_name" autocomplete="additional-name" maxlength="60"></label>
+          <label>Last name<input name="last_name" autocomplete="family-name" maxlength="60" required></label>
+          <label>Suffix (optional)<input name="suffix" autocomplete="honorific-suffix" maxlength="12" placeholder="Jr., Sr., III"></label>
           <label>Age range <select id="profile-age" name="age_range"><option value="">Prefer not to say</option></select></label>
           </div></fieldset>
           <fieldset><legend>Account preferences</legend><div class="grid">

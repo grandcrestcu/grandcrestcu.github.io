@@ -161,7 +161,14 @@ async function refresh() {
   get('profile-account-type').textContent = account.business_name || `${profileName(account)} profile`;
   if (profileUserId !== user.id) {
     const fields = get('edit-profile').elements;
-    for (const key of ['display_name', 'age_range', 'time_zone', 'checking_nickname', 'savings_nickname']) {
+    const registration = user.user_metadata?.profile_name_parts;
+    const savedNames = profile.first_name
+      ? profile
+      : registration?.display_name === profile.display_name ? registration : {};
+    for (const key of ['first_name', 'middle_name', 'last_name', 'suffix']) {
+      fields.namedItem(key).value = savedNames[key] || '';
+    }
+    for (const key of ['age_range', 'time_zone', 'checking_nickname', 'savings_nickname']) {
       fields.namedItem(key).value = profile[key] || '';
     }
     profileUserId = user.id;
@@ -432,6 +439,10 @@ submit('sign-up', async (form) => {
   if (isBusiness && !businessName) throw new Error('Enter your business name.');
   const details = {
     display_name: displayName,
+    profile_name_parts: {
+      display_name: displayName, first_name: nameParts[0], middle_name: nameParts[1],
+      last_name: nameParts[2], suffix: nameParts[3]
+    },
     age_range: form.get('age_range') || null,
     profile_type: isBusiness ? 'business' : 'personal'
   };
@@ -450,8 +461,11 @@ submit('edit-profile', async (form) => {
   const status = get('profile-status');
   status.textContent = '';
   try {
-    await unwrap(db.rpc('gc_save_profile', {
-      profile_name: form.get('display_name'),
+    await unwrap(db.rpc('gc_save_structured_profile', {
+      given_name: form.get('first_name'),
+      middle_names: form.get('middle_name'),
+      family_name: form.get('last_name'),
+      name_suffix: form.get('suffix'),
       profile_age: form.get('age_range') || null,
       profile_zone: form.get('time_zone'),
       checking_name: form.get('checking_nickname'),
