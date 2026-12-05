@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Online Banking | Grandcrest Credit Union</title>
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=banking-views">
-  <script type="module" src="./app.mjs?v=banking-views"></script>
+  <link rel="stylesheet" href="./styles.css?v=withdrawal-details">
+  <script type="module" src="./app.mjs?v=withdrawal-details"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -147,6 +147,11 @@
               <small id="withdraw-bank-hint">Select a suggestion or type an unlisted bank name. Enter the name only.</small>
             </div>
             <label id="withdraw-preset-field" hidden>Preset destination<select id="withdraw-destination" name="destination" disabled></select></label>
+            <fieldset class="withdraw-recipient">
+              <legend>Example recipient details</legend>
+              <p>Use the supplied examples. No payment goes to these destinations.</p>
+              <div id="withdraw-recipient-fields"></div>
+            </fieldset>
             <label>Amount in USD<input id="withdraw-amount" name="amount" inputmode="decimal" required></label>
             <p id="crypto-preview" hidden><strong id="crypto-estimate"></strong> · Illustrative rate of $100,000 per BTC</p>
             <button type="submit">Submit withdrawal request</button>
