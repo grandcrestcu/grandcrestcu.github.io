@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Online Banking | Grandcrest Credit Union</title>
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=withdrawal-form">
-  <script type="module" src="./app.mjs?v=payout-method"></script>
+  <link rel="stylesheet" href="./styles.css?v=account-overview">
+  <script type="module" src="./app.mjs?v=account-overview"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -114,13 +114,33 @@
       <a id="assigned-link" data-bank-view="assigned" href="./banking.html?view=assigned" hidden>Assigned customers</a>
     </nav>
     <section id="dashboard" data-bank-panel="accounts" aria-labelledby="accounts-heading" hidden>
-      <h1 id="accounts-heading">Your accounts</h1>
-      <p id="profile-greeting" class="account-owner" hidden></p>
-      <p id="account-owner" class="account-owner" hidden></p>
+      <header class="overview-header">
+        <div>
+          <p id="profile-greeting" class="account-owner" hidden></p>
+          <h1 id="accounts-heading">Account overview</h1>
+          <p id="account-owner" class="account-owner" hidden></p>
+        </div>
+        <dl class="overview-totals">
+          <div><dt>Combined balance</dt><dd id="combined-balance"></dd></div>
+          <div><dt>Requests under review</dt><dd id="pending-requests"></dd></div>
+        </dl>
+      </header>
       <div class="grid product-grid">
         <section class="balance"><h2 id="checking-title">Personal checking</h2><strong id="balance"></strong><div class="account-detail"><p>Account number</p><div><span id="account-number"></span><button type="button" id="copy-number" class="secondary" aria-label="Copy checking account number">Copy</button></div></div></section>
         <section class="balance savings"><h2 id="savings-title">Personal savings</h2><strong id="savings-balance"></strong><div class="account-detail"><p>Account number</p><div><span id="savings-number"></span><button type="button" id="copy-savings" class="secondary" aria-label="Copy savings account number">Copy</button></div></div></section>
       </div>
+      <nav class="overview-actions" aria-label="Quick actions">
+        <a data-bank-view="transfers" href="./banking.html?view=transfers">Make a transfer <span aria-hidden="true">→</span></a>
+        <a data-bank-view="withdrawals" href="./banking.html?view=withdrawals">Request a withdrawal <span aria-hidden="true">→</span></a>
+        <a data-bank-view="messages" href="./banking.html?view=messages">Message support <span aria-hidden="true">→</span></a>
+      </nav>
+      <section class="panel overview-activity" aria-labelledby="recent-activity-heading">
+        <div class="overview-activity-heading">
+          <h2 id="recent-activity-heading">Recent activity</h2>
+          <a data-bank-view="activity" href="./banking.html?view=activity">View all activity</a>
+        </div>
+        <ul id="recent-activity"></ul>
+      </section>
     </section>
     <section data-bank-panel="transfers" aria-labelledby="transfer-heading" hidden>
       <h1 id="transfer-heading">Transfers</h1>

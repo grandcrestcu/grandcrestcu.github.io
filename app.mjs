@@ -148,6 +148,7 @@ async function refresh() {
     }, 'You have no assigned customers yet.');
   }
   get('balance').textContent = dollars(account.balance);
+  get('combined-balance').textContent = dollars(Number(account.balance) + Number(account.savings_balance));
   get('checking-title').textContent = `${profileName(account)} checking${profile.checking_nickname ? ' · ' + profile.checking_nickname : ''}`;
   get('savings-title').textContent = `${profileName(account)} savings${profile.savings_nickname ? ' · ' + profile.savings_nickname : ''}`;
   get('profile-greeting').hidden = !profile.display_name;
@@ -175,6 +176,10 @@ async function refresh() {
   const activityDate = new Intl.DateTimeFormat(undefined, {
     dateStyle: 'medium', timeZone: profile.time_zone === 'device' ? undefined : profile.time_zone
   });
+  const ownWithdrawals = withdrawals.filter((row) => row.account_id === user.id);
+  get('pending-requests').textContent =
+    transfers.filter((row) => row.sender === user.id && row.status === 'pending').length +
+    ownWithdrawals.filter((row) => row.status === 'pending').length;
   const history = [
     ...transfers.filter((t) => t.sender === user.id || (t.recipient === user.id && t.status === 'approved'))
       .map((t) => ({
@@ -189,9 +194,24 @@ async function refresh() {
   fillList('history', history, (item, row) => {
     item.textContent = `${activityDate.format(new Date(row.date))} · ${row.text}`;
   }, 'No activity yet.');
-  fillList('withdrawal-history', withdrawals.filter((row) => row.account_id === user.id), (item, row) => {
+  fillList('withdrawal-history', ownWithdrawals, (item, row) => {
     item.textContent = `${activityDate.format(new Date(row.created_at))} · ${productName(row.product)} · ${withdrawalDetails(row)}`;
   }, 'No withdrawal requests yet.');
+  const recentActivity = [
+    ...history,
+    ...ownWithdrawals.map((row) => ({
+      date: row.created_at,
+      text: `${productName(row.product)} withdrawal · ${withdrawalDetails(row)}`
+    }))
+  ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+  fillList('recent-activity', recentActivity, (item, row) => {
+    const date = document.createElement('time');
+    date.dateTime = row.date;
+    date.textContent = activityDate.format(new Date(row.date));
+    const description = document.createElement('span');
+    description.textContent = row.text;
+    item.append(date, description);
+  }, 'No activity yet.');
   dashboardReady = true;
   applyDashboardView();
   if (!admin) {
