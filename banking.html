@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Online Banking | Grandcrest Credit Union</title>
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=onboarding-example">
-  <script type="module" src="./app.mjs?v=bank-directory"></script>
+  <link rel="stylesheet" href="./styles.css?v=registration-name">
+  <script type="module" src="./app.mjs?v=registration-name"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -54,8 +54,16 @@
         </form>
         <form id="sign-up" hidden>
           <div class="form-heading"><h2>Create an account</h2><p>Use an email address you can access. We’ll send you a confirmation link.</p></div>
-          <label>Display name<input name="display_name" maxlength="60" aria-describedby="registration-name-hint" required></label>
-          <small id="registration-name-hint">You can use a nickname.</small>
+          <fieldset class="registration-name" aria-describedby="registration-name-hint">
+            <legend>Display name</legend>
+            <small id="registration-name-hint">You can use a nickname or fictional name. Use up to 60 characters in total.</small>
+            <div class="registration-name-grid">
+              <label>First name<input name="first_name" maxlength="60" required></label>
+              <label>Middle name (optional)<input name="middle_name" maxlength="60"></label>
+              <label>Last name<input name="last_name" maxlength="60" required></label>
+              <label>Suffix (optional)<input name="suffix" maxlength="12" placeholder="Jr., Sr., III"></label>
+            </div>
+          </fieldset>
           <label>Age range <select id="registration-age" name="age_range"><option value="">Prefer not to say</option></select></label>
           <label>Account type<select id="registration-profile" name="profile"><option value="personal">Personal checking and savings</option><option value="business">Business checking and savings</option></select></label>
           <label id="business-name-field" hidden>Business name<input id="registration-business" name="business" autocomplete="organization" maxlength="120" disabled></label>

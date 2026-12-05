@@ -394,7 +394,9 @@ if (currentUrl.searchParams.get('view') === 'signup') showAuthForm('sign-up', fa
 
 submit('sign-up', async (form) => {
   const password = form.get('password');
-  const displayName = form.get('display_name')?.trim();
+  const nameParts = ['first_name', 'middle_name', 'last_name', 'suffix']
+    .map((field) => String(form.get(field) || '').trim());
+  const displayName = nameParts.filter(Boolean).join(' ');
   const isBusiness = form.get('profile') === 'business';
   const businessName = form.get('business')?.trim();
   const confirmation = get('confirm-password');
@@ -406,7 +408,8 @@ submit('sign-up', async (form) => {
     confirmation.focus();
     return;
   }
-  if (!displayName) throw new Error('Enter a display name.');
+  if (!nameParts[0] || !nameParts[2]) throw new Error('Enter a first and last name.');
+  if ([...displayName].length > 60) throw new Error('Keep the combined display name to 60 characters or fewer.');
   if (isBusiness && !businessName) throw new Error('Enter your business name.');
   const details = {
     display_name: displayName,
