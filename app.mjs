@@ -37,19 +37,6 @@ const withdrawalMethods = {
   crypto: { label: 'Bitcoin conversion', destinations: [['crypto-sandbox', 'Example Bitcoin wallet']] },
   card: { label: 'Debit card payout', destinations: [['card-sandbox', 'Example debit card']] }
 };
-const sampleBankRecipient = [
-  ['Recipient name', ['Alex Example']],
-  ['Recipient routing number', ['000742001']],
-  ['Recipient account number', ['0000000042']]
-];
-const exampleRecipientFields = {
-  wire: sampleBankRecipient,
-  ach: [...sampleBankRecipient, ['Recipient account type', ['Checking', 'Savings']]],
-  paypal: [['Recipient email', ['paypal-recipient@example.invalid']]],
-  zelle: [['Recipient email or U.S. mobile number', ['zelle-recipient@example.invalid', '+1 202-555-0142']]],
-  crypto: [['Network', ['Bitcoin example network']], ['Receiving wallet address', ['BTC-EXAMPLE-ADDRESS']]],
-  card: [['Recipient debit card', ['Example debit card ending in 0042']]]
-};
 const bitcoin = (satoshis) => `${(satoshis / 100000000).toFixed(8)} BTC`;
 function withdrawalDetails(row) {
   const method = withdrawalMethods[row.method];
@@ -495,15 +482,6 @@ function updateWithdrawalDestinations() {
   preset.disabled = bankMethod;
   preset.required = !bankMethod;
   preset.replaceChildren(...(withdrawalMethods[method].destinations || []).map(([value, label]) => new Option(label, value)));
-  const labels = exampleRecipientFields[method].map(([labelText, choices]) => {
-    const label = document.createElement('label');
-    const field = document.createElement('select');
-    field.required = true;
-    field.append(new Option('Choose an example', ''), ...choices.map((choice) => new Option(choice, choice)));
-    label.append(labelText, field);
-    return label;
-  });
-  get('withdraw-recipient-fields').replaceChildren(...labels);
   updateCryptoEstimate();
 }
 
