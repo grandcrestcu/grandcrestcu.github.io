@@ -42,8 +42,10 @@ function withdrawalDetails(row) {
   const method = withdrawalMethods[row.method];
   const destination = row.destination_bank_name || legacyBanks.get(row.destination)
     || method.destinations?.find(([code]) => code === row.destination)?.[1] || 'Withdrawal destination';
+  const virtualDestination = row.virtual_routing_number && row.virtual_account_number
+    ? ` · Virtual routing ${row.virtual_routing_number} · Virtual account ${row.virtual_account_number}` : '';
   const conversion = row.crypto_satoshis ? ` · ${bitcoin(row.crypto_satoshis)} illustrative` : '';
-  return `${dollars(row.cents)} · ${method.label} · ${destination}${conversion} · ${row.status}`;
+  return `${dollars(row.cents)} · ${method.label} · ${destination}${virtualDestination}${conversion} · ${row.status}`;
 }
 const showMessage = (message) => { get('message').textContent = message; };
 if (link.has('error_code')) {
