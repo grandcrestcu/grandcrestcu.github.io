@@ -9,6 +9,7 @@
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./site.css?v=member-guides">
   <script type="module" src="./loan-practice.mjs?v=applicant-contact"></script>
+  <script type="module" src="./loan-application.mjs?v=confirmed-receipts"></script>
 
   
   <style>
@@ -46,6 +47,7 @@
     <p class="loan-breadcrumb"><a href="./loans.html">Lending</a></p>
     <h1>Home loans</h1><p>A mortgage finances a home purchase. Compare the payment and upfront costs using Loan Estimates from lenders.</p>
     <a class="button" href="#practice-application">Open loan worksheet</a>
+    <a class="button" href="#loan-application">Open loan application</a>
   </div></section>
   <section class="loan-guide" aria-labelledby="loan-guide-heading">
     <div class="wrap">
@@ -68,6 +70,7 @@
             <li>Itemized closing costs and estimated cash to close</li>
           </ul>
           <a href="#practice-application">Open the loan worksheet</a>
+          <a href="#loan-application">Open the loan application</a>
         </aside>
       </div>
       <p class="guide-source"><a href="https://www.consumerfinance.gov/owning-a-home/loan-estimate/">CFPB Loan Estimate explainer</a></p>
@@ -76,6 +79,9 @@
   <section class="section soft" id="practice-application"><div class="wrap split loan-practice">
     <div><h2>Loan worksheet</h2><p>Choose a purpose, amount, and term to review your loan details. Sign in to save one worksheet per loan type. Saving a worksheet does not submit a loan application.</p></div>
     <form class="loan-form" data-loan-practice data-loan-type="home" method="post" aria-label="Home loan worksheet">
+  <section class="section soft" id="loan-application"><div class="wrap split loan-practice">
+    <div><h2>Loan application</h2><p>Sign in to submit your application for review. A submission receipt confirms we received your application. Approval and funding are subject to review.</p></div>
+    <form class="loan-form" data-loan-application data-loan-type="home" method="post" aria-label="Home loan application">
       <label for="loan-applicant">Applicant name</label>
       <input id="loan-applicant" type="text" name="applicant_name" maxlength="120" autocomplete="name" aria-describedby="loan-applicant-hint" required>
       <label for="loan-email">Applicant email</label>
@@ -86,6 +92,7 @@
       <label for="loan-address">Mailing address (optional)</label>
       <textarea id="loan-address" name="mailing_address" rows="3" autocomplete="street-address" maxlength="400" aria-describedby="loan-contact-hint"></textarea>
       <p id="loan-contact-hint">Your contact details are saved with this worksheet when you sign in.</p>
+      <p id="loan-contact-hint">We use these details to contact you about your application. Keep identity documents and Social Security numbers out of this form.</p>
       <label for="loan-purpose">Purpose</label>
       <select id="loan-purpose" required><option value="">Choose a purpose</option><option>Home purchase</option><option>Mortgage refinance</option></select>
       <label for="loan-amount">Loan amount in USD</label>
@@ -93,11 +100,16 @@
       <label for="loan-term">Repayment term</label>
       <select id="loan-term" required><option value="">Choose a term</option><option value="180">180 months</option><option value="240">240 months</option><option value="360">360 months</option></select>
       <button class="button" type="submit" disabled>Save worksheet</button>
+      <button class="button" type="submit" disabled>Submit application</button>
       <p id="loan-save-status" role="status"></p>
       <a id="loan-sign-in" href="./banking.html" hidden>Sign in to save</a>
+      <a id="loan-sign-in" href="./banking.html" hidden>Sign in to apply</a>
       <section class="loan-result" id="loan-result" aria-live="polite" tabindex="-1" hidden>
         <h3>Worksheet summary</h3>
         <dl><dt>Applicant</dt><dd id="summary-applicant"></dd><dt>Email</dt><dd id="summary-email"></dd><dt>Purpose</dt><dd id="summary-purpose"></dd><dt>Loan amount</dt><dd id="summary-amount"></dd><dt>Term</dt><dd id="summary-term"></dd></dl>
+        <h3>Application receipt</h3>
+        <p id="loan-receipt-status"></p>
+        <dl><dt>Reference</dt><dd id="loan-reference"></dd><dt>Received</dt><dd id="loan-received"></dd></dl>
       </section>
     </form>
   </div></section></main>

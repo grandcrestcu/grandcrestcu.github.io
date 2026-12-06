@@ -8,109 +8,130 @@ const db = globalThis[clientKey] ??= createClient(
   { auth: { storageKey: authStorageKey } }
 );
 
-const form = document.querySelector('[data-loan-practice]');
 const get = (id) => document.getElementById(id);
-const applicant = get('loan-applicant');
-const email = get('loan-email');
-const phone = get('loan-phone');
-const address = get('loan-address');
-const amount = get('loan-amount');
-const term = get('loan-term');
-const purpose = get('loan-purpose');
-const result = get('loan-result');
-const status = get('loan-save-status');
-const signIn = get('loan-sign-in');
-const save = form.querySelector('button[type="submit"]');
+const form = document.querySelector('[data-loan-application]');
 const loanType = form.dataset.loanType;
-const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const save = form.querySelector('button[type="submit"]');
+const status = get('loan-save-status');
+const result = get('loan-result');
+const signIn = get('loan-sign-in');
+const receipts = 'id,status,submitted_at';
+const date = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
+let attempt;
+let submitting = false;
 
-for (const [field, autocomplete, limit] of [[applicant, 'name', 120], [email, 'email', 254]]) {
-  field.removeAttribute('pattern');
-  field.removeAttribute('placeholder');
-  field.autocomplete = autocomplete;
-  field.maxLength = limit;
+function showReceipt(row, focus = false) {
+  get('loan-reference').textContent = row.id;
+  get('loan-received').textContent = date.format(new Date(row.submitted_at));
+  get('loan-receipt-status').textContent =
+    'Application received. Submission does not guarantee loan approval or funding.';
+  result.hidden = false;
+  if (focus) result.focus();
 }
-const hint = get('loan-applicant-hint');
-if (hint) hint.textContent = 'Enter your name and an email address you can access.';
+
+function showSignIn(message) {
+  const login = new URL('./banking.html', location.href);
+  signIn.href = login.href;
+  signIn.hidden = false;
+  save.disabled = true;
+  status.textContent = message;
+}
+
+function readApplication(userId) {
+  return {
+    user_id: userId,
+    loan_type: loanType,
+    applicant_name: get('loan-applicant').value.trim(),
+    applicant_email: get('loan-email').value.trim(),
+    phone: get('loan-phone').value.trim() || null,
+    mailing_address: get('loan-address').value.trim() || null,
+    purpose: get('loan-purpose').value,
+    amount_cents: Math.round(get('loan-amount').valueAsNumber * 100),
+    term_months: Number(get('loan-term').value)
+  };
+}
+
+function readReceipt(id, userId) {
+  return db.from('gc_loan_applications').select(receipts)
+    .eq('id', id).eq('user_id', userId).maybeSingle();
+}
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (submitting || save.disabled || !form.reportValidity()) return;
+  submitting = true;
+  save.disabled = true;
+  status.textContent = 'Submitting application…';
+
+  try {
+    const { data: { session }, error: authError } = await db.auth.getSession();
+    if (authError) throw authError;
+    if (!session) {
+      showSignIn('Sign in to submit your application.');
+      return;
+    }
+    const application = readApplication(session.user.id);
+    if (!application.applicant_name) {
+      status.textContent = 'Enter your name.';
+      get('loan-applicant').focus();
+      return;
+    }
+
+    const fingerprint = JSON.stringify(application);
+    if (attempt?.userId !== session.user.id) attempt = undefined;
+    if (attempt && attempt.fingerprint !== fingerprint) {
+      const previous = await readReceipt(attempt.id, session.user.id);
+      if (previous.error) throw previous.error;
+      if (previous.data) {
+        showReceipt(previous.data, true);
+        attempt = undefined;
+        status.textContent = 'Your previous application was received. Review its receipt before making another submission.';
+        return;
+      }
+      status.textContent = 'The previous submission is still unconfirmed. Retry with the original details before starting another application.';
+      return;
+    }
+    attempt ??= { id: crypto.randomUUID(), userId: session.user.id, fingerprint };
+
+    const { data: row, error } = await db.from('gc_loan_applications')
+      .insert({ id: attempt.id, ...application })
+      .select(receipts).single();
+    let confirmed = row;
+    if (error || !confirmed) {
+      const lookup = await readReceipt(attempt.id, session.user.id);
+      if (lookup.error) throw lookup.error;
+      confirmed = lookup.data;
+      if (!confirmed && error?.code && /^[0-9A-Z]{5}$/.test(error.code) && error.code !== '23505') {
+        attempt = undefined;
+      }
+    }
+    if (!confirmed) throw error || new Error('Receipt unavailable.');
+
+    showReceipt(confirmed, true);
+    attempt = undefined;
+    form.reset();
+    status.textContent = 'Application submitted.';
+  } catch {
+    status.textContent = 'Submission could not be confirmed. Check the receipt or retry with the same details.';
+  } finally {
+    submitting = false;
+    save.disabled = !signIn.hidden;
+  }
+});
 
 try {
   const { data: { session }, error } = await db.auth.getSession();
   if (error) throw error;
   if (!session) {
-    signIn.hidden = false;
+    showSignIn('Sign in to submit your application.');
   } else {
-    const { data, error: loadError } = await db.from('gc_loan_worksheets')
-      .select('purpose,amount_cents,term_months,applicant_name,applicant_email,phone,mailing_address')
-      .eq('user_id', session.user.id).eq('loan_type', loanType).maybeSingle();
-    if (loadError) throw loadError;
-    if (data) {
-      purpose.value = data.purpose;
-      amount.value = data.amount_cents / 100;
-      term.value = data.term_months;
-      applicant.value = data.applicant_name ?? '';
-      email.value = data.applicant_email ?? '';
-      if (phone) phone.value = data.phone ?? '';
-      if (address) address.value = data.mailing_address ?? '';
-      status.textContent = 'Saved worksheet loaded.';
-    }
+    const latest = await db.from('gc_loan_applications').select(receipts)
+      .eq('user_id', session.user.id).eq('loan_type', loanType)
+      .order('submitted_at', { ascending: false }).limit(1).maybeSingle();
+    if (latest.error) throw latest.error;
+    if (latest.data) showReceipt(latest.data);
     save.disabled = false;
   }
 } catch {
-  status.textContent = 'Could not load saved worksheets. Refresh the page to try again.';
+  status.textContent = 'Could not check your application history. Refresh the page to try again.';
 }
-
-form.addEventListener('input', () => {
-  result.hidden = true;
-  status.textContent = '';
-});
-
-form.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  if (save.disabled || !form.reportValidity()) return;
-
-  const name = applicant.value.trim();
-  if (!name) {
-    status.textContent = 'Enter your name.';
-    applicant.focus();
-    return;
-  }
-
-  const worksheet = {
-    loan_type: loanType,
-    purpose: purpose.value,
-    amount_cents: Math.round(amount.valueAsNumber * 100),
-    term_months: Number(term.value),
-    applicant_name: name,
-    applicant_email: email.value.trim()
-  };
-  if (phone) worksheet.phone = phone.value.trim() || null;
-  if (address) worksheet.mailing_address = address.value.trim() || null;
-
-  save.disabled = true;
-  status.textContent = 'Saving worksheet…';
-  try {
-    const { data: { session }, error: sessionError } = await db.auth.getSession();
-    if (sessionError) throw sessionError;
-    if (!session) {
-      status.textContent = 'Sign in again to save your worksheet.';
-      signIn.hidden = false;
-      return;
-    }
-    const { error } = await db.from('gc_loan_worksheets')
-      .upsert({ user_id: session.user.id, ...worksheet }, { onConflict: 'user_id,loan_type' });
-    if (error) throw error;
-
-    get('summary-applicant').textContent = worksheet.applicant_name;
-    get('summary-email').textContent = worksheet.applicant_email;
-    get('summary-purpose').textContent = worksheet.purpose;
-    get('summary-amount').textContent = currency.format(worksheet.amount_cents / 100);
-    get('summary-term').textContent = worksheet.term_months + ' months';
-    status.textContent = 'Worksheet saved.';
-    result.hidden = false;
-    result.focus();
-  } catch {
-    status.textContent = 'Could not save your worksheet. Try again.';
-  } finally {
-    save.disabled = !signIn.hidden;
-  }
-});
