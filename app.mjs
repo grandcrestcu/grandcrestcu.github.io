@@ -598,7 +598,9 @@ function updateWithdrawalDestinations() {
   const bankMethod = usesBankDirectory(method);
   const bank = get('withdraw-bank');
   get('withdraw-bank-field').hidden = !bankMethod;
-  get('withdraw-bank-references').hidden = !bankMethod;
+  const bankReferences = get('withdraw-bank-references');
+  bankReferences.hidden = !bankMethod;
+  bankReferences.disabled = !bankMethod;
   const destination = get('withdraw-destination-code');
   get('withdraw-preset-message').hidden = bankMethod;
   destination.disabled = bankMethod;

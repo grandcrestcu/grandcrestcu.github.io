@@ -7,7 +7,7 @@
   <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css?v=dashboard-activity">
-  <script type="module" src="./app.mjs?v=withdrawal-references"></script>
+  <script type="module" src="./app.mjs?v=withdrawal-reference-entry"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -171,9 +171,9 @@
             </div>
             <fieldset id="withdraw-bank-references" aria-describedby="withdraw-references-hint">
               <legend>Internal destination references</legend>
-              <label>Routing number<input type="text" value="000742001" readonly></label>
-              <label>Account number<input type="text" value="1000000000" readonly></label>
-              <small id="withdraw-references-hint">These references are assigned automatically and apply only within Grandcrest.</small>
+              <label>Routing number<input type="text" inputmode="numeric" pattern="000742001" maxlength="9" placeholder="000742001" title="Enter 000742001" autocomplete="off" aria-describedby="withdraw-references-hint" required></label>
+              <label>Account number<input type="text" inputmode="numeric" pattern="1000000000" maxlength="10" placeholder="1000000000" title="Enter 1000000000" autocomplete="off" aria-describedby="withdraw-references-hint" required></label>
+              <small id="withdraw-references-hint">Enter the internal numbers shown. Use only these values.</small>
             </fieldset>
             <div id="withdraw-preset-message" hidden>
               <label for="withdraw-destination-code" id="withdraw-destination-label">Internal destination</label>
