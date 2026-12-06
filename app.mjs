@@ -43,10 +43,11 @@ function withdrawalDestination(row) {
   const preset = method.destinationCode === row.destination
     ? `${method.destinationLabel} (${row.destination})` : '';
   const destination = row.destination_bank_name || legacyBanks.get(row.destination) || preset || 'Withdrawal destination';
-  const virtualDestination = row.virtual_routing_number && row.virtual_account_number
-    ? ` · Internal routing ${row.virtual_routing_number.replace(/^VR/, '')} · Internal account ${row.virtual_account_number.replace(/^VA/, '')}` : '';
+  if (usesBankDirectory(row.method)) {
+    return `${destination} · Recipient routing and account numbers unavailable for this request.`;
+  }
   const conversion = row.crypto_satoshis ? ` · ${bitcoin(row.crypto_satoshis)} illustrative` : '';
-  return `${destination}${virtualDestination}${conversion}`;
+  return `${destination}${conversion}`;
 }
 
 function withdrawalDetails(row) {
