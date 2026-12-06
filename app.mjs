@@ -3,7 +3,8 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const link = new URLSearchParams(location.hash.slice(1));
 let settingPassword = ['invite', 'recovery'].includes(link.get('type'));
 const authStorageKey = 'sb-ffltgwghqldxereumjap-auth-token';
-const db = createClient(
+const clientKey = Symbol.for("grandcrest.supabase.");
+const db = globalThis[clientKey] ??= createClient(
   'https://ffltgwghqldxereumjap.supabase.co',
   'sb_publishable_R9YFz2lfDO0fWaZF6dJklQ_f0Vb7jx5',
   { auth: { storageKey: authStorageKey } }
@@ -37,7 +38,6 @@ const withdrawalMethods = {
   crypto: { label: 'Bitcoin conversion', destinationCode: 'crypto-sandbox', destinationLabel: 'Internal Bitcoin reference' },
   card: { label: 'Debit card payout', destinationCode: 'card-sandbox', destinationLabel: 'Internal debit card reference' }
 };
-const bitcoin = (satoshis) => `${(satoshis / 100000000).toFixed(8)} BTC`;
 function withdrawalDestination(row) {
   const method = withdrawalMethods[row.method];
   const preset = method.destinationCode === row.destination
@@ -50,8 +50,6 @@ function withdrawalDestination(row) {
     }
     return `${destination} · Recipient routing and account numbers unavailable for this request.`;
   }
-  const conversion = row.crypto_satoshis ? ` · ${bitcoin(row.crypto_satoshis)} illustrative` : '';
-  return `${destination}${conversion}`;
   return destination;
 }
 
@@ -626,18 +624,6 @@ submit('send', async (form) => {
   await refresh();
   showMessage('Transfer submitted for review.');
 });
-function updateCryptoEstimate() {
-  const amount = get('withdraw-amount').value;
-  const preview = get('crypto-preview');
-  preview.hidden = true;
-  if (get('withdraw-method').value !== 'crypto' || !amount.trim()) return;
-  try {
-    get('crypto-estimate').textContent = bitcoin(toCents(amount) * 10);
-    preview.hidden = false;
-  } catch {
-    // The submit handler reports invalid amounts.
-  }
-}
 function updateWithdrawalDestinations() {
   const method = get('withdraw-method').value;
   const bankMethod = usesBankDirectory(method);
@@ -662,7 +648,6 @@ function updateWithdrawalDestinations() {
   }
   bank.disabled = !bankMethod;
   bank.required = bankMethod;
-  updateCryptoEstimate();
 }
 
 let bankDirectoryRequest;
@@ -697,7 +682,6 @@ async function updateBankSuggestions() {
 get('withdraw-bank').onfocus = updateBankSuggestions;
 get('withdraw-bank').oninput = updateBankSuggestions;
 get('withdraw-method').onchange = updateWithdrawalDestinations;
-get('withdraw-amount').oninput = updateCryptoEstimate;
 updateWithdrawalDestinations();
 submit('withdraw', async (form) => {
   const method = form.get('method');
@@ -710,7 +694,6 @@ submit('withdraw', async (form) => {
     const account = form.get('accountNumber')?.trim() || '';
     if (!/^[0-9]{9}$/.test(routing)) throw new Error('Enter a 9-digit routing number.');
     if (!/^[0-9]{10}$/.test(account)) throw new Error('Enter a 10-digit account number.');
-    await unwrap(db.rpc('gc_request_bank_withdrawal', { ...request, bank_name: name }));
     await unwrap(db.rpc('gc_request_bank_withdrawal', {
       ...request,
       bank_name: name,
