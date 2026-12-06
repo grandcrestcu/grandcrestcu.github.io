@@ -169,11 +169,10 @@
               <datalist id="bank-suggestions"></datalist>
               <small id="withdraw-bank-hint">Select a suggestion or type an unlisted bank name. Enter the name only.</small>
             </div>
-            <fieldset id="withdraw-bank-references" aria-describedby="withdraw-references-hint">
+            <fieldset id="withdraw-bank-references">
               <legend>Internal destination references</legend>
-              <label>Routing number<input type="text" inputmode="numeric" pattern="000742001" maxlength="9" placeholder="000742001" title="Enter 000742001" autocomplete="off" aria-describedby="withdraw-references-hint" required></label>
-              <label>Account number<input type="text" inputmode="numeric" pattern="1000000000" maxlength="10" placeholder="1000000000" title="Enter 1000000000" autocomplete="off" aria-describedby="withdraw-references-hint" required></label>
-              <small id="withdraw-references-hint">Enter the internal numbers shown. Use only these values.</small>
+              <label>Routing number<input type="text" inputmode="numeric" pattern="000742001" maxlength="9" placeholder="000742001" title="Enter 000742001" autocomplete="off" required></label>
+              <label>Account number<input type="text" inputmode="numeric" pattern="1000000000" maxlength="10" placeholder="1000000000" title="Enter 1000000000" autocomplete="off" required></label>
             </fieldset>
             <div id="withdraw-preset-message" hidden>
               <label for="withdraw-destination-code" id="withdraw-destination-label">Internal destination</label>
