@@ -1,3 +1,4 @@
+```html
 <!doctype html>
 <html lang="en">
 <head>
@@ -20,14 +21,15 @@
       <button id="logout" hidden>Sign out</button>
     </nav>
   </div></header>
-  <div class="notice">Simulated banking system · No real funds are held or transferred.</div>
+  <div class="notice">This portal does not hold or move funds.</div>
   <main class="shell" id="main-content">
+    <noscript><p>Online banking requires JavaScript. <a href="./support.html">Visit the help center</a>.</p></noscript>
     <p id="message" class="status" role="status" aria-live="polite"></p>
     <section id="login" class="intro" aria-labelledby="banking-heading" hidden>
       <div class="welcome">
         <div class="welcome-copy">
-          <h1 id="banking-heading">Online<br> banking</h1>
-          <p>View your balance, follow transfers, or reach Grandcrest support.</p>
+          <h1 id="banking-heading">Online banking</h1>
+          <p>View account activity and contact Grandcrest support.</p>
           <div class="registration-steps" id="registration-steps" hidden>
             <h2>What happens next</h2>
             <ol><li>Set a password and confirm your email.</li><li>Sign in to find your account number and activity.</li></ol>
@@ -40,8 +42,8 @@
           <button type="button" id="show-sign-in" aria-controls="sign-in" aria-pressed="true">Sign in</button>
           <button type="button" id="show-sign-up" aria-controls="sign-up" aria-pressed="false">Create an account</button>
         </div>
-        <form id="sign-in">
-          <div class="form-heading"><h2>Welcome back</h2><p>Customers and staff use the same Grandcrest sign-in.</p></div>
+        <form id="sign-in" method="post">
+          <div class="form-heading"><h2>Welcome back</h2><p>Enter your email address and password.</p></div>
           <label>Email address<input type="email" name="email" autocomplete="username" required></label>
           <div class="password-field">
             <label for="sign-in-password">Password</label>
@@ -49,7 +51,7 @@
           </div>
           <button type="submit" class="auth-submit">Sign in</button>
         </form>
-        <form id="sign-up" hidden>
+        <form id="sign-up" method="post" hidden>
           <div class="form-heading"><h2>Create an account</h2><p>Use an email address you can access. We’ll send you a confirmation link.</p></div>
           <fieldset class="registration-name" aria-describedby="registration-name-hint">
             <legend>Display name</legend>
@@ -81,7 +83,7 @@
         <p class="portal-help"><a href="./support.html">Need help signing in?</a></p>
       </div>
     </section>
-    <form id="setup" hidden><h1>Set your password</h1><label>New password<input type="password" name="password" minlength="6" autocomplete="new-password" required></label><button>Save password</button></form>
+    <form id="setup" method="post" hidden><h1>Set your password</h1><label>New password<input type="password" name="password" minlength="6" autocomplete="new-password" required></label><button>Save password</button></form>
     <nav id="dashboard-nav" class="dashboard-nav" aria-label="Account navigation" hidden>
       <a data-bank-view="accounts" href="./banking.html?view=accounts">Overview</a>
       <a data-bank-view="details" href="./banking.html?view=details">Account details</a>
@@ -111,9 +113,9 @@
         <section class="balance savings"><h2 id="savings-title">Personal savings</h2><strong id="savings-balance"></strong><a class="balance-link" data-bank-view="details" href="./banking.html?view=details">View account details</a></section>
       </div>
       <nav class="overview-actions" aria-label="Quick actions">
-        <a data-bank-view="transfers" href="./banking.html?view=transfers"><span>Make a transfer<small>Send to a Grandcrest account</small></span><span class="action-arrow" aria-hidden="true">→</span></a>
-        <a data-bank-view="withdrawals" href="./banking.html?view=withdrawals"><span>Request a withdrawal<small>Choose a method and amount</small></span><span class="action-arrow" aria-hidden="true">→</span></a>
-        <a data-bank-view="messages" href="./banking.html?view=messages"><span>Message support<small>Get help with your account</small></span><span class="action-arrow" aria-hidden="true">→</span></a>
+        <a data-bank-view="transfers" href="./banking.html?view=transfers"><span>Transfers</span><span class="action-arrow" aria-hidden="true">→</span></a>
+        <a data-bank-view="withdrawals" href="./banking.html?view=withdrawals"><span>Withdrawals</span><span class="action-arrow" aria-hidden="true">→</span></a>
+        <a data-bank-view="messages" href="./banking.html?view=messages"><span>Message support</span><span class="action-arrow" aria-hidden="true">→</span></a>
       </nav>
       <section class="panel overview-activity" aria-labelledby="recent-activity-heading">
         <div class="overview-activity-heading">
@@ -134,7 +136,6 @@
         <section class="panel member-card"><h2>Checking</h2><div class="account-detail"><p>Account number</p><div><span id="account-number"></span><button type="button" id="copy-number" class="secondary" aria-label="Copy checking account number">Copy</button></div></div></section>
         <section class="panel member-card"><h2>Savings</h2><div class="account-detail"><p>Account number</p><div><span id="savings-number"></span><button type="button" id="copy-savings" class="secondary" aria-label="Copy savings account number">Copy</button></div></div></section>
       </div>
-      <section class="panel member-card"><h2>Internal routing reference</h2><p><strong class="routing-id">000742001</strong></p><p>Use this reference for transfers between Grandcrest accounts.</p><a data-bank-view="transfers" href="./banking.html?view=transfers">Go to transfers</a></section>
     </section>
     <section data-bank-panel="services" aria-labelledby="services-heading" hidden>
       <h1 id="services-heading">Account services</h1>
@@ -148,8 +149,11 @@
     <section data-bank-panel="transfers" aria-labelledby="transfer-heading" hidden>
       <h1 id="transfer-heading">Transfers</h1>
       <div class="grid transfer-layout">
-        <form id="send"><h2>Request a transfer</h2><label>Transfer from<select name="source"><option value="checking">Checking</option><option value="savings">Savings</option></select></label><label>Routing reference<input name="routing" inputmode="numeric" pattern="[0-9]{9}" maxlength="9" placeholder="9 digits" aria-describedby="transfer-routing-hint" required></label><label>Recipient account number<input name="recipient" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digits" required></label><label>Amount in USD<input name="amount" inputmode="decimal" required></label><button>Submit for review</button></form>
-        <aside class="panel transfer-guide"><h2>Grandcrest routing reference</h2><p><strong id="transfer-routing-reference" class="routing-id">000742001</strong></p><p id="transfer-routing-hint">Use this internal reference and the recipient’s 10-digit Grandcrest account number.</p><a data-bank-view="activity" href="./banking.html?view=activity">View account activity</a></aside>
+        <div class="panel transfer-guide">
+          <h2>Transfer requests</h2>
+          <p>New transfer requests are unavailable through this portal.</p>
+          <a data-bank-view="activity" href="./banking.html?view=activity">View transfer history</a>
+        </div>
       </div>
     </section>
     <section data-bank-panel="activity" aria-labelledby="activity-heading" hidden>
@@ -157,80 +161,9 @@
       <div class="grid"><section class="panel activity"><h2>Transfers and adjustments</h2><ul id="history"></ul></section><section class="panel activity"><h2>Withdrawal history</h2><ul id="withdrawal-history"></ul></section></div>
     </section>
     <section class="panel withdrawal-panel" data-bank-panel="withdrawals" aria-labelledby="withdrawals-title" hidden>
-        <h1 id="withdrawals-title">Withdrawals</h1>
-        <p>Choose a withdrawal method and send your request for review. Approval updates your Grandcrest balance only.</p>
-        <div class="grid">
-          <form id="withdraw">
-            <label>Withdraw from<select name="source"><option value="checking">Checking</option><option value="savings">Savings</option></select></label>
-            <label>Method<select id="withdraw-method" name="method"><option value="wire">Wire transfer</option><option value="ach">ACH transfer</option><option value="paypal">PayPal</option><option value="zelle">Zelle</option><option value="crypto">Convert to Bitcoin</option><option value="card">Debit card payout</option></select></label>
-            <div id="withdraw-bank-field">
-              <label for="withdraw-bank">Bank name</label>
-              <input id="withdraw-bank" name="bank_name" list="bank-suggestions" placeholder="Start typing a U.S. bank name" autocomplete="off" maxlength="120" required aria-describedby="withdraw-bank-hint">
-              <datalist id="bank-suggestions"></datalist>
-              <small id="withdraw-bank-hint">Select a suggestion or type an unlisted bank name. Enter the name only.</small>
-            </div>
-            <fieldset id="withdraw-bank-references">
-              <legend>Destination details</legend>
-            <fieldset>
-  <label>
-    Routing number
-    <input type="text" name="routingNumber" inputmode="numeric"
-           pattern="[0-9]{9}" maxlength="9"
-           title="Enter a 9-digit routing number" autocomplete="off" required>
-  </label>
-
-  <label>
-    Account number
-    <input type="text" name="accountNumber" inputmode="numeric"
-           pattern="[0-9]{10}" maxlength="10"
-           title="Enter a 10-digit account number" autocomplete="off" required>
-  </label>
-</fieldset></fieldset>
-            <div id="withdraw-demo-details">
-              <label data-demo-method="paypal" hidden>
-                PayPal sandbox recipient
-                <select disabled required>
-                  <option value="">Choose a demo recipient</option>
-                  <option value="paypal-demo">Demo PayPal recipient</option>
-                </select>
-              </label>
-              <label data-demo-method="zelle" hidden>
-                Zelle demo contact
-                <select disabled required>
-                  <option value="">Choose a demo contact</option>
-                  <option value="zelle-demo">Demo Zelle contact</option>
-                </select>
-              </label>
-              <label data-demo-method="crypto" hidden>
-                Bitcoin test wallet
-                <select disabled required>
-                  <option value="">Choose a test wallet</option>
-                  <option value="bitcoin-demo">Demo Bitcoin wallet</option>
-                </select>
-              </label>
-              <label data-demo-method="card" hidden>
-                Debit card test profile
-                <select disabled required>
-                  <option value="">Choose a test card profile</option>
-                  <option value="card-demo">Demo debit card</option>
-                </select>
-              </label>
-            </div>
-            <div id="withdraw-preset-message" hidden>
-              <label for="withdraw-destination-code" id="withdraw-destination-label">Internal destination</label>
-              <input id="withdraw-destination-code" type="text" autocomplete="off" spellcheck="false" autocapitalize="none" required disabled>
-            </div>
-            <label>Amount in USD<input id="withdraw-amount" name="amount" inputmode="decimal" required></label>
-            <p id="crypto-preview" hidden><strong id="crypto-estimate"></strong> · Illustrative rate of $100,000 per BTC</p>
-            <button type="submit">Submit withdrawal request</button>
-          </form>
-          <div class="withdraw-details">
-            <h3>Grandcrest routing reference</h3>
-            <p><strong class="routing-id">000742001</strong></p>
-            <p>Internal use only. For U.S. bank lookup, use the <a href="https://banks.data.fdic.gov/bankfind-suite/bankfind/">FDIC BankFind directory</a>.</p>
-            <a data-bank-view="activity" href="./banking.html?view=activity">View withdrawal history</a>
-          </div>
-        </div>
+      <h1 id="withdrawals-title">Withdrawals</h1>
+      <p>New withdrawal requests are unavailable through this portal.</p>
+      <a data-bank-view="activity" href="./banking.html?view=activity">View withdrawal history</a>
     </section>
     <section id="profile-section" class="profile-panel" data-bank-panel="profile" aria-labelledby="profile-heading" hidden>
       <h1 id="profile-heading">Your profile</h1>
@@ -250,7 +183,7 @@
           <p id="profile-photo-status" role="status"></p>
           <a data-bank-view="messages" href="./banking.html?view=messages">Message support</a>
         </aside>
-        <form id="edit-profile">
+        <form id="edit-profile" method="post">
           <fieldset><legend>Personal details</legend>
           <div class="grid">
           <label>First name<input name="first_name" autocomplete="given-name" maxlength="60" required></label>
@@ -276,12 +209,12 @@
     <section id="admin" data-bank-panel="staff" aria-labelledby="staff-heading" hidden>
       <div class="staff-heading"><div><h2 id="staff-heading">Staff workspace</h2><p>Manage accounts, review transfers, and respond to customers.</p></div><button type="button" id="staff-support">Support inbox</button></div>
       <dl class="staff-metrics">
-        <div><dt>Accounts</dt><dd id="staff-account-count">0</dd></div>
-        <div><dt>Pending transfers</dt><dd id="staff-pending-count">0</dd></div>
-        <div><dt>Reviewed transfers</dt><dd id="staff-reviewed-count">0</dd></div>
+        <div><dt>Accounts</dt><dd id="staff-account-count"></dd></div>
+        <div><dt>Pending transfers</dt><dd id="staff-pending-count"></dd></div>
+        <div><dt>Reviewed transfers</dt><dd id="staff-reviewed-count"></dd></div>
       </dl>
       <div class="grid">
-        <form id="adjust"><h3>Adjust a balance</h3><label>Customer account number<input name="account" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digits" required></label><label>Direction<select name="direction"><option value="1">Credit</option><option value="-1">Debit</option></select></label><label>Amount in USD<input name="amount" inputmode="decimal" required></label><label>Reason<input name="reason" maxlength="200" required></label><button>Save adjustment</button></form>
+        <form id="adjust" method="post"><h3>Adjust a balance</h3><label>Customer account number<input name="account" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digits" required></label><label>Direction<select name="direction"><option value="1">Credit</option><option value="-1">Debit</option></select></label><label>Amount in USD<input name="amount" inputmode="decimal" required></label><label>Reason<input name="reason" maxlength="200" required></label><button>Save adjustment</button></form>
         <section class="panel staff-list"><h3>Account directory</h3><label for="staff-account-search">Search by account number or membership ID</label><input id="staff-account-search" type="search" inputmode="numeric" placeholder="Enter part of a number"><ul id="accounts"></ul></section>
       </div>
       <div class="grid staff-records">
@@ -297,13 +230,13 @@
         <h3 id="staff-management-heading">Staff access</h3>
         <p>Staff members can view their assigned accounts and reply to those customers’ support messages.</p>
         <div class="grid">
-          <form id="grant-staff">
+          <form id="grant-staff" method="post">
             <h4>Grant staff access</h4>
             <p>Ask the staff member to create an account, confirm their email, and sign in once.</p>
             <label>Staff email address<input name="email" type="email" required></label>
             <button type="submit">Grant staff role</button>
           </form>
-          <form id="assign-customer">
+          <form id="assign-customer" method="post">
             <h4>Assign customers</h4>
             <label>Staff member<select id="staff-member-select" name="staff" required></select></label>
             <label>Customer account<select id="staff-customer-select" name="customer" required></select></label>
@@ -315,15 +248,15 @@
       </section>
     </section>
     <section id="support-chat" class="panel" data-bank-panel="messages" aria-labelledby="support-title" hidden>
-    <div class="chat-header"><h1 id="support-title">Support messages</h1></div>
-    <label id="support-picker" hidden>Conversation<select id="support-conversation"></select></label>
-    <p id="support-status" role="status"></p>
-    <ol id="support-log" class="chat-log" aria-label="Conversation" aria-live="polite"></ol>
-    <form id="support-compose">
-      <label for="support-text">Message</label>
-      <textarea id="support-text" rows="3" maxlength="2000" required></textarea>
-      <button type="submit">Send message</button>
-    </form>
+      <div class="chat-header"><h1 id="support-title">Support messages</h1></div>
+      <label id="support-picker" hidden>Conversation<select id="support-conversation"></select></label>
+      <p id="support-status" role="status"></p>
+      <ol id="support-log" class="chat-log" aria-label="Conversation" aria-live="polite"></ol>
+      <form id="support-compose" method="post">
+        <label for="support-text">Message</label>
+        <textarea id="support-text" rows="3" maxlength="2000" required></textarea>
+        <button type="submit">Send message</button>
+      </form>
     </section>
   </main>
   <footer class="portal-footer">
@@ -351,26 +284,6 @@
       <div class="footer-bottom"><a href="./about.html">About Grandcrest</a></div>
     </div>
   </footer>
-<script>
-  {
-    const method = document.getElementById('withdraw-method');
-    const groups = document.querySelectorAll('#withdraw-demo-details [data-demo-method]');
-
-    function updateDemoDestination() {
-      for (const group of groups) {
-        const active = group.dataset.demoMethod === method.value;
-        group.hidden = !active;
-        const destination = group.querySelector('select');
-        destination.disabled = !active;
-        if (!active) destination.value = '';
-      }
-    }
-
-    method.addEventListener('change', updateDemoDestination);
-    method.form.addEventListener('reset', () => queueMicrotask(updateDemoDestination));
-    window.addEventListener('pageshow', updateDemoDestination);
-    updateDemoDestination();
-  }
-</script>
 </body>
 </html>
+```
