@@ -7,7 +7,7 @@
   <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css?v=dashboard-activity">
-  <script type="module" src="./app.mjs?v=account-request-controls"></script>
+  <script type="module" src="./app.mjs?v=membership-id"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -125,6 +125,11 @@
     </section>
     <section data-bank-panel="details" aria-labelledby="details-heading" hidden>
       <h1 id="details-heading">Account details</h1>
+      <section id="membership-details" class="panel member-card" hidden>
+        <h2>Membership ID</h2>
+        <p><strong id="membership-id" class="routing-id"></strong></p>
+        <p>Use this number when you contact support about your membership.</p>
+      </section>
       <div class="grid">
         <section class="panel member-card"><h2>Checking</h2><div class="account-detail"><p>Account number</p><div><span id="account-number"></span><button type="button" id="copy-number" class="secondary" aria-label="Copy checking account number">Copy</button></div></div></section>
         <section class="panel member-card"><h2>Savings</h2><div class="account-detail"><p>Account number</p><div><span id="savings-number"></span><button type="button" id="copy-savings" class="secondary" aria-label="Copy savings account number">Copy</button></div></div></section>
@@ -238,7 +243,7 @@
       </dl>
       <div class="grid">
         <form id="adjust"><h3>Adjust a balance</h3><label>Customer account number<input name="account" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digits" required></label><label>Direction<select name="direction"><option value="1">Credit</option><option value="-1">Debit</option></select></label><label>Amount in USD<input name="amount" inputmode="decimal" required></label><label>Reason<input name="reason" maxlength="200" required></label><button>Save adjustment</button></form>
-        <section class="panel staff-list"><h3>Account directory</h3><label for="staff-account-search">Search by account number</label><input id="staff-account-search" type="search" inputmode="numeric" placeholder="Enter part of an account number"><ul id="accounts"></ul></section>
+        <section class="panel staff-list"><h3>Account directory</h3><label for="staff-account-search">Search by account number or membership ID</label><input id="staff-account-search" type="search" inputmode="numeric" placeholder="Enter part of a number"><ul id="accounts"></ul></section>
       </div>
       <div class="grid staff-records">
         <section class="panel staff-list"><h3>Transfer review</h3><label for="staff-transfer-status">Transfer status</label><select id="staff-transfer-status"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="all">All transfers</option></select><ul id="queue"></ul></section>

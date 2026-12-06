@@ -188,6 +188,7 @@ async function refresh() {
     admin ? readRows(db.from('gc_accounts').select(
       'id,account_number,previous_account_number,balance,savings_number,savings_balance,profile_type,business_name'
       + (typeof account.outgoing_paused === 'boolean' ? ',outgoing_paused' : '')
+      + (account.membership_id != null ? ',membership_id' : '')
     ).order('account_number')) : [],
     admin ? unwrap(db.rpc('gc_staff_roster')) : [],
     staff ? readRows(db.rpc('gc_assigned_account_products')) : []
@@ -210,6 +211,8 @@ async function refresh() {
   get('profile-greeting').hidden = !profile.display_name;
   get('profile-greeting').textContent = profile.display_name ? `Welcome, ${profile.display_name}` : '';
   get('profile-summary-name').textContent = profile.display_name || 'Grandcrest member';
+  get('membership-details').hidden = account.membership_id == null;
+  get('membership-id').textContent = account.membership_id ?? '';
   get('profile-email').textContent = user.email || '';
   get('profile-account-type').textContent = account.business_name || `${profileName(account)} profile`;
   if (profileUserId !== user.id) {
@@ -313,8 +316,9 @@ function renderStaffLists() {
   const accountSearch = get('staff-account-search').value.trim();
   const transferStatus = get('staff-transfer-status').value;
   const auditType = get('staff-audit-type').value;
-  const matches = products(accounts).filter(({ number, previous }) =>
-    !accountSearch || number?.includes(accountSearch) || previous?.includes(accountSearch));
+  const matches = products(accounts.filter((row) => !accountSearch ||
+    [row.account_number, row.previous_account_number, row.savings_number, row.membership_id]
+      .some((value) => String(value ?? '').includes(accountSearch))));
   fillList('accounts', matches, (item, row) => {
     item.textContent = `${row.business ? row.business + ' · ' : ''}${row.label} · ${row.number} · ${dollars(row.balance)}`;
     const button = document.createElement('button');
