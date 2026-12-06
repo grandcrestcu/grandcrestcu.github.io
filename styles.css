@@ -80,6 +80,11 @@ body:has(#login:not([hidden])) { background: radial-gradient(ellipse at 24% 0, #
 .profile-summary dt { font-size: .85rem; font-weight: 650; }
 .profile-summary dd { margin: .25rem 0 0; }
 .profile-summary a { color: #174b38; font-weight: 650; }
+.profile-avatar { position: relative; width: 88px; height: 88px; margin-bottom: .9rem; }
+.profile-avatar img { position: absolute; inset: 0; border-radius: 50%; object-fit: cover; }
+#profile-photo-input { margin: .3rem 0; }
+#profile-photo-remove, .profile-summary a { margin-top: .65rem; }
+.profile-summary a { display: inline-block; }
 .profile-panel fieldset { min-inline-size: 0; margin: 0; padding: 1rem; border: 1px solid var(--border); border-radius: 10px; }
 .profile-panel legend { font-weight: 700; padding-inline: .4rem; }
 .profile-panel button { justify-self: start; }

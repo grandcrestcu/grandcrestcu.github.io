@@ -61,6 +61,54 @@ let supportVersion = 0;
 let displayedMessages = '';
 let staffData;
 let profileUserId;
+const photoKey = (id) => `grandcrest-profile-photo:${id}`;
+
+function showProfilePhoto(source) {
+  const photo = get('profile-photo');
+  photo.hidden = !source;
+  if (source) photo.src = source;
+  else photo.removeAttribute('src');
+  get('profile-photo-remove').hidden = !source;
+}
+
+get('profile-photo-input').addEventListener('change', async (event) => {
+  const picker = event.currentTarget;
+  const file = picker.files[0];
+  const userId = activeUser?.id;
+  picker.value = '';
+  if (!file || !userId) return;
+  const status = get('profile-photo-status');
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+    status.textContent = 'Choose a JPG, PNG, or WebP image up to 5 MB.';
+    return;
+  }
+
+  picker.disabled = true;
+  try {
+    const image = await createImageBitmap(file);
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 256;
+    const edge = Math.min(image.width, image.height);
+    canvas.getContext('2d').drawImage(image, (image.width - edge) / 2, (image.height - edge) / 2, edge, edge, 0, 0, 256, 256);
+    image.close();
+    if (activeUser?.id !== userId) return;
+    const source = canvas.toDataURL('image/webp', 0.85);
+    localStorage.setItem(photoKey(userId), source);
+    showProfilePhoto(source);
+    status.textContent = 'Profile picture saved.';
+  } catch {
+    if (activeUser?.id === userId) status.textContent = 'Could not save this picture in your browser.';
+  } finally {
+    picker.disabled = false;
+  }
+});
+
+get('profile-photo-remove').addEventListener('click', () => {
+  if (!activeUser) return;
+  localStorage.removeItem(photoKey(activeUser.id));
+  showProfilePhoto();
+  get('profile-photo-status').textContent = 'Profile picture removed.';
+});
 let supportAccountNumbers = new Map();
 let dashboardReady = false;
 let dashboardRole = {};
@@ -118,6 +166,8 @@ async function refresh() {
     get('edit-profile').reset();
     get('profile-status').textContent = '';
     profileUserId = undefined;
+    showProfilePhoto();
+    get('profile-photo-status').textContent = '';
     staffData = undefined;
     supportStaff = false;
     supportAccountNumbers.clear();
@@ -160,6 +210,11 @@ async function refresh() {
   get('profile-email').textContent = user.email || '';
   get('profile-account-type').textContent = account.business_name || `${profileName(account)} profile`;
   if (profileUserId !== user.id) {
+    try {
+      showProfilePhoto(localStorage.getItem(photoKey(user.id)));
+    } catch {
+      showProfilePhoto();
+    }
     const fields = get('edit-profile').elements;
     const registration = user.user_metadata?.profile_name_parts;
     const savedNames = profile.first_name

@@ -6,8 +6,8 @@
   <title>Online Banking | Grandcrest Credit Union</title>
   <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=profile-name-fields">
-  <script type="module" src="./app.mjs?v=profile-name-fields"></script>
+  <link rel="stylesheet" href="./styles.css?v=profile-picture">
+  <script type="module" src="./app.mjs?v=profile-picture"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -195,9 +195,18 @@
       <h1 id="profile-heading">Your profile</h1>
       <div class="profile-layout">
         <aside class="panel profile-summary">
+          <div class="profile-avatar">
+            <img src="./brand.svg" alt="" width="88" height="88">
+            <img id="profile-photo" alt="Your profile picture" width="88" height="88" hidden>
+          </div>
           <h2 id="profile-summary-name">Grandcrest member</h2>
           <p id="profile-account-type"></p>
           <dl><dt>Sign-in email</dt><dd id="profile-email"></dd></dl>
+          <label for="profile-photo-input">Change profile picture</label>
+          <input id="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="profile-photo-hint">
+          <small id="profile-photo-hint">JPG, PNG, or WebP up to 5 MB. Saved in this browser.</small>
+          <button id="profile-photo-remove" class="secondary" type="button" hidden>Remove picture</button>
+          <p id="profile-photo-status" role="status"></p>
           <a data-bank-view="messages" href="./banking.html?view=messages">Message support</a>
         </aside>
         <form id="edit-profile">
