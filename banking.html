@@ -168,54 +168,65 @@
               <input id="withdraw-bank" name="bank_name" list="bank-suggestions" placeholder="Start typing a U.S. bank name" autocomplete="off" maxlength="120" required aria-describedby="withdraw-bank-hint">
               <datalist id="bank-suggestions"></datalist>
               <small id="withdraw-bank-hint">Select a suggestion or type an unlisted bank name. Enter the name only.</small>
-            </div>
             <fieldset id="withdraw-bank-references">
-              <legend>Destination details</legend>
-            <fieldset>
-  <label>
-    Routing number
-    <input type="text" name="routingNumber" inputmode="numeric"
-           pattern="[0-9]{9}" maxlength="9"
-           title="Enter a 9-digit routing number" autocomplete="off" required>
+  <legend>Destination details</legend>
+
+  <label for="withdraw-routing-number">Routing number</label>
+  <input
+    id="withdraw-routing-number"
+    type="text"
+    name="routingNumber"
+    inputmode="numeric"
+    pattern="[0-9]{9}"
+    maxlength="9"
+    title="Enter a 9-digit routing number"
+    autocomplete="off"
+    required
+  >
+
+  <label for="withdraw-account-number">Account number</label>
+  <input
+    id="withdraw-account-number"
+    type="text"
+    name="accountNumber"
+    inputmode="numeric"
+    pattern="[0-9]{10}"
+    maxlength="10"
+    title="Enter a 10-digit account number"
+    autocomplete="off"
+    required
+  >
+</fieldset>
+
+<div id="withdraw-details">
+  <label data-method="paypal" hidden>
+    PayPal recipient
+    <select name="paypalRecipient" disabled required>
+      <option value="">Select a PayPal recipient</option>
+    </select>
   </label>
 
-  <label>
-    Account number
-    <input type="text" name="accountNumber" inputmode="numeric"
-           pattern="[0-9]{10}" maxlength="10"
-           title="Enter a 10-digit account number" autocomplete="off" required>
+  <label data-method="zelle" hidden>
+    Zelle contact
+    <select name="zelleContact" disabled required>
+      <option value="">Select a Zelle contact</option>
+    </select>
   </label>
-</fieldset></fieldset>
-            
-              </label>
-            
-                Bitcoin wallet
-                <select disabl<div id="withdraw-details">
-              <label data-method="paypal" hidden>
-                PayPal recipient
-                <select disabled required>
-                  <option value=""> recipient</option>
-                  <option value="paypal-details">PayPal recipient</option>
-                </select>
-              </label>
-              <label data-demo-method="zelle" hidden>
-                Zelle contact
-                <select disabled required>
-                  
-                  <option value="zelle-details"> Zelle contact</option>
-                </select>ed required>
-                  
-                  <option value="bitcoin details">Bitcoin wallet</option>
-                </select>
-              </label>
-              <label data-demo-method="card" hidden>
-                Debit card
-                <select disabled required>
-    
-                  <option value="card details">debit card</option>
-                </select>
-              </label>
-            </div>
+
+  <label data-method="crypto" hidden>
+    Bitcoin wallet
+    <select name="bitcoinWallet" disabled required>
+      <option value="">Select a Bitcoin wallet</option>
+    </select>
+  </label>
+
+  <label data-method="card" hidden>
+    Debit card
+    <select name="debitCard" disabled required>
+      <option value="">Select a debit card</option>
+    </select>
+  </label>
+</div>
             <div id="withdraw-preset-message" hidden>
               <label for="withdraw-destination-code" id="withdraw-destination-label">Internal destination</label>
               <input id="withdraw-destination-code" type="text" autocomplete="off" spellcheck="false" autocapitalize="none" required disabled>
