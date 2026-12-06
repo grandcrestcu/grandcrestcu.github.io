@@ -6,8 +6,8 @@
   <title>Online Banking | Grandcrest Credit Union</title>
   <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=dashboard-activity">
-  <script type="module" src="./app.mjs?v=withdrawal-reference-entry"></script>
+  <link rel="stylesheet" href="./styles.css?v=activity-history">
+  <script type="module" src="./app.mjs?v=activity-history"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -153,7 +153,16 @@
     </section>
     <section data-bank-panel="activity" aria-labelledby="activity-heading" hidden>
       <h1 id="activity-heading">Account activity</h1>
-      <div class="grid"><section class="panel activity"><h2>Transfers and adjustments</h2><ul id="history"></ul></section><section class="panel activity"><h2>Withdrawal history</h2><ul id="withdrawal-history"></ul></section></div>
+      <div class="grid activity-history">
+        <section class="panel activity" aria-labelledby="transfer-history-heading">
+          <h2 id="transfer-history-heading">Transfers and adjustments</h2>
+          <ul id="history" role="list"></ul>
+        </section>
+        <section class="panel activity" aria-labelledby="withdrawal-history-heading">
+          <h2 id="withdrawal-history-heading">Withdrawal history</h2>
+          <ul id="withdrawal-history" role="list"></ul>
+        </section>
+      </div>
     </section>
     <section class="panel withdrawal-panel" data-bank-panel="withdrawals" aria-labelledby="withdrawals-title" hidden>
         <h1 id="withdrawals-title">Withdrawals</h1>

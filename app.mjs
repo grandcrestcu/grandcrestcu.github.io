@@ -38,7 +38,7 @@ const withdrawalMethods = {
   card: { label: 'Debit card payout', destinationCode: 'card-sandbox', destinationLabel: 'Internal debit card reference' }
 };
 const bitcoin = (satoshis) => `${(satoshis / 100000000).toFixed(8)} BTC`;
-function withdrawalDetails(row) {
+function withdrawalDestination(row) {
   const method = withdrawalMethods[row.method];
   const preset = method.destinationCode === row.destination
     ? `${method.destinationLabel} (${row.destination})` : '';
@@ -46,7 +46,42 @@ function withdrawalDetails(row) {
   const virtualDestination = row.virtual_routing_number && row.virtual_account_number
     ? ` · Internal routing ${row.virtual_routing_number.replace(/^VR/, '')} · Internal account ${row.virtual_account_number.replace(/^VA/, '')}` : '';
   const conversion = row.crypto_satoshis ? ` · ${bitcoin(row.crypto_satoshis)} illustrative` : '';
-  return `${dollars(row.cents)} · ${method.label} · ${destination}${virtualDestination}${conversion} · ${row.status}`;
+  return `${destination}${virtualDestination}${conversion}`;
+}
+
+function withdrawalDetails(row) {
+  return `${dollars(row.cents)} · ${withdrawalMethods[row.method].label} · ${withdrawalDestination(row)} · ${row.status}`;
+}
+
+function renderActivityEntry(item, row, formatter) {
+  const summary = document.createElement('div');
+  summary.className = 'activity-entry';
+  const title = document.createElement('strong');
+  title.textContent = row.title;
+  const amount = document.createElement('strong');
+  amount.className = 'activity-amount';
+  amount.textContent = dollars(row.cents);
+  const date = document.createElement('time');
+  date.dateTime = row.date;
+  date.textContent = formatter.format(new Date(row.date));
+  summary.append(title, amount, date);
+  if (row.status) {
+    const badge = document.createElement('span');
+    badge.className = 'activity-status';
+    badge.dataset.status = row.status;
+    badge.textContent = row.status;
+    summary.append(badge);
+  }
+  item.append(summary);
+  if (row.detail) {
+    const details = document.createElement('details');
+    const toggle = document.createElement('summary');
+    toggle.textContent = row.status ? 'Destination details' : 'Adjustment details';
+    const text = document.createElement('p');
+    text.textContent = row.detail;
+    details.append(toggle, text);
+    item.append(details);
+  }
 }
 const showMessage = (message) => { get('message').textContent = message; };
 if (link.has('error_code')) {
@@ -256,6 +291,7 @@ async function refresh() {
       .map((t) => ({
         date: t.created_at,
         cents: t.cents,
+        status: t.status,
         detail: t.status,
         title: t.sender === user.id && t.recipient === user.id
           ? `${productName(t.source_product)} to ${productName(t.destination_product)}`
@@ -265,10 +301,13 @@ async function refresh() {
       .map((a) => ({ date: a.created_at, title: `${productName(a.product)} adjustment`, cents: a.cents, detail: a.reason }))
   ].sort((a, b) => b.date.localeCompare(a.date));
   fillList('history', history, (item, row) => {
-    item.textContent = `${activityDate.format(new Date(row.date))} · ${row.title} · ${dollars(row.cents)} · ${row.detail}`;
+    renderActivityEntry(item, { ...row, detail: row.status ? '' : row.detail }, activityDate);
   }, 'No activity yet.');
   fillList('withdrawal-history', ownWithdrawals, (item, row) => {
-    item.textContent = `${activityDate.format(new Date(row.created_at))} · ${productName(row.product)} · ${withdrawalDetails(row)}`;
+    renderActivityEntry(item, {
+      title: `${withdrawalMethods[row.method].label} · ${productName(row.product)}`,
+      date: row.created_at, cents: row.cents, status: row.status, detail: withdrawalDestination(row)
+    }, activityDate);
   }, 'No withdrawal requests yet.');
   const recentActivity = [
     ...history,

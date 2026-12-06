@@ -86,7 +86,6 @@ body:has(#login:not([hidden])) { background: radial-gradient(ellipse at 24% 0, #
 .registration-name-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem .8rem; margin-top: .65rem; }
 .registration-name-grid label { font-size: .88rem; }
 @media (max-width: 390px) { .registration-name-grid { grid-template-columns: 1fr; } }
-.activity ul { max-height: 25rem; overflow: auto; }
 .withdrawal-panel { margin-top: 1.25rem; }
 .withdrawal-panel > p, .withdraw-details p { color: #36594b; line-height: 1.55; }
 .withdrawal-panel form { background: #f8fbf8; }
@@ -201,7 +200,21 @@ body:has(#dashboard-nav:not([hidden])) {
 .transfer-guide a { color: #174b38; }
 #send, .activity { box-shadow: 0 8px 30px #183e3008; }
 #send h2, .activity h2 { font: 600 1.45rem Georgia, serif; }
-.activity ul { margin-bottom: 0; }
+.activity-history { align-items: start; }
+.activity-history .activity { padding: clamp(1rem, 3vw, 1.6rem); }
+.activity ul { list-style: none; padding: 0; margin: .85rem 0 0; }
+.activity li { padding: .85rem 0; border-top: 1px solid var(--border); }
+.activity li:last-child { padding-bottom: 0; }
+.activity-entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem .75rem; align-items: start; }
+.activity-entry time { color: #39594d; font-size: .86rem; }
+.activity-amount { text-align: end; font-variant-numeric: tabular-nums; }
+.activity-status { justify-self: end; padding: .22rem .55rem; border-radius: 999px; background: #e8efeb; color: #29463a; text-transform: capitalize; font-size: .78rem; font-weight: 700; }
+.activity-status[data-status="pending"] { background: #fff1cc; color: #644700; }
+.activity-status[data-status="approved"] { background: #dff1e1; color: #1a542d; }
+.activity-status[data-status="rejected"] { background: #fae4e4; color: #782d33; }
+.activity details { margin-top: .45rem; }
+.activity summary { width: fit-content; color: #17543e; font-size: .86rem; cursor: pointer; }
+.activity details p { margin: .5rem 0 0; padding: .65rem .75rem; border-radius: 8px; background: #f0f5f1; color: #39594d; font-size: .9rem; }
 #admin { margin-top: 2.75rem; scroll-margin-top: 1rem; }
 .staff-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .8rem; }
 .staff-heading h2 { margin: 0; font: 500 clamp(1.9rem, 4vw, 2.7rem)/1.1 Georgia, serif; }
