@@ -25,26 +25,26 @@
   <section class="subhero"><div class="wrap">
     <p class="loan-breadcrumb"><a href="./loans.html">Lending</a></p>
     <h1>Home loans</h1><p>A mortgage finances a home purchase. Compare the payment and upfront costs using Loan Estimates from lenders.</p>
-    <a class="button" href="#practice-application">Open application preview</a>
+    <a class="button" href="#practice-application">Preview an application</a>
   </div></section>
   <section class="section"><div class="wrap"><h2>How it works</h2><div class="tiles"><article class="tile"><h3>Down payment and principal</h3><p>A down payment is paid toward the purchase price. The loan principal is the amount you borrow.</p></article><article class="tile"><h3>Monthly housing payment</h3><p>In addition to principal and interest, the total payment can include amounts for property taxes, insurance, and mortgage insurance.</p></article><article class="tile"><h3>Closing costs</h3><p>Review the Loan Estimate for lender charges and other closing costs. Compare the amount due at closing across offers.</p></article></div><p class="loan-source"><a href="https://www.consumerfinance.gov/owning-a-home/loan-estimate/">Read the Consumer Financial Protection Bureau guide</a></p></div></section>
   <section class="section soft" id="practice-application"><div class="wrap split loan-practice">
-    <div><h2>Loan application preview</h2><p>Review your entries in the browser. The form does not send a loan application or run a credit check.</p></div>
+    <div><h2>Loan application preview</h2><p>Choose a purpose, amount, and term to preview a loan application. Your entries stay in this browser.</p></div>
     <form class="loan-form" data-loan-practice aria-label="Home loans simulated application">
       <label for="loan-applicant">Applicant name</label>
       <input id="loan-applicant" type="text" pattern="Jordan Sample" placeholder="Jordan Sample" autocomplete="off" aria-describedby="loan-applicant-hint" required>
       <label for="loan-email">Applicant email</label>
       <input id="loan-email" type="email" pattern="jordan@example[.]invalid" placeholder="jordan@example.invalid" autocomplete="off" aria-describedby="loan-applicant-hint" required>
-      <p id="loan-applicant-hint">Use Jordan Sample and jordan@example.invalid for this simulation.</p>
+      <p id="loan-applicant-hint">For this preview, enter the name and email shown in the fields.</p>
       <label for="loan-purpose">Purpose</label>
       <select id="loan-purpose" required><option value="">Choose a purpose</option><option>Home purchase</option><option>Mortgage refinance</option></select>
       <label for="loan-amount">Loan amount in USD</label>
       <input id="loan-amount" type="number" min="1" max="100000000" step="0.01" inputmode="decimal" required>
       <label for="loan-term">Repayment term</label>
       <select id="loan-term" required><option value="">Choose a term</option><option value="180">180 months</option><option value="240">240 months</option><option value="360">360 months</option></select>
-      <button class="button" type="submit" disabled>Review simulated application</button>
+      <button class="button" type="submit" disabled>Review application</button>
       <section class="loan-result" id="loan-result" aria-live="polite" tabindex="-1" hidden>
-        <h3>Simulated application summary</h3>
+        <h3>Application summary</h3>
         <dl><dt>Applicant</dt><dd id="summary-applicant"></dd><dt>Email</dt><dd id="summary-email"></dd><dt>Purpose</dt><dd id="summary-purpose"></dd><dt>Loan amount</dt><dd id="summary-amount"></dd><dt>Term</dt><dd id="summary-term"></dd></dl>
       </section>
     </form>

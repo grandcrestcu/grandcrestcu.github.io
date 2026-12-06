@@ -6,7 +6,7 @@
   <title>Online Banking | Grandcrest Credit Union</title>
   <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=profile-picture">
+  <link rel="stylesheet" href="./styles.css?v=customer-forms">
   <script type="module" src="./app.mjs?v=profile-picture"></script>
 </head>
 <body>
@@ -78,28 +78,6 @@
           <p class="registration-links"><a href="./privacy.html">Privacy</a><span aria-hidden="true">·</span><a href="./terms.html">Terms of use</a></p>
           <button type="submit" class="auth-submit">Create account</button>
         </form>
-        <details class="onboarding-example">
-          <summary>Preview the onboarding questions</summary>
-          <p>These sample answers stay on this page.</p>
-          <dl>
-            <div><dt>First name</dt><dd>Alex</dd></div>
-            <div><dt>Middle name (optional)</dt><dd>Jordan</dd></div>
-            <div><dt>Last name</dt><dd>Example</dd></div>
-            <div><dt>Suffix (optional)</dt><dd>Jr.</dd></div>
-            <div><dt>Date of birth</dt><dd>January 15, 1990</dd></div>
-            <div><dt>Email</dt><dd>alex@example.invalid</dd></div>
-            <div><dt>Phone number</dt><dd>202-555-0142</dd></div>
-            <div><dt>Street address</dt><dd>123 Example Avenue</dd></div>
-            <div><dt>Suite, apartment, or other (optional)</dt><dd>Unit 4</dd></div>
-            <div><dt>City</dt><dd>Sample City</dd></div>
-            <div><dt>ZIP code</dt><dd>00000</dd></div>
-          </dl>
-          <label>State<select><option value="">Choose one</option><option>California</option><option>Illinois</option><option>New York</option><option>Texas</option><option>Washington</option></select></label>
-          <fieldset><legend>Is the sample applicant a U.S. citizen?</legend>
-            <label><input type="radio" name="example-citizenship"> Yes</label>
-            <label><input type="radio" name="example-citizenship"> No</label>
-          </fieldset>
-        </details>
         <p class="portal-help"><a href="./support.html">Need help signing in?</a></p>
       </div>
     </section>
@@ -156,7 +134,7 @@
     </section>
     <section class="panel withdrawal-panel" data-bank-panel="withdrawals" aria-labelledby="withdrawals-title" hidden>
         <h1 id="withdrawals-title">Withdrawals</h1>
-        <p>Choose a destination and submit a request for review. Approval updates your displayed Grandcrest balance only.</p>
+        <p>Choose a withdrawal method and send your request for review. Approval updates your simulated account balance.</p>
         <div class="grid">
           <form id="withdraw">
             <label>Withdraw from<select name="source"><option value="checking">Checking</option><option value="savings">Savings</option></select></label>

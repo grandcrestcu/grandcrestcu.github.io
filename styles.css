@@ -43,16 +43,6 @@ body:has(#login:not([hidden])) { background: radial-gradient(ellipse at 24% 0, #
 .registration-links a { color: #174b38; text-underline-offset: .2em; }
 .registration-error { color: #942430; font-weight: 650; }
 .registration-error:empty { display: none; }
-#sign-up[hidden] + .onboarding-example { display: none; }
-.onboarding-example { margin-top: 1.2rem; padding: 1rem; border: 1px solid var(--border); border-radius: 10px; background: #f4f8f4; }
-.onboarding-example summary { font-weight: 700; cursor: pointer; }
-.onboarding-example p { font-size: .92rem; }
-.onboarding-example dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: .75rem; }
-.onboarding-example dt { font-size: .8rem; font-weight: 700; }
-.onboarding-example dd { margin: .2rem 0 0; overflow-wrap: anywhere; }
-.onboarding-example fieldset { display: flex; flex-wrap: wrap; gap: .8rem; margin: .8rem 0 0; padding: .55rem .7rem; border: 1px solid var(--border); border-radius: 7px; }
-.onboarding-example fieldset label { display: inline-flex; align-items: center; }
-.onboarding-example fieldset input { width: auto; min-height: 0; }
 .sign-in-card input { min-height: 52px; border-color: #a6bdb1; background: #fbfdfb; }
 .sign-in-card input:focus { background: #fff; }
 .sign-in-card .auth-submit { min-height: 52px; background: #153f36; font-weight: 750; }
