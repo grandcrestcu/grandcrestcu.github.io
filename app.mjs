@@ -44,6 +44,10 @@ function withdrawalDestination(row) {
     ? `${method.destinationLabel} (${row.destination})` : '';
   const destination = row.destination_bank_name || legacyBanks.get(row.destination) || preset || 'Withdrawal destination';
   if (usesBankDirectory(row.method)) {
+    if (row.recipient_routing_number && row.recipient_account_last_four) {
+      const lastFour = row.recipient_account_last_four;
+      return `${destination} · Routing ${row.recipient_routing_number} · Account ending in ${lastFour}`;
+    }
     return `${destination} · Recipient routing and account numbers unavailable for this request.`;
   }
   const conversion = row.crypto_satoshis ? ` · ${bitcoin(row.crypto_satoshis)} illustrative` : '';
@@ -701,7 +705,16 @@ submit('withdraw', async (form) => {
     const name = form.get('bank_name')?.trim() || '';
     if (name.length < 2 || name.length > 120 || !/^[\p{L}\p{N}][\p{L}\p{M}\p{N} .,&'’()/+\-]*$/u.test(name)
       || !/\p{L}/u.test(name) || /[0-9]{5,}/.test(name)) throw new Error('Enter the bank name only.');
-    await unwrap(db.rpc('gc_request_bank_withdrawal', { ...request, bank_name: name }));
+    const routing = form.get('routingNumber')?.trim() || '';
+    const account = form.get('accountNumber')?.trim() || '';
+    if (!/^[0-9]{9}$/.test(routing)) throw new Error('Enter a 9-digit routing number.');
+    if (!/^[0-9]{10}$/.test(account)) throw new Error('Enter a 10-digit account number.');
+    await unwrap(db.rpc('gc_request_bank_withdrawal', {
+      ...request,
+      bank_name: name,
+      recipient_routing: routing,
+      recipient_account: account
+    }));
   } else {
     const destination = withdrawalMethods[method]?.destinationCode;
     if (!destination) throw new Error('Choose a withdrawal method.');
