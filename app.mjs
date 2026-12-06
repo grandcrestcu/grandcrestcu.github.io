@@ -278,6 +278,13 @@ async function refresh() {
     for (const key of contactFields) {
       const field = fields.namedItem(key);
       if (field) field.value = user.user_metadata?.contact_details?.[key] ?? '';
+      if (key === 'country' && field?.tagName === 'SELECT' && !field.value) {
+        const savedCountry = user.user_metadata?.contact_details?.country?.trim().toLowerCase();
+        const match = Array.from(field.options).find((option) =>
+          option.value && option.textContent.trim().toLowerCase() === savedCountry
+        );
+        if (match) field.value = match.value;
+      }
     }
     profileUserId = user.id;
   }
@@ -556,19 +563,40 @@ if (currentUrl.searchParams.get('profile') === 'business') {
 if (currentUrl.searchParams.get('view') === 'signup') showAuthForm('sign-up', false);
 
 
-const contactFields = ['age', 'phone', 'address_line_1', 'address_line_2', 'city', 'region', 'postal_code', 'country'];
+const contactFields = ['birth_date', 'age', 'phone', 'address_line_1', 'address_line_2', 'city', 'region', 'postal_code', 'country'];
+
+function localDateString(date = new Date()) {
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((part) => String(part).padStart(2, '0')).join('-');
+}
+
+for (const field of document.querySelectorAll('input[name="birth_date"]')) {
+  field.max = localDateString();
+}
 
 function readContactDetails(form) {
-  if (!form.has('age')) return null;
+  if (!form.has('birth_date') && !form.has('age')) return null;
   const details = Object.fromEntries(contactFields.map((key) => [key, String(form.get(key) || '').trim()]));
-  const age = Number(details.age);
-  if (!Number.isInteger(age) || age < 1 || age > 130) throw new Error('Enter your age in whole years.');
+  if (form.has('birth_date')) {
+    const date = new Date(details.birth_date + 'T00:00:00Z');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(details.birth_date) ||
+        !Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== details.birth_date ||
+        details.birth_date > localDateString()) {
+      throw new Error('Enter a valid date of birth that is not in the future.');
+    }
+    delete details.age;
+  } else {
+    const age = Number(details.age);
+    if (!Number.isInteger(age) || age < 1 || age > 130) throw new Error('Enter your age in whole years.');
+    details.age = age;
+    delete details.birth_date;
+  }
   const phoneDigits = details.phone.replace(/[^0-9]/g, '');
   if (phoneDigits.length < 7 || phoneDigits.length > 15) throw new Error('Enter a valid phone number.');
   if (!details.address_line_1 || !details.city || !details.country) {
     throw new Error('Enter a street address, city or town, and country.');
   }
-  return { ...details, age };
+  return details;
 }
 
 submit('sign-up', async (form) => {
