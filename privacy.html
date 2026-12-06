@@ -3,32 +3,253 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Privacy | Grandcrest Credit Union</title>
-  <meta name="description" content="How Grandcrest uses your account information.">
-  <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
+  <title>Online Banking Privacy | Grandcrest Credit Union</title>
+  <meta name="description" content="How Grandcrest Online Banking uses information in your profile, account activity, saved worksheets, and support messages.">
+  <link rel="icon" href="./favicon.ico">
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./site.css?v=member-guides">
+  <style>
+    :root {
+      color-scheme: light;
+      --forest: #123c32;
+      --deep: #102d27;
+      --ink: #172d26;
+      --muted: #50645a;
+      --paper: #faf9f3;
+      --sage: #e9efe5;
+      --line: #d7ded3;
+      --lime: #d9eeab;
+      --serif: Georgia, 'Times New Roman', serif;
+      font: 16px/1.55 system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-underline-offset: .25em; }
+    a:focus-visible, summary:focus-visible { outline: 3px solid #527e39; outline-offset: 4px; }
+    .wrap { width: min(100% - 3rem, 74rem); margin-inline: auto; }
+    .skip-link { position: fixed; top: .7rem; left: .7rem; transform: translateY(-180%); z-index: 2; background: white; padding: .7rem 1rem; }
+    .skip-link:focus { transform: none; }
+    .header { background: #fff; border-bottom: 1px solid var(--line); }
+    .header-inner { min-height: 5.4rem; display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; }
+    .brand { display: inline-flex; gap: .65rem; align-items: center; text-decoration: none; flex-shrink: 0; }
+    .brand img { width: 42px; height: 42px; }
+    .brand strong { display: block; font: 700 1.55rem/.95 var(--serif); }
+    .brand small { display: block; margin-top: .3rem; font-size: .67rem; font-weight: 750; letter-spacing: .19em; text-transform: uppercase; }
+    .nav, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.35rem; }
+    .nav a { font-size: .92rem; font-weight: 650; text-decoration: none; }
+    .nav a:hover { text-decoration: underline; }
+    .button { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; padding: .65rem 1.1rem; border: 1px solid transparent; border-radius: .45rem; background: var(--forest); color: white; font-weight: 700; text-align: center; text-decoration: none; }
+    .button:hover { background: var(--deep); }
+    .button.secondary { background: transparent; color: var(--forest); border-color: #859d90; }
+    .button.secondary:hover { background: var(--sage); }
+    .hero { background: var(--deep); color: white; }
+    .hero-grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(2rem, 5vw, 5.5rem); align-items: center; padding-block: clamp(2.5rem, 6vw, 5.5rem); }
+    h1, h2 { font-family: var(--serif); font-weight: 500; line-height: 1.06; letter-spacing: -.035em; margin: 0; }
+    h1 { font-size: clamp(2.9rem, 6.4vw, 5.5rem); }
+    h2 { font-size: clamp(2.25rem, 4.3vw, 3.65rem); }
+    h3 { line-height: 1.25; margin: 0; }
+    .hero p { max-width: 37ch; color: #dbe8de; font-size: 1.08rem; margin: 1.4rem 0 1.7rem; }
+    .hero .button { background: var(--lime); color: var(--deep); }
+    .hero .button:hover { background: #e6f5c7; }
+    .hero .secondary { background: transparent; color: white; border-color: #95afa0; }
+    .hero .secondary:hover { background: #22463c; }
+    .hero-image { min-width: 0; border-radius: .85rem; overflow: hidden; background: #426458; }
+    .hero-image img { width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; }
+    .quick { background: var(--sage); border-bottom: 1px solid var(--line); }
+    .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .quick a { display: grid; gap: .15rem; padding: 1.2rem 1rem; text-decoration: none; border-left: 1px solid var(--line); }
+    .quick a:last-child { border-right: 1px solid var(--line); }
+    .quick a:hover { background: #dde8d8; }
+    .quick span { color: var(--muted); font-size: .88rem; }
+    .section { padding-block: clamp(3.3rem, 7vw, 6rem); }
+    .section-heading { margin-bottom: 1.75rem; }
+    .section-heading p, .support-copy p { max-width: 52ch; color: var(--muted); margin-bottom: 0; }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .card { display: flex; flex-direction: column; align-items: start; padding: clamp(1.35rem, 3vw, 2rem); background: white; border: 1px solid var(--line); border-top: 3px solid #759b74; border-radius: .5rem; }
+    .card h3 { font: 500 1.75rem/1.15 var(--serif); }
+    .card p { color: var(--muted); margin: .7rem 0 1.3rem; }
+    .card a { margin-top: auto; color: var(--forest); font-weight: 700; }
+    .feature { background: var(--sage); }
+    .feature-grid, .support-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 5rem); align-items: start; }
+    .feature-links { list-style: none; padding: 0; margin: 0; border-top: 1px solid #bac9bc; }
+    .feature-links a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid #bac9bc; padding: 1rem 0; text-decoration: none; font-weight: 650; }
+    .feature-links a:hover { text-decoration: underline; }
+    .faq { border-top: 1px solid var(--line); }
+    details { border-bottom: 1px solid var(--line); padding: 1rem 0; }
+    summary { cursor: pointer; font-weight: 650; }
+    details p { margin: .55rem 0 0; color: var(--muted); }
+    .support-copy .actions { margin-top: 1.2rem; }
+    .footer { background: var(--deep); color: #f7faf6; padding-block: 2.8rem 1.2rem; }
+    .footer-grid { display: grid; grid-template-columns: 1.5fr repeat(3, 1fr); gap: 1.6rem; }
+    .footer nav { display: grid; align-content: start; gap: .55rem; font-size: .9rem; }
+    .footer nav a, .footer-note { color: #d0dfd3; }
+    .footer-note { max-width: 34ch; font-size: .9rem; }
+    .footer-end { display: flex; flex-wrap: wrap; gap: .7rem 1.4rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #527267; font-size: .85rem; }
+    @media (max-width: 62rem) {
+      .header-inner { flex-wrap: wrap; padding-block: 1rem; gap: .85rem; }
+      .nav { order: 1; width: 100%; border-top: 1px solid var(--line); padding-top: .8rem; }
+    }
+    @media (max-width: 44rem) {
+      .wrap { width: calc(100% - 2rem); }
+      .hero-grid, .feature-grid, .support-grid, .cards { grid-template-columns: 1fr; }
+      .hero-image img { aspect-ratio: 16 / 10; }
+      .quick-grid, .footer-grid { grid-template-columns: 1fr 1fr; }
+      .quick a { border: 0; border-bottom: 1px solid var(--line); padding: .85rem; }
+      .quick a:last-child { border-right: 0; }
+    }
+    @media (max-width: 25rem) {
+      .header-inner .actions { gap: .4rem; }
+      .nav { gap: .55rem 1rem; }
+      .brand strong { font-size: 1.35rem; }
+    }
 
-  </head>
+    .privacy-hero { background: var(--deep); color: #fff; padding-block: clamp(2.7rem, 7vw, 6rem); }
+    .privacy-hero p { max-width: 58ch; margin: 1.2rem 0 0; color: #dbe8de; font-size: 1.08rem; }
+    .privacy-breadcrumb { display: inline-block; margin-bottom: 1.2rem; color: #d9eeab; font-size: .9rem; }
+    .privacy-layout { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: clamp(1.5rem, 5vw, 4rem); align-items: start; }
+    .privacy-index { position: sticky; top: 1rem; border: 1px solid var(--line); border-radius: .65rem; background: #fff; padding: 1rem; }
+    .privacy-index h2 { font: 700 1rem/1.3 system-ui, sans-serif; letter-spacing: normal; margin: 0 0 .6rem; }
+    .privacy-index ul { list-style: none; padding: 0; margin: 0; }
+    .privacy-index a { display: flex; align-items: center; min-height: 44px; color: var(--forest); font-size: .92rem; padding: .3rem .2rem; }
+    .privacy-copy { min-width: 0; }
+    .privacy-copy section { scroll-margin-top: 1.25rem; border-bottom: 1px solid var(--line); padding-block: 1.6rem; }
+    .privacy-copy section:first-child { padding-top: 0; }
+    .privacy-copy h2 { font-size: clamp(1.8rem, 3.8vw, 2.75rem); }
+    .privacy-copy p, .privacy-copy li, .privacy-copy dd { color: var(--muted); max-width: 69ch; }
+    .privacy-copy p:last-child { margin-bottom: 0; }
+    .privacy-copy dl { display: grid; gap: .85rem; margin: 1.25rem 0 0; }
+    .privacy-copy dl div { padding: .9rem 1rem; border: 1px solid var(--line); border-radius: .5rem; background: #fff; }
+    .privacy-copy dt { font-weight: 750; }
+    .privacy-copy dd { margin: .2rem 0 0; }
+    .privacy-copy .privacy-contact { margin-top: 1.5rem; padding: 1.35rem; border: 0; border-radius: .7rem; background: var(--sage); }
+    @media (max-width: 45rem) {
+      .privacy-layout { grid-template-columns: minmax(0, 1fr); }
+      .privacy-index { position: static; }
+    }
+  </style>
+</head>
 <body id="top">
   <a class="skip-link" href="#main-content">Skip to content</a>
-  <header class="mast"><div class="wrap">
-    <a class="wordmark" href="./index.html"><img src="./brand.svg" width="44" height="44" alt=""><span>Grandcrest<small>Credit Union</small></span></a>
-    <nav class="nav" aria-label="Main navigation"><a href="./accounts.html">Accounts</a><a href="./loans.html">Lending</a><a href="./digital-banking.html">Digital banking</a><a href="./member-guide.html">Guides</a><a href="./support.html">Support</a></nav>
-    <div class="header-actions">
-      <a class="button header-sign-in" href="./banking.html">Sign in</a>
-      <a class="button header-join" href="./banking.html?view=signup">Create an account</a>
+  <header class="header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./index.html">
+        <img src="./brand.svg" width="42" height="42" alt="">
+        <span><strong>Grandcrest</strong><small>Credit Union</small></span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="./accounts.html">Accounts</a>
+        <a href="./loans.html">Lending</a>
+        <a href="./digital-banking.html">Digital banking</a>
+        <a href="./member-guide.html">Guides</a>
+        <a href="./support.html">Support</a>
+      </nav>
+      <a class="button secondary" href="./banking.html">Sign in</a>
     </div>
-  </div></header>
-  <main id="main-content"><section class="subhero"><div class="wrap"><h1>Privacy</h1><p>How Grandcrest uses your account information.</p></div></section><section class="section"><div class="wrap"><h2>Account information</h2><div class="faq"><p>Grandcrest uses an authentication provider to sign you in and verify your email address. Account records include account numbers, balances, activity, support messages, and any business name you provide. Administrators can review account activity. Staff can view assigned accounts and respond to their support messages.</p><p>Your Online Banking profile holds your display name, optional age range, account nicknames, and time zone. You can use a nickname as your display name. Keep passwords, identity documents, and payment card information out of your profile and support messages.</p></div></div></section></main>
-  <footer class="footer"><div class="wrap">
-    <div class="foot-top">
-      <div class="footer-brand"><a class="wordmark" href="./index.html"><img src="./brand.svg" width="44" height="44" alt=""><span>Grandcrest<small>Credit Union</small></span></a><p>Account guides and support for Grandcrest Online Banking.</p></div>
-      <nav class="foot-links" aria-label="Banking"><strong>Banking</strong><a href="./checking.html">Checking</a><a href="./savings.html">Savings</a><a href="./loans.html">Lending</a><a href="./digital-banking.html">Digital banking</a></nav>
-      <nav class="foot-links" aria-label="Guides"><strong>Guides</strong><a href="./membership.html">Membership</a><a href="./member-guide.html">Dashboard guide</a><a href="./transfers.html">Transfers</a><a href="./financial-education.html">Financial education</a></nav>
-      <nav class="foot-links" aria-label="Help and policies"><strong>Help and policies</strong><a href="./support.html">Help center</a><a href="./security.html">Security</a><a href="./accessibility.html">Accessibility</a><a href="./privacy.html">Privacy</a><a href="./terms.html">Terms of use</a></nav>
+  </header>
+
+  <main id="main-content">
+    <header class="privacy-hero">
+      <div class="wrap">
+        <a class="privacy-breadcrumb" href="./index.html">Grandcrest home</a>
+        <h1>Online banking privacy</h1>
+        <p>How your information is used when you create a profile, use the dashboard, save a loan worksheet, or contact Grandcrest support.</p>
+      </div>
+    </header>
+
+    <div class="wrap section privacy-layout">
+      <nav class="privacy-index" aria-labelledby="privacy-index-heading">
+        <h2 id="privacy-index-heading">On this page</h2>
+        <ul>
+          <li><a href="#information">Information we use</a></li>
+          <li><a href="#access">How it’s used and who can see it</a></li>
+          <li><a href="#device">Your browser and device</a></li>
+          <li><a href="#choices">Manage your information</a></li>
+          <li><a href="#contact">Privacy questions</a></li>
+        </ul>
+      </nav>
+
+      <div class="privacy-copy">
+        <section id="information">
+          <h2>Information we use</h2>
+          <dl>
+            <div><dt>Registration and sign-in</dt><dd>We use your email address for sign-in and account confirmation. Your profile can include the name you enter at registration, your optional age range, your personal or business profile type, and any business name you provide.</dd></div>
+            <div><dt>Account records and requests</dt><dd>Your online banking records can include account numbers, balances, activity, and transfer or withdrawal requests. When you enter destination details, those details are used to identify the recipient for that request.</dd></div>
+            <div><dt>Saved loan worksheets</dt><dd>When you save a worksheet while signed in, it can include the applicant name and email, phone number and mailing address if provided, and the purpose, amount, and term you selected. A worksheet is a planning tool. Saving one does not submit a loan application.</dd></div>
+            <div><dt>Support messages</dt><dd>When you contact us through Online Banking, we use your messages and related account information to understand and respond to your request.</dd></div>
+          </dl>
+        </section>
+
+        <section id="access">
+          <h2>How it’s used and who can see it</h2>
+          <p>We use your information to sign you in, display your account records, save your preferences and worksheets, review requests, and provide support.</p>
+          <p>Our authentication and database provider supports sign-in and stores portal records. Administrators can review account activity. Staff assigned to an account can view it and respond to related support messages.</p>
+          <p>If you choose the Bitcoin option, the page requests a public BTC/USD spot price from Coinbase. The price request does not include your wallet address or withdrawal amount. The page uses the returned rate to calculate the estimate in your browser.</p>
+        </section>
+
+        <section id="device">
+          <h2>Your browser and device</h2>
+          <p>Online Banking uses browser storage to remember your sign-in session. If you add a profile picture, the picture is saved in the browser on that device.</p>
+          <p>Sign out when you finish on a shared device. You can remove your profile picture from the Profile screen.</p>
+        </section>
+
+        <section id="choices">
+          <h2>Manage your information</h2>
+          <p>Sign in and open <strong>Profile</strong> to update your name, optional age range, account nicknames, or activity time zone. Open a saved worksheet to update the details you entered.</p>
+          <p>Contact support if you have a question about a record you cannot update yourself. Keep passwords, Social Security numbers, identity documents, and payment card details out of worksheets and support messages.</p>
+        </section>
+
+        <section class="privacy-contact" id="contact">
+          <h2>Privacy questions</h2>
+          <p>Use the help center for general questions. For a question about your account, sign in and contact Grandcrest through Support messages.</p>
+          <div class="actions">
+            <a class="button" href="./support.html">Visit the help center</a>
+            <a class="button secondary" href="./banking.html?support=1">Message support</a>
+          </div>
+        </section>
+      </div>
     </div>
-    <div class="footer-end"><a class="footer-about" href="./about.html">About Grandcrest</a><a class="back-top" href="#top">Back to top <span aria-hidden="true">↑</span></a></div>
-  </div></footer>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="./index.html">
+            <img src="./brand.svg" width="42" height="42" alt="">
+            <span><strong>Grandcrest</strong><small>Credit Union</small></span>
+          </a>
+          <p class="footer-note">Account guides and support for Grandcrest Online Banking.</p>
+        </div>
+        <nav aria-label="Banking">
+          <strong>Banking</strong>
+          <a href="./checking.html">Checking</a>
+          <a href="./savings.html">Savings</a>
+          <a href="./loans.html">Lending</a>
+          <a href="./digital-banking.html">Digital banking</a>
+        </nav>
+        <nav aria-label="Member resources">
+          <strong>Member resources</strong>
+          <a href="./membership.html">Membership</a>
+          <a href="./member-guide.html">Dashboard guide</a>
+          <a href="./transfers.html">Transfers</a>
+          <a href="./financial-education.html">Financial education</a>
+        </nav>
+        <nav aria-label="Support">
+          <strong>Support</strong>
+          <a href="./support.html">Help center</a>
+          <a href="./security.html">Security</a>
+          <a href="./accessibility.html">Accessibility</a>
+        </nav>
+      </div>
+      <div class="footer-end">
+        <a href="./about.html">About Grandcrest</a>
+        <a href="./privacy.html" aria-current="page">Privacy</a>
+        <a href="./terms.html">Terms of use</a>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>
