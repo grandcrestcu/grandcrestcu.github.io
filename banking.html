@@ -199,33 +199,84 @@
 </fieldset>
 
 <div id="withdraw-details">
-    PayPal recipient
-    <select name="paypalRecipient" disabled required>
-      <option value="">Select a PayPal recipient</option>
-    </select>
+  <label data-method="paypal" hidden>
+    PayPal email address
+    <input type="email" name="paypalRecipient" autocomplete="off" disabled required>
   </label>
 
   <label data-method="zelle" hidden>
-    Zelle contact
-    <select name="zelleContact" disabled required>
-      <option value="">Select a Zelle contact</option>
-    </select>
+    Zelle email address or U.S. mobile number
+    <input type="text" name="zelleContact" autocomplete="off" disabled required>
   </label>
 
   <label data-method="crypto" hidden>
-    Bitcoin wallet
-    <select name="bitcoinWallet" disabled required>
-      <option value="">Select a Bitcoin wallet</option>
-    </select>
+    Bitcoin wallet address
+    <input
+      type="text"
+      name="bitcoinWallet"
+      autocomplete="off"
+      autocapitalize="none"
+      spellcheck="false"
+      disabled
+      required
+    >
   </label>
 
   <label data-method="card" hidden>
-    Debit card
-    <select name="debitCard" disabled required>
-      <option value="">Select a debit card</option>
-    </select>
+    Saved debit card payout reference
+    <input
+      type="text"
+      name="debitCard"
+      autocomplete="off"
+      aria-describedby="debit-card-hint"
+      disabled
+      required
+    >
+    <small id="debit-card-hint">Use the reference issued by your payout provider.</small>
   </label>
 </div>
+
+<script>
+  {
+    const method = document.getElementById('withdraw-method');
+    const fields = document.querySelectorAll('#withdraw-details [data-method]');
+    const bankDetails = document.getElementById('withdraw-bank-references');
+    const bankNameField = document.getElementById('withdraw-bank-field');
+    const bankName = document.getElementById('withdraw-bank');
+
+    function updateWithdrawalFields() {
+      for (const field of fields) {
+        const active = field.dataset.method === method.value;
+        const input = field.querySelector('input');
+
+        field.hidden = !active;
+        input.disabled = !active;
+
+        if (!active) {
+          input.value = '';
+        }
+      }
+
+      const usesBankAccount = method.value === 'wire' || method.value === 'ach';
+
+      if (bankDetails) {
+        bankDetails.hidden = !usesBankAccount;
+        bankDetails.disabled = !usesBankAccount;
+      }
+
+      if (bankNameField && bankName) {
+        bankNameField.hidden = !usesBankAccount;
+        bankName.disabled = !usesBankAccount;
+      }
+    }
+
+    method.addEventListener('change', updateWithdrawalFields);
+    method.form?.addEventListener('reset', () => {
+      queueMicrotask(updateWithdrawalFields);
+    });
+    updateWithdrawalFields();
+  }
+</script>
             <div id="withdraw-preset-message" hidden>
               <label for="withdraw-destination-code" id="withdraw-destination-label">Internal destination</label>
               <input id="withdraw-destination-code" type="text" autocomplete="off" spellcheck="false" autocapitalize="none" required disabled>
