@@ -249,15 +249,17 @@ async function refresh() {
     ...transfers.filter((t) => t.sender === user.id || (t.recipient === user.id && t.status === 'approved'))
       .map((t) => ({
         date: t.created_at,
-        text: t.sender === user.id && t.recipient === user.id
-          ? `${productName(t.source_product)} to ${productName(t.destination_product)} · ${dollars(t.cents)} · ${t.status}`
-          : `${t.sender === user.id ? 'Sent from ' + productName(t.source_product) : 'Received in ' + productName(t.destination_product)} · ${dollars(t.cents)} · ${t.status}`
+        cents: t.cents,
+        detail: t.status,
+        title: t.sender === user.id && t.recipient === user.id
+          ? `${productName(t.source_product)} to ${productName(t.destination_product)}`
+          : t.sender === user.id ? 'Sent from ' + productName(t.source_product) : 'Received in ' + productName(t.destination_product)
       })),
     ...adjustments.filter((a) => a.account_id === user.id)
-      .map((a) => ({ date: a.created_at, text: `${productName(a.product)} adjustment · ${dollars(a.cents)} · ${a.reason}` }))
+      .map((a) => ({ date: a.created_at, title: `${productName(a.product)} adjustment`, cents: a.cents, detail: a.reason }))
   ].sort((a, b) => b.date.localeCompare(a.date));
   fillList('history', history, (item, row) => {
-    item.textContent = `${activityDate.format(new Date(row.date))} · ${row.text}`;
+    item.textContent = `${activityDate.format(new Date(row.date))} · ${row.title} · ${dollars(row.cents)} · ${row.detail}`;
   }, 'No activity yet.');
   fillList('withdrawal-history', ownWithdrawals, (item, row) => {
     item.textContent = `${activityDate.format(new Date(row.created_at))} · ${productName(row.product)} · ${withdrawalDetails(row)}`;
@@ -266,16 +268,25 @@ async function refresh() {
     ...history,
     ...ownWithdrawals.map((row) => ({
       date: row.created_at,
-      text: `${productName(row.product)} withdrawal · ${withdrawalDetails(row)}`
+      title: `${productName(row.product)} withdrawal`,
+      cents: row.cents,
+      detail: `${withdrawalMethods[row.method].label} · ${row.status}`
     }))
   ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
   fillList('recent-activity', recentActivity, (item, row) => {
     const date = document.createElement('time');
     date.dateTime = row.date;
     date.textContent = activityDate.format(new Date(row.date));
-    const description = document.createElement('span');
-    description.textContent = row.text;
-    item.append(date, description);
+    const description = document.createElement('div');
+    const title = document.createElement('strong');
+    title.textContent = row.title;
+    const detail = document.createElement('small');
+    detail.textContent = row.detail;
+    description.append(title, detail);
+    const amount = document.createElement('strong');
+    amount.className = 'recent-amount';
+    amount.textContent = dollars(row.cents);
+    item.append(description, date, amount);
   }, 'No activity yet.');
   dashboardReady = true;
   applyDashboardView();
