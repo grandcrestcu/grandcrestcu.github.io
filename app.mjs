@@ -100,6 +100,7 @@ let supportVersion = 0;
 let displayedMessages = '';
 let staffData;
 let profileUserId;
+let savedProfilePreferences = {};
 const photoKey = (id) => `grandcrest-profile-photo:${id}`;
 
 function showProfilePhoto(source) {
@@ -205,6 +206,7 @@ async function refresh() {
     get('edit-profile').reset();
     get('profile-status').textContent = '';
     profileUserId = undefined;
+    savedProfilePreferences = {};
     showProfilePhoto();
     get('profile-photo-status').textContent = '';
     staffData = undefined;
@@ -245,8 +247,8 @@ async function refresh() {
   }
   get('balance').textContent = dollars(account.balance);
   get('combined-balance').textContent = dollars(Number(account.balance) + Number(account.savings_balance));
-  get('checking-title').textContent = `${profileName(account)} checking${profile.checking_nickname ? ' · ' + profile.checking_nickname : ''}`;
-  get('savings-title').textContent = `${profileName(account)} savings${profile.savings_nickname ? ' · ' + profile.savings_nickname : ''}`;
+  get('checking-title').textContent = `${profileName(account)} checking`;
+  get('savings-title').textContent = `${profileName(account)} savings`;
   get('profile-greeting').hidden = !profile.display_name;
   get('profile-greeting').textContent = profile.display_name ? `Welcome, ${profile.display_name}` : '';
   get('profile-summary-name').textContent = profile.display_name || 'Grandcrest member';
@@ -254,6 +256,7 @@ async function refresh() {
   get('membership-id').textContent = account.membership_id ?? '';
   get('profile-email').textContent = user.email || '';
   get('profile-account-type').textContent = account.business_name || `${profileName(account)} profile`;
+  savedProfilePreferences = profile;
   if (profileUserId !== user.id) {
     try {
       showProfilePhoto(localStorage.getItem(photoKey(user.id)));
@@ -269,7 +272,12 @@ async function refresh() {
       fields.namedItem(key).value = savedNames[key] || '';
     }
     for (const key of ['age_range', 'time_zone', 'checking_nickname', 'savings_nickname']) {
-      fields.namedItem(key).value = profile[key] || '';
+      const field = fields.namedItem(key);
+      if (field) field.value = profile[key] || '';
+    }
+    for (const key of contactFields) {
+      const field = fields.namedItem(key);
+      if (field) field.value = user.user_metadata?.contact_details?.[key] ?? '';
     }
     profileUserId = user.id;
   }
@@ -531,7 +539,7 @@ function showAuthForm(id, focus = true) {
 get('show-sign-up').onclick = () => showAuthForm('sign-up');
 get('show-sign-in').onclick = () => showAuthForm('sign-in');
 for (const selectId of ['registration-age', 'profile-age']) {
-  get(selectId).append(...['18-24', '25-34', '35-44', '45-54', '55-64', '65+']
+  get(selectId)?.append(...['18-24', '25-34', '35-44', '45-54', '55-64', '65+']
     .map((age) => new Option(age.replace('-', '–'), age)));
 }
 function updateBusinessField() {
@@ -546,6 +554,22 @@ if (currentUrl.searchParams.get('profile') === 'business') {
   updateBusinessField();
 }
 if (currentUrl.searchParams.get('view') === 'signup') showAuthForm('sign-up', false);
+
+
+const contactFields = ['age', 'phone', 'address_line_1', 'address_line_2', 'city', 'region', 'postal_code', 'country'];
+
+function readContactDetails(form) {
+  if (!form.has('age')) return null;
+  const details = Object.fromEntries(contactFields.map((key) => [key, String(form.get(key) || '').trim()]));
+  const age = Number(details.age);
+  if (!Number.isInteger(age) || age < 1 || age > 130) throw new Error('Enter your age in whole years.');
+  const phoneDigits = details.phone.replace(/[^0-9]/g, '');
+  if (phoneDigits.length < 7 || phoneDigits.length > 15) throw new Error('Enter a valid phone number.');
+  if (!details.address_line_1 || !details.city || !details.country) {
+    throw new Error('Enter a street address, city or town, and country.');
+  }
+  return { ...details, age };
+}
 
 submit('sign-up', async (form) => {
   const password = form.get('password');
@@ -564,7 +588,7 @@ submit('sign-up', async (form) => {
     return;
   }
   if (!nameParts[0] || !nameParts[2]) throw new Error('Enter a first and last name.');
-  if ([...displayName].length > 60) throw new Error('Keep the combined display name to 60 characters or fewer.');
+  if ([...displayName].length > 60) throw new Error('Keep the full name to 60 characters or fewer.');
   if (isBusiness && !businessName) throw new Error('Enter your business name.');
   const details = {
     display_name: displayName,
@@ -576,6 +600,8 @@ submit('sign-up', async (form) => {
     profile_type: isBusiness ? 'business' : 'personal'
   };
   if (isBusiness) details.business_name = businessName;
+  const contact = readContactDetails(form);
+  if (contact) details.contact_details = contact;
   const result = await unwrap(db.auth.signUp({
     email: form.get('email').trim(),
     password,
@@ -590,16 +616,24 @@ submit('edit-profile', async (form) => {
   const status = get('profile-status');
   status.textContent = '';
   try {
+    const contact = readContactDetails(form);
+    if (!String(form.get('first_name') || '').trim() || !String(form.get('last_name') || '').trim()) {
+      throw new Error('Enter a first and last name.');
+    }
     await unwrap(db.rpc('gc_save_structured_profile', {
       given_name: form.get('first_name'),
       middle_names: form.get('middle_name'),
       family_name: form.get('last_name'),
       name_suffix: form.get('suffix'),
-      profile_age: form.get('age_range') || null,
+      profile_age: (form.has('age_range') ? form.get('age_range') : savedProfilePreferences.age_range) || null,
       profile_zone: form.get('time_zone'),
-      checking_name: form.get('checking_nickname'),
-      savings_name: form.get('savings_nickname')
+      checking_name: form.get('checking_nickname') ?? savedProfilePreferences.checking_nickname ?? null,
+      savings_name: form.get('savings_nickname') ?? savedProfilePreferences.savings_nickname ?? null
     }));
+    if (contact) {
+      const { error } = await db.auth.updateUser({ data: { contact_details: contact } });
+      if (error) throw new Error('Your name and preferences were saved. Contact details could not be saved. Try again.');
+    }
   } catch (error) {
     status.textContent = error.message || 'Could not save your profile. Please try again.';
     return;

@@ -7,7 +7,7 @@
   <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css?v=dashboard-activity">
-  <script type="module" src="./app.mjs?v=shared-auth-compat"></script>
+  <script type="module" src="./app.mjs?v=full-profile-details"></script>
   <style>
     #crypto-preview {
       display: none !important;
@@ -420,8 +420,8 @@
           <div class="registration-stage" data-registration-stage>
             <h3 tabindex="-1">Profile details</h3>
           <fieldset class="registration-name" aria-describedby="registration-name-hint">
-            <legend>Display name</legend>
-            <small id="registration-name-hint">A nickname is fine. Use up to 60 characters in total.</small>
+            <legend>Full legal name</legend>
+            <small id="registration-name-hint">Enter your first and last name as they appear on your records. Use up to 60 characters in total.</small>
             <div class="registration-name-grid">
               <label>First name<input name="first_name" maxlength="60" required></label>
               <label>Middle name (optional)<input name="middle_name" maxlength="60"></label>
@@ -429,7 +429,14 @@
               <label>Suffix (optional)<input name="suffix" maxlength="12" placeholder="Jr., Sr., III"></label>
             </div>
           </fieldset>
-          <label>Age range <select id="registration-age" name="age_range"><option value="">Prefer not to say</option></select></label>
+          <label>Age in years<input name="age" type="number" min="1" max="130" step="1" required></label>
+          <label>Phone number<input name="phone" type="tel" autocomplete="tel" maxlength="35" required></label>
+          <label>Street address<input name="address_line_1" autocomplete="address-line1" maxlength="120" required></label>
+          <label>Apartment or unit (optional)<input name="address_line_2" autocomplete="address-line2" maxlength="80"></label>
+          <label>City or town<input name="city" autocomplete="address-level2" maxlength="80" required></label>
+          <label>State, province, or region (if applicable)<input name="region" autocomplete="address-level1" maxlength="80"></label>
+          <label>ZIP or postal code (if applicable)<input name="postal_code" autocomplete="postal-code" maxlength="20"></label>
+          <label>Country<input name="country" autocomplete="country-name" maxlength="80" required></label>
           <label>Account type<select id="registration-profile" name="profile"><option value="personal">Personal checking and savings</option><option value="business">Business checking and savings</option></select></label>
           <label id="business-name-field" hidden>Business name<input id="registration-business" name="business" autocomplete="organization" maxlength="120" disabled></label>
           </div>
@@ -455,6 +462,9 @@
               <div><dt>Profile type</dt><dd data-review="type"></dd></div>
               <div data-review-business-row hidden><dt>Business</dt><dd data-review="business"></dd></div>
               <div><dt>Email</dt><dd data-review="email"></dd></div>
+              <div><dt>Age</dt><dd data-review="age"></dd></div>
+              <div><dt>Phone</dt><dd data-review="phone"></dd></div>
+              <div><dt>Mailing address</dt><dd data-review="address"></dd></div>
             </dl>
           <p class="registration-links"><a href="./privacy.html">Privacy</a><span aria-hidden="true">·</span><a href="./terms.html">Terms of use</a></p>
           </div>
@@ -523,7 +533,7 @@
     <section data-bank-panel="services" aria-labelledby="services-heading" hidden>s
       <h1 id="services-heading">Account services</h1>
       <div class="grid">
-        <section class="panel member-card"><h2>Manage your profile</h2><p>Update your name, profile picture, account nicknames, or activity time zone.</p><a data-bank-view="profile" href="./banking.html?view=profile">Edit profile</a></section>
+        <section class="panel member-card"><h2>Manage your profile</h2><p>Update your name, contact details, profile picture, or activity time zone.</p><a data-bank-view="profile" href="./banking.html?view=profile">Edit profile</a></section>
         <section class="panel member-card"><h2>Track a request</h2><p>Check the status of transfers and withdrawals you submitted for review.</p><a data-bank-view="activity" href="./banking.html?view=activity">View activity</a></section>
         <section class="panel member-card"><h2>Contact support</h2><p>Start a conversation or check for a reply.</p><a data-bank-view="messages" href="./banking.html?view=messages">Open messages</a></section>
         <section class="panel member-card"><h2>Sign-in and security</h2><p>Find guidance on passwords and protecting your account.</p><a href="./security.html">Visit the security center</a></section>
@@ -669,11 +679,16 @@
           <label>Middle name (optional)<input name="middle_name" autocomplete="additional-name" maxlength="60"></label>
           <label>Last name<input name="last_name" autocomplete="family-name" maxlength="60" required></label>
           <label>Suffix (optional)<input name="suffix" autocomplete="honorific-suffix" maxlength="12" placeholder="Jr., Sr., III"></label>
-          <label>Age range <select id="profile-age" name="age_range"><option value="">Prefer not to say</option></select></label>
+          <label>Age in years<input name="age" type="number" min="1" max="130" step="1" required></label>
+          <label>Phone number<input name="phone" type="tel" autocomplete="tel" maxlength="35" required></label>
+          <label>Street address<input name="address_line_1" autocomplete="address-line1" maxlength="120" required></label>
+          <label>Apartment or unit (optional)<input name="address_line_2" autocomplete="address-line2" maxlength="80"></label>
+          <label>City or town<input name="city" autocomplete="address-level2" maxlength="80" required></label>
+          <label>State, province, or region (if applicable)<input name="region" autocomplete="address-level1" maxlength="80"></label>
+          <label>ZIP or postal code (if applicable)<input name="postal_code" autocomplete="postal-code" maxlength="20"></label>
+          <label>Country<input name="country" autocomplete="country-name" maxlength="80" required></label>
           </div></fieldset>
           <fieldset><legend>Account preferences</legend><div class="grid">
-          <label>Checking nickname<input name="checking_nickname" maxlength="30" placeholder="Optional"></label>
-          <label>Savings nickname<input name="savings_nickname" maxlength="30" placeholder="Optional"></label>
           <label>Activity time zone<select name="time_zone"><option value="device">Use this device’s time zone</option><option value="UTC">UTC</option><option value="America/New_York">U.S. Eastern</option><option value="America/Chicago">U.S. Central</option><option value="America/Denver">U.S. Mountain</option><option value="America/Los_Angeles">U.S. Pacific</option><option value="Africa/Lagos">Lagos</option><option value="Europe/London">London</option></select></label>
           </div></fieldset>
           <button type="submit">Save profile</button>
@@ -923,7 +938,11 @@
         name,
         type: business ? 'Business' : 'Personal',
         business: business ? values.get('business') : '',
-        email: values.get('email')
+        email: values.get('email'),
+        age: values.get('age'),
+        phone: values.get('phone'),
+        address: ['address_line_1','address_line_2','city','region','postal_code','country']
+          .map((key) => String(values.get(key) || '').trim()).filter(Boolean).join(', ')
       };
       for (const field of review.querySelectorAll('[data-review]')) {
         field.textContent = details[field.dataset.review] || '';
