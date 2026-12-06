@@ -171,7 +171,7 @@
             </div>
             <fieldset id="withdraw-bank-references">
               <legend>Destination details</legend>
-              <fieldset>
+            <fieldset>
   <label>
     Routing number
     <input type="text" name="routingNumber" inputmode="numeric"
@@ -185,7 +185,37 @@
            pattern="[0-9]{10}" maxlength="10"
            title="Enter a 10-digit account number" autocomplete="off" required>
   </label>
-</fieldset>
+</fieldset></fieldset>
+            <div id="withdraw-demo-details">
+              <label data-demo-method="paypal" hidden>
+                PayPal sandbox recipient
+                <select disabled required>
+                  <option value="">Choose a demo recipient</option>
+                  <option value="paypal-demo">Demo PayPal recipient</option>
+                </select>
+              </label>
+              <label data-demo-method="zelle" hidden>
+                Zelle demo contact
+                <select disabled required>
+                  <option value="">Choose a demo contact</option>
+                  <option value="zelle-demo">Demo Zelle contact</option>
+                </select>
+              </label>
+              <label data-demo-method="crypto" hidden>
+                Bitcoin test wallet
+                <select disabled required>
+                  <option value="">Choose a test wallet</option>
+                  <option value="bitcoin-demo">Demo Bitcoin wallet</option>
+                </select>
+              </label>
+              <label data-demo-method="card" hidden>
+                Debit card test profile
+                <select disabled required>
+                  <option value="">Choose a test card profile</option>
+                  <option value="card-demo">Demo debit card</option>
+                </select>
+              </label>
+            </div>
             <div id="withdraw-preset-message" hidden>
               <label for="withdraw-destination-code" id="withdraw-destination-label">Internal destination</label>
               <input id="withdraw-destination-code" type="text" autocomplete="off" spellcheck="false" autocapitalize="none" required disabled>
@@ -321,5 +351,26 @@
       <div class="footer-bottom"><a href="./about.html">About Grandcrest</a></div>
     </div>
   </footer>
+<script>
+  {
+    const method = document.getElementById('withdraw-method');
+    const groups = document.querySelectorAll('#withdraw-demo-details [data-demo-method]');
+
+    function updateDemoDestination() {
+      for (const group of groups) {
+        const active = group.dataset.demoMethod === method.value;
+        group.hidden = !active;
+        const destination = group.querySelector('select');
+        destination.disabled = !active;
+        if (!active) destination.value = '';
+      }
+    }
+
+    method.addEventListener('change', updateDemoDestination);
+    method.form.addEventListener('reset', () => queueMicrotask(updateDemoDestination));
+    window.addEventListener('pageshow', updateDemoDestination);
+    updateDemoDestination();
+  }
+</script>
 </body>
 </html>
