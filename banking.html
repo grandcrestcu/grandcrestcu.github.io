@@ -20,7 +20,6 @@
       <button id="logout" hidden>Sign out</button>
     </nav>
   </div></header>
-  <div class="notice"></div>real funds are held or transferred.</div>
   <main class="shell" id="main-content">
     <p id="message" class="status" role="status" aria-live="polite"></p>
     <section id="login" class="intro" aria-labelledby="banking-heading" hidden>
@@ -40,7 +39,7 @@
           <button type="button" id="show-sign-in" aria-controls="sign-in" aria-pressed="true">Sign in</button>
           <button type="button" id="show-sign-up" aria-controls="sign-up" aria-pressed="false">Create an account</button>
         </div>
-        <form id="sign-in">
+        <form id="sign-in" method="post">
           <div class="form-heading"><h2>Welcome back</h2><p>Customers and staff use the same Grandcrest sign-in.</p></div>
           <label>Email address<input type="email" name="email" autocomplete="username" required></label>
           <div class="password-field">
@@ -49,7 +48,7 @@
           </div>
           <button type="submit" class="auth-submit">Sign in</button>
         </form>
-        <form id="sign-up" hidden>
+        <form id="sign-up" method="post" hidden>
           <div class="form-heading"><h2>Create an account</h2><p>Use an email address you can access. We’ll send you a confirmation link.</p></div>
           <fieldset class="registration-name" aria-describedby="registration-name-hint">
             <legend>Display name</legend>
@@ -81,7 +80,7 @@
         <p class="portal-help"><a href="./support.html">Need help signing in?</a></p>
       </div>
     </section>
-    <form id="setup" hidden><h1>Set your password</h1><label>New password<input type="password" name="password" minlength="6" autocomplete="new-password" required></label><button>Save password</button></form>
+    <form id="setup" method="post" hidden><h1>Set your password</h1><label>New password<input type="password" name="password" minlength="6" autocomplete="new-password" required></label><button>Save password</button></form>
     <nav id="dashboard-nav" class="dashboard-nav" aria-label="Account navigation" hidden>
       <a data-bank-view="accounts" href="./banking.html?view=accounts">Overview</a>
       <a data-bank-view="details" href="./banking.html?view=details">Account details</a>
@@ -148,7 +147,7 @@
     <section data-bank-panel="transfers" aria-labelledby="transfer-heading" hidden>
       <h1 id="transfer-heading">Transfers</h1>
       <div class="grid transfer-layout">
-        <form id="send"><h2>Request a transfer</h2><label>Transfer from<select name="source"><option value="checking">Checking</option><option value="savings">Savings</option></select></label><label>Routing reference<input name="routing" inputmode="numeric" pattern="[0-9]{9}" maxlength="9" placeholder="9 digits" aria-describedby="transfer-routing-hint" required></label><label>Recipient account number<input name="recipient" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digits" required></label><label>Amount in USD<input name="amount" inputmode="decimal" required></label><button>Submit for review</button></form>
+        <form id="send" method="post"><h2>Request a transfer</h2><label>Transfer from<select name="source"><option value="checking">Checking</option><option value="savings">Savings</option></select></label><label>Routing reference<input name="routing" inputmode="numeric" pattern="[0-9]{9}" maxlength="9" placeholder="9 digits" aria-describedby="transfer-routing-hint" required></label><label>Recipient account number<input name="recipient" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digits" required></label><label>Amount in USD<input name="amount" inputmode="decimal" required></label><button>Submit for review</button></form>
         <aside class="panel transfer-guide"><h2>Grandcrest routing reference</h2><p><strong id="transfer-routing-reference" class="routing-id">000742001</strong></p><p id="transfer-routing-hint">Use this internal reference and the recipient’s 10-digit Grandcrest account number.</p><a data-bank-view="activity" href="./banking.html?view=activity">View account activity</a></aside>
       </div>
     </section>
@@ -238,11 +237,13 @@
 </div>
 
 
-            <div hidden><div id="withdraw-preset-message" hidden>
-              <label for="withdraw-destination-code" id="withdraw-destination-label">Internal destination</label>
-              <input id="withdraw-destination-code" type="hidden" autocomplete="off" spellcheck="false" autocapitalize="none" required disabled>
+            <div hidden>
+              <div id="withdraw-preset-message" hidden>
+                <span id="withdraw-destination-label">Internal destination</span>
+                <input id="withdraw-destination-code" type="hidden" disabled>
+              </div>
             </div>
-            </div><label>Amount in USD<input id="withdraw-amount" name="amount" inputmode="decimal" required></label>
+            <label>Amount in USD<input id="withdraw-amount" name="amount" inputmode="decimal" required></label>
             <p id="crypto-preview" hidden><strong id="crypto-estimate"></strong> · Illustrative rate of $100,000 per BTC</p>
             <button type="submit">Submit withdrawal request</button>
           </form>
@@ -272,7 +273,7 @@
           <p id="profile-photo-status" role="status"></p>
           <a data-bank-view="messages" href="./banking.html?view=messages">Message support</a>
         </aside>
-        <form id="edit-profile">
+        <form id="edit-profile" method="post">
           <fieldset><legend>Personal details</legend>
           <div class="grid">
           <label>First name<input name="first_name" autocomplete="given-name" maxlength="60" required></label>
@@ -303,7 +304,7 @@
         <div><dt>Reviewed transfers</dt><dd id="staff-reviewed-count">0</dd></div>
       </dl>
       <div class="grid">
-        <form id="adjust"><h3>Adjust a balance</h3><label>Customer account number<input name="account" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digits" required></label><label>Direction<select name="direction"><option value="1">Credit</option><option value="-1">Debit</option></select></label><label>Amount in USD<input name="amount" inputmode="decimal" required></label><label>Reason<input name="reason" maxlength="200" required></label><button>Save adjustment</button></form>
+        <form id="adjust" method="post"><h3>Adjust a balance</h3><label>Customer account number<input name="account" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digits" required></label><label>Direction<select name="direction"><option value="1">Credit</option><option value="-1">Debit</option></select></label><label>Amount in USD<input name="amount" inputmode="decimal" required></label><label>Reason<input name="reason" maxlength="200" required></label><button>Save adjustment</button></form>
         <section class="panel staff-list"><h3>Account directory</h3><label for="staff-account-search">Search by account number or membership ID</label><input id="staff-account-search" type="search" inputmode="numeric" placeholder="Enter part of a number"><ul id="accounts"></ul></section>
       </div>
       <div class="grid staff-records">
@@ -319,13 +320,13 @@
         <h3 id="staff-management-heading">Staff access</h3>
         <p>Staff members can view their assigned accounts and reply to those customers’ support messages.</p>
         <div class="grid">
-          <form id="grant-staff">
+          <form id="grant-staff" method="post">
             <h4>Grant staff access</h4>
             <p>Ask the staff member to create an account, confirm their email, and sign in once.</p>
             <label>Staff email address<input name="email" type="email" required></label>
             <button type="submit">Grant staff role</button>
           </form>
-          <form id="assign-customer">
+          <form id="assign-customer" method="post">
             <h4>Assign customers</h4>
             <label>Staff member<select id="staff-member-select" name="staff" required></select></label>
             <label>Customer account<select id="staff-customer-select" name="customer" required></select></label>
@@ -341,7 +342,7 @@
     <label id="support-picker" hidden>Conversation<select id="support-conversation"></select></label>
     <p id="support-status" role="status"></p>
     <ol id="support-log" class="chat-log" aria-label="Conversation" aria-live="polite"></ol>
-    <form id="support-compose">
+    <form id="support-compose" method="post">
       <label for="support-text">Message</label>
       <textarea id="support-text" rows="3" maxlength="2000" required></textarea>
       <button type="submit">Send message</button>
