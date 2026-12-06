@@ -202,34 +202,7 @@
   <label data-method="paypal" hidden>
     PayPal email address
     <input type="email" name="paypalRecipient" autocomplete="off" disabled required>
-  </label> <label for="details">Details</label>
-<textarea
-  id="details"
-  name="details"
-  rows="3"
-  aria-describedby="details-limit"
-></textarea>
-<small id="details-limit">0 / 20 words</small>
-
-<script>
-  {
-    const details = document.getElementById('details');
-    const limit = document.getElementById('details-limit');
-
-    function checkWordCount() {
-      const count = (details.value.match(/\S+/g) || []).length;
-
-      limit.textContent = `${count} / 20 words`;
-      details.setCustomValidity(
-        count > 20 ? 'Please enter 20 words or fewer.' : ''
-      );
-    }
-
-    details.addEventListener('input', checkWordCount);
-    details.form?.addEventListener('reset', () => queueMicrotask(checkWordCount));
-    checkWordCount();
-  }
-</script>
+  </label> 
 
   <label data-method="zelle" hidden>
     Zelle email address or U.S. mobile number
