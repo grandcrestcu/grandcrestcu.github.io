@@ -3,12 +3,108 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Home | Grandcrest Credit Union</title>
-  <meta name="description" content="Explore Grandcrest Credit Union accounts, online banking, membership, and support.">
-  <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
+  <title>Grandcrest Credit Union | Accounts &amp; Online Banking</title>
+  <meta name="description" content="Explore Grandcrest checking, savings, membership, and online banking resources.">
+  <link rel="icon" href="./favicon.ico">
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./site.css?v=member-guides">
-
+  <style>
+    :root {
+      color-scheme: light;
+      --forest: #123c32;
+      --deep: #102d27;
+      --ink: #172d26;
+      --muted: #50645a;
+      --paper: #faf9f3;
+      --sage: #e9efe5;
+      --line: #d7ded3;
+      --lime: #d9eeab;
+      --serif: Georgia, 'Times New Roman', serif;
+      font: 16px/1.55 system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-underline-offset: .25em; }
+    a:focus-visible, summary:focus-visible { outline: 3px solid #527e39; outline-offset: 4px; }
+    .wrap { width: min(100% - 3rem, 74rem); margin-inline: auto; }
+    .skip-link { position: fixed; top: .7rem; left: .7rem; transform: translateY(-180%); z-index: 2; background: white; padding: .7rem 1rem; }
+    .skip-link:focus { transform: none; }
+    .header { background: #fff; border-bottom: 1px solid var(--line); }
+    .header-inner { min-height: 5.4rem; display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; }
+    .brand { display: inline-flex; gap: .65rem; align-items: center; text-decoration: none; flex-shrink: 0; }
+    .brand img { width: 42px; height: 42px; }
+    .brand strong { display: block; font: 700 1.55rem/.95 var(--serif); }
+    .brand small { display: block; margin-top: .3rem; font-size: .67rem; font-weight: 750; letter-spacing: .19em; text-transform: uppercase; }
+    .nav, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.35rem; }
+    .nav a { font-size: .92rem; font-weight: 650; text-decoration: none; }
+    .nav a:hover { text-decoration: underline; }
+    .button { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; padding: .65rem 1.1rem; border: 1px solid transparent; border-radius: .45rem; background: var(--forest); color: white; font-weight: 700; text-align: center; text-decoration: none; }
+    .button:hover { background: var(--deep); }
+    .button.secondary { background: transparent; color: var(--forest); border-color: #859d90; }
+    .button.secondary:hover { background: var(--sage); }
+    .hero { background: var(--deep); color: white; }
+    .hero-grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(2rem, 5vw, 5.5rem); align-items: center; padding-block: clamp(2.5rem, 6vw, 5.5rem); }
+    h1, h2 { font-family: var(--serif); font-weight: 500; line-height: 1.06; letter-spacing: -.035em; margin: 0; }
+    h1 { font-size: clamp(2.9rem, 6.4vw, 5.5rem); }
+    h2 { font-size: clamp(2.25rem, 4.3vw, 3.65rem); }
+    h3 { line-height: 1.25; margin: 0; }
+    .hero p { max-width: 37ch; color: #dbe8de; font-size: 1.08rem; margin: 1.4rem 0 1.7rem; }
+    .hero .button { background: var(--lime); color: var(--deep); }
+    .hero .button:hover { background: #e6f5c7; }
+    .hero .secondary { background: transparent; color: white; border-color: #95afa0; }
+    .hero .secondary:hover { background: #22463c; }
+    .hero-image { min-width: 0; border-radius: .85rem; overflow: hidden; background: #426458; }
+    .hero-image img { width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; }
+    .quick { background: var(--sage); border-bottom: 1px solid var(--line); }
+    .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .quick a { display: grid; gap: .15rem; padding: 1.2rem 1rem; text-decoration: none; border-left: 1px solid var(--line); }
+    .quick a:last-child { border-right: 1px solid var(--line); }
+    .quick a:hover { background: #dde8d8; }
+    .quick span { color: var(--muted); font-size: .88rem; }
+    .section { padding-block: clamp(3.3rem, 7vw, 6rem); }
+    .section-heading { margin-bottom: 1.75rem; }
+    .section-heading p, .support-copy p { max-width: 52ch; color: var(--muted); margin-bottom: 0; }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .card { display: flex; flex-direction: column; align-items: start; padding: clamp(1.35rem, 3vw, 2rem); background: white; border: 1px solid var(--line); border-top: 3px solid #759b74; border-radius: .5rem; }
+    .card h3 { font: 500 1.75rem/1.15 var(--serif); }
+    .card p { color: var(--muted); margin: .7rem 0 1.3rem; }
+    .card a { margin-top: auto; color: var(--forest); font-weight: 700; }
+    .feature { background: var(--sage); }
+    .feature-grid, .support-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 5rem); align-items: start; }
+    .feature-links { list-style: none; padding: 0; margin: 0; border-top: 1px solid #bac9bc; }
+    .feature-links a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid #bac9bc; padding: 1rem 0; text-decoration: none; font-weight: 650; }
+    .feature-links a:hover { text-decoration: underline; }
+    .faq { border-top: 1px solid var(--line); }
+    details { border-bottom: 1px solid var(--line); padding: 1rem 0; }
+    summary { cursor: pointer; font-weight: 650; }
+    details p { margin: .55rem 0 0; color: var(--muted); }
+    .support-copy .actions { margin-top: 1.2rem; }
+    .footer { background: var(--deep); color: #f7faf6; padding-block: 2.8rem 1.2rem; }
+    .footer-grid { display: grid; grid-template-columns: 1.5fr repeat(3, 1fr); gap: 1.6rem; }
+    .footer nav { display: grid; align-content: start; gap: .55rem; font-size: .9rem; }
+    .footer nav a, .footer-note { color: #d0dfd3; }
+    .footer-note { max-width: 34ch; font-size: .9rem; }
+    .footer-end { display: flex; flex-wrap: wrap; gap: .7rem 1.4rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #527267; font-size: .85rem; }
+    @media (max-width: 62rem) {
+      .header-inner { flex-wrap: wrap; padding-block: 1rem; gap: .85rem; }
+      .nav { order: 1; width: 100%; border-top: 1px solid var(--line); padding-top: .8rem; }
+    }
+    @media (max-width: 44rem) {
+      .wrap { width: calc(100% - 2rem); }
+      .hero-grid, .feature-grid, .support-grid, .cards { grid-template-columns: 1fr; }
+      .hero-image img { aspect-ratio: 16 / 10; }
+      .quick-grid, .footer-grid { grid-template-columns: 1fr 1fr; }
+      .quick a { border: 0; border-bottom: 1px solid var(--line); padding: .85rem; }
+      .quick a:last-child { border-right: 0; }
+    }
+    @media (max-width: 25rem) {
+      .header-inner .actions { gap: .4rem; }
+      .nav { gap: .55rem 1rem; }
+      .brand strong { font-size: 1.35rem; }
+    }
+  </style>
   <script>
     const callback = new URLSearchParams(location.hash.slice(1));
     if (callback.has('access_token') || callback.has('error_code')) {
@@ -20,51 +116,151 @@
 </head>
 <body id="top">
   <a class="skip-link" href="#main-content">Skip to content</a>
-  <header class="mast"><div class="wrap">
-    <a class="wordmark" href="./index.html"><img src="./brand.svg" width="44" height="44" alt=""><span>Grandcrest<small>Credit Union</small></span></a>
-    <nav class="nav" aria-label="Main navigation"><a href="./accounts.html">Accounts</a><a href="./loans.html">Lending</a><a href="./digital-banking.html">Digital banking</a><a href="./member-guide.html">Guides</a><a href="./support.html">Support</a></nav>
-    <div class="header-actions">
-      <a class="button header-sign-in" href="./banking.html">Sign in</a>
-      <a class="button header-join" href="./banking.html?view=signup">Create an account</a>
+  <header class="header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./index.html">
+        <img src="./brand.svg" width="42" height="42" alt="">
+        <span><strong>Grandcrest</strong><small>Credit Union</small></span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="./accounts.html">Accounts</a>
+        <a href="./loans.html">Lending</a>
+        <a href="./digital-banking.html">Digital banking</a>
+        <a href="./member-guide.html">Guides</a>
+        <a href="./support.html">Support</a>
+      </nav>
+      <a class="button secondary" href="./banking.html">Sign in</a>
     </div>
-  </div></header>
+  </header>
+
   <main id="main-content">
-    <section class="hero"><div class="wrap hero-grid">
-      <div class="hero-copy"><h1>Your accounts.<br>One clear view.</h1>
-        <p>See your checking and savings balances, track requests, and reach Grandcrest support from your dashboard.</p>
-        <div class="actions"><a class="button" href="./banking.html?view=signup">Create an account</a><a class="button outline" href="./digital-banking.html">Explore digital banking</a></div>
+    <section class="hero" aria-labelledby="home-heading">
+      <div class="wrap hero-grid">
+        <div>
+          <h1 id="home-heading">Banking that’s easier to keep track of.</h1>
+          <p>See checking and savings in one place, follow account activity, and contact Grandcrest support from your dashboard.</p>
+          <div class="actions">
+            <a class="button" href="./banking.html?view=signup">Create an account</a>
+            <a class="button secondary" href="./digital-banking.html">Explore digital banking</a>
+          </div>
+        </div>
+        <div class="hero-image">
+          <img src="./branch-conversation.jpg" width="1536" height="1024" fetchpriority="high" alt="A member speaking with a credit union adviser">
+        </div>
       </div>
-      <div class="hero-art"><img src="./branch-conversation.jpg" width="1536" height="1024" fetchpriority="high" alt="A credit union adviser and a member talking in front of a Grandcrest Credit Union wall sign."></div>
-    </div></section>
-    <nav class="quick-access" aria-label="Quick access"><div class="wrap">
-      <a href="./banking.html"><strong>Sign in</strong><span>Open your dashboard</span></a>
-      <a href="./transfers.html"><strong>Transfers</strong><span>Submit and track requests</span></a>
-      <a href="./membership.html"><strong>Membership</strong><span>Get started with Grandcrest</span></a>
-      <a href="./support.html"><strong>Help center</strong><span>Find answers and support</span></a>
-    </div></nav>
-    <section class="section"><div class="wrap"><h2>Find the right account</h2><div class="tiles"><article class="tile"><h3>Checking</h3><p>Review everyday activity, locate your account number, and follow outgoing requests.</p><a href="./checking.html">Explore checking</a></article><article class="tile"><h3>Savings</h3><p>Keep savings separate, give the account a nickname, and track your balance.</p><a href="./savings.html">Explore savings</a></article><article class="tile"><h3>Lending</h3><p>Get familiar with common loan types and the terms used to compare them.</p><a href="./loans.html">Explore lending</a></article></div></div></section>
-    <section class="section soft"><div class="wrap split home-feature">
-      <div><h2>From sign-up to your first transfer</h2><p>Keep track of each request from the moment you submit it.</p><div class="actions"><a class="button light" href="./transfers.html">View the transfer guide</a></div></div>
-      <ol class="steps"><li>Create an account and confirm your email.</li><li>Find your account number on your dashboard.</li><li>Enter the recipient’s account number to submit a transfer for review.</li></ol>
-    </div></section>
-    <section class="section"><div class="wrap"><h2>Member resources</h2><div class="tiles"><article class="tile"><h3>Financial education</h3><p>Get familiar with budgeting, saving, and borrowing terms.</p><a href="./financial-education.html">Browse topics</a></article><article class="tile"><h3>Account security</h3><p>Learn how to protect your password and sign out on shared devices.</p><a href="./security.html">Review security guidance</a></article><article class="tile"><h3>Dashboard guide</h3><p>Find account details, manage your profile, and track requests.</p><a href="./member-guide.html">Read the dashboard guide</a></article></div></div></section>
-    <section class="section home-support" aria-labelledby="home-support-heading"><div class="wrap home-support-grid">
-      <div><h2 id="home-support-heading">How can we help?</h2><p>Find an answer below or send a private message to Grandcrest support.</p><a class="text-link" href="./support.html">Browse the help center</a></div>
-      <div class="home-chat">
-        <h3>Support messages</h3>
-        <div class="faq"><details><summary>Where do I find my account number?</summary><p>Sign in to Online Banking. Open Account Details to find your checking and savings account numbers.</p></details><details><summary>Why is my transfer pending?</summary><p>Each request stays pending until it has been reviewed. Check Account activity for the latest status.</p></details></div>
-        <a class="button" href="./banking.html?support=1">Message support</a>
-        <p>Sign in to send a message or check for replies.</p>
+    </section>
+
+    <nav class="quick" aria-label="Quick access">
+      <div class="wrap quick-grid">
+        <a href="./banking.html"><strong>Account dashboard</strong><span>View balances and activity</span></a>
+        <a href="./transfers.html"><strong>Transfers</strong><span>Read the transfer guide</span></a>
+        <a href="./membership.html"><strong>Membership</strong><span>See how to get started</span></a>
+        <a href="./support.html"><strong>Help center</strong><span>Find answers and support</span></a>
       </div>
-    </div></section></main>
-  <footer class="footer"><div class="wrap">
-    <div class="foot-top">
-      <div class="footer-brand"><a class="wordmark" href="./index.html"><img src="./brand.svg" width="44" height="44" alt=""><span>Grandcrest<small>Credit Union</small></span></a><p>Account guides and support for Grandcrest Online Banking.</p></div>
-      <nav class="foot-links" aria-label="Banking"><strong>Banking</strong><a href="./checking.html">Checking</a><a href="./savings.html">Savings</a><a href="./loans.html">Lending</a><a href="./digital-banking.html">Digital banking</a></nav>
-      <nav class="foot-links" aria-label="Guides"><strong>Guides</strong><a href="./membership.html">Membership</a><a href="./member-guide.html">Dashboard guide</a><a href="./transfers.html">Transfers</a><a href="./financial-education.html">Financial education</a></nav>
-      <nav class="foot-links" aria-label="Help and policies"><strong>Help and policies</strong><a href="./support.html">Help center</a><a href="./security.html">Security</a><a href="./accessibility.html">Accessibility</a><a href="./privacy.html">Privacy</a><a href="./terms.html">Terms of use</a></nav>
+    </nav>
+
+    <section class="section" aria-labelledby="accounts-heading">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2 id="accounts-heading">Explore accounts and lending</h2>
+          <p>See what you can manage online and find guides for your next financial decision.</p>
+        </div>
+        <div class="cards">
+          <article class="card">
+            <h3>Checking</h3>
+            <p>Review everyday activity and find your checking account details in your dashboard.</p>
+            <a href="./checking.html">Explore checking</a>
+          </article>
+          <article class="card">
+            <h3>Savings</h3>
+            <p>Set savings aside, give your account a nickname, and keep track of your balance.</p>
+            <a href="./savings.html">Explore savings</a>
+          </article>
+          <article class="card">
+            <h3>Lending</h3>
+            <p>Learn how common loan types work and which terms to compare.</p>
+            <a href="./loans.html">Explore lending guides</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section feature" aria-labelledby="resources-heading">
+      <div class="wrap feature-grid">
+        <div class="section-heading">
+          <h2 id="resources-heading">Member resources</h2>
+          <p>Find your way around the dashboard, protect your account, and build your financial knowledge.</p>
+        </div>
+        <ul class="feature-links">
+          <li><a href="./member-guide.html">Find account details and activity <span aria-hidden="true">→</span></a></li>
+          <li><a href="./security.html">Protect your sign-in <span aria-hidden="true">→</span></a></li>
+          <li><a href="./financial-education.html">Explore budgeting, saving, and borrowing <span aria-hidden="true">→</span></a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="support-heading">
+      <div class="wrap support-grid">
+        <div class="support-copy">
+          <h2 id="support-heading">How can we help?</h2>
+          <p>Browse the help center or sign in to send a private message to Grandcrest support.</p>
+          <div class="actions">
+            <a class="button" href="./support.html">Visit the help center</a>
+            <a class="button secondary" href="./banking.html?support=1">Message support</a>
+          </div>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>Where do I find my account number?</summary>
+            <p>Sign in to Online Banking and open Account details to find your checking and savings account numbers.</p>
+          </details>
+          <details>
+            <summary>Why is my transfer request pending?</summary>
+            <p>A request stays pending while it awaits review. Open Activity to check its status.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="./index.html">
+            <img src="./brand.svg" width="42" height="42" alt="">
+            <span><strong>Grandcrest</strong><small>Credit Union</small></span>
+          </a>
+          <p class="footer-note">Account guides and support for Grandcrest Online Banking.</p>
+        </div>
+        <nav aria-label="Banking">
+          <strong>Banking</strong>
+          <a href="./checking.html">Checking</a>
+          <a href="./savings.html">Savings</a>
+          <a href="./loans.html">Lending</a>
+          <a href="./digital-banking.html">Digital banking</a>
+        </nav>
+        <nav aria-label="Member resources">
+          <strong>Member resources</strong>
+          <a href="./membership.html">Membership</a>
+          <a href="./member-guide.html">Dashboard guide</a>
+          <a href="./transfers.html">Transfers</a>
+          <a href="./financial-education.html">Financial education</a>
+        </nav>
+        <nav aria-label="Support">
+          <strong>Support</strong>
+          <a href="./support.html">Help center</a>
+          <a href="./security.html">Security</a>
+          <a href="./accessibility.html">Accessibility</a>
+        </nav>
+      </div>
+      <div class="footer-end">
+        <a href="./about.html">About Grandcrest</a>
+        <a href="./privacy.html">Privacy</a>
+        <a href="./terms.html">Terms of use</a>
+        <a href="#top">Back to top ↑</a>
+      </div>
     </div>
-    <div class="footer-end"><a class="footer-about" href="./about.html">About Grandcrest</a><a class="back-top" href="#top">Back to top <span aria-hidden="true">↑</span></a></div>
-  </div></footer>
+  </footer>
 </body>
 </html>
