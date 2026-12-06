@@ -357,6 +357,21 @@
       #dashboard .overview-activity time { grid-area: 2 / 1; }
       #dashboard .recent-amount { grid-area: 1 / 2; align-self: start; }
     }
+
+    #sign-up .registration-stage { display: grid; gap: .9rem; min-width: 0; }
+    #sign-up .registration-stage h3 { font-size: 1.1rem; margin: 0; }
+    #sign-up .registration-note { color: #50645a; font-size: .88rem; margin: 0; }
+    #sign-up .registration-progress {
+      padding: .45rem .7rem; margin: 0; border-radius: .4rem;
+      background: #e9efe5; color: #123c32; font-size: .85rem; font-weight: 700;
+    }
+    #sign-up .registration-review {
+      margin: 0; padding: .75rem 1rem; border: 1px solid #d7ded3;
+      border-radius: .55rem; background: #fafbf7;
+    }
+    #sign-up .registration-review div { padding-block: .35rem; }
+    #sign-up .registration-review dt { color: #50645a; font-size: .8rem; }
+    #sign-up .registration-review dd { margin: .1rem 0 0; overflow-wrap: anywhere; }
   </style>
 </head>
 <body>
@@ -379,8 +394,8 @@
           <h1 id="banking-heading">Online banking</h1>
           <p>View your balances, track account activity, and contact Grandcrest support in one place.</p>
           <div class="registration-steps" id="registration-steps" hidden>
-            <h2>What happens next</h2>
-            <ol><li>Set a password and confirm your email.</li><li>Sign in to find your account number and activity.</li></ol>
+            <h2>After registration</h2>
+            <ol><li>Confirm your email if prompted.</li><li>Sign in to Grandcrest Online Banking.</li></ol>
           </div>
         </div>
         <img class="welcome-photo" src="./branch-conversation.jpg" width="1536" height="1024" alt="">
@@ -400,7 +415,10 @@
           <button type="submit" class="auth-submit">Sign in</button>
         </form>
         <form id="sign-up" method="post" hidden>
-          <div class="form-heading"><h2>Create an account</h2><p>Use an email address you can access. We’ll send you a confirmation link.</p></div>
+          <div class="form-heading"><h2>Create an online banking profile</h2><p>Choose a profile type, set up your sign-in, and review your details.</p></div>
+          <p id="registration-progress" class="registration-progress" role="status" hidden></p>
+          <div class="registration-stage" data-registration-stage>
+            <h3 tabindex="-1">Profile details</h3>
           <fieldset class="registration-name" aria-describedby="registration-name-hint">
             <legend>Display name</legend>
             <small id="registration-name-hint">A nickname is fine. Use up to 60 characters in total.</small>
@@ -414,6 +432,10 @@
           <label>Age range <select id="registration-age" name="age_range"><option value="">Prefer not to say</option></select></label>
           <label>Account type<select id="registration-profile" name="profile"><option value="personal">Personal checking and savings</option><option value="business">Business checking and savings</option></select></label>
           <label id="business-name-field" hidden>Business name<input id="registration-business" name="business" autocomplete="organization" maxlength="120" disabled></label>
+          </div>
+          <div class="registration-stage" data-registration-stage>
+            <h3 tabindex="-1">Sign-in details</h3>
+            <p class="registration-note">Use an email address you can access in case email confirmation is required.</p>
           <label>Email address<input type="email" name="email" autocomplete="username" required></label>
           <div class="password-field">
             <label for="sign-up-password">Password</label>
@@ -425,7 +447,19 @@
             <div class="password-input"><input id="confirm-password" type="password" name="confirmation" autocomplete="new-password" required aria-describedby="registration-error"><button class="password-toggle" type="button" aria-controls="confirm-password" data-password-label="confirmation">Show confirmation</button></div>
           </div>
           <p id="registration-error" class="registration-error" aria-live="polite"></p>
+          </div>
+          <div class="registration-stage" data-registration-stage>
+            <h3 tabindex="-1">Review your details</h3>
+            <dl class="registration-review" hidden>
+              <div><dt>Name</dt><dd data-review="name"></dd></div>
+              <div><dt>Profile type</dt><dd data-review="type"></dd></div>
+              <div data-review-business-row hidden><dt>Business</dt><dd data-review="business"></dd></div>
+              <div><dt>Email</dt><dd data-review="email"></dd></div>
+            </dl>
           <p class="registration-links"><a href="./privacy.html">Privacy</a><span aria-hidden="true">·</span><a href="./terms.html">Terms of use</a></p>
+          </div>
+          <button type="button" id="registration-back" class="secondary" hidden>Back</button>
+          <button type="button" id="registration-next" class="auth-submit" hidden>Continue</button>
           <button type="submit" class="auth-submit">Create account</button>
         </form>
         <p class="portal-help"><a href="./support.html">Need help signing in?</a></p>
@@ -856,6 +890,89 @@
     refreshQuote();
   }
 
+</script>
+<script>
+
+  {
+    const form = document.getElementById('sign-up');
+    const stages = Array.from(form.querySelectorAll('[data-registration-stage]'));
+    const next = document.getElementById('registration-next');
+    const back = document.getElementById('registration-back');
+    const submit = form.querySelector('button[type="submit"]');
+    const progress = document.getElementById('registration-progress');
+    const review = form.querySelector('.registration-review');
+    const password = document.getElementById('sign-up-password');
+    const confirmation = document.getElementById('confirm-password');
+    const titles = ['Profile details', 'Sign-in details', 'Review'];
+    let step = 0;
+
+    function checkPasswords() {
+      confirmation.setCustomValidity(
+        confirmation.value && confirmation.value !== password.value
+          ? 'Enter the same password in both fields.'
+          : ''
+      );
+    }
+
+    function updateReview() {
+      const values = new FormData(form);
+      const name = ['first_name', 'middle_name', 'last_name', 'suffix']
+        .map((key) => String(values.get(key) || '').trim()).filter(Boolean).join(' ');
+      const business = values.get('profile') === 'business';
+      const details = {
+        name,
+        type: business ? 'Business' : 'Personal',
+        business: business ? values.get('business') : '',
+        email: values.get('email')
+      };
+      for (const field of review.querySelectorAll('[data-review]')) {
+        field.textContent = details[field.dataset.review] || '';
+      }
+      review.querySelector('[data-review-business-row]').hidden = !business;
+    }
+
+    function showStage(index, focus = false) {
+      step = index;
+      stages.forEach((stage, position) => { stage.hidden = position !== index; });
+      next.hidden = index === stages.length - 1;
+      back.hidden = index === 0;
+      submit.hidden = !next.hidden;
+      progress.textContent = 'Step ' + (index + 1) + ' of ' + stages.length + ' · ' + titles[index];
+      if (index === stages.length - 1) updateReview();
+      if (focus) stages[index].querySelector('h3').focus();
+    }
+
+    function advance() {
+      if (step === stages.length - 1) return;
+      checkPasswords();
+      for (const field of stages[step].querySelectorAll('input, select')) {
+        if (!field.reportValidity()) return;
+      }
+      showStage(step + 1, true);
+    }
+
+    password.addEventListener('input', checkPasswords);
+    confirmation.addEventListener('input', checkPasswords);
+    next.addEventListener('click', advance);
+    back.addEventListener('click', () => showStage(step - 1, true));
+    form.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.isComposing && event.target.matches('input') && !next.hidden) {
+        event.preventDefault();
+        advance();
+      }
+    });
+    form.addEventListener('invalid', (event) => {
+      const index = stages.indexOf(event.target.closest('[data-registration-stage]'));
+      if (index !== -1 && index !== step && !submit.hidden) showStage(index);
+    }, true);
+    form.addEventListener('reset', () => queueMicrotask(() => {
+      confirmation.setCustomValidity('');
+      showStage(0);
+    }));
+    progress.hidden = false;
+    review.hidden = false;
+    showStage(0);
+  }
 </script>
 </body>
 </html>
