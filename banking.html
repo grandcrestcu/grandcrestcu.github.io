@@ -7,7 +7,7 @@
   <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css?v=dashboard-activity">
-  <script type="module" src="./app.mjs?v=shared-auth-client"></script>
+  <script type="module" src="./app.mjs?v=shared-auth-compat"></script>
   <style>
     #crypto-preview {
       display: none !important;
@@ -416,6 +416,10 @@
               </div>
             </div>
             <label>Amount in USD<input id="withdraw-amount" name="amount" inputmode="decimal" required></label>
+            <!-- Hidden placeholders for older copies of app.mjs. -->
+            <div hidden style="display: none !important">
+              <p id="crypto-preview" hidden><strong id="crypto-estimate"></strong></p>
+            </div>
             <p id="bitcoin-market-estimate" role="status" hidden></p>
             <button type="submit">Submit withdrawal request</button>
           </form>
