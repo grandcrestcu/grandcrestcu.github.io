@@ -709,6 +709,7 @@ submit('withdraw', async (form) => {
     const account = form.get('accountNumber')?.trim() || '';
     if (!/^[0-9]{9}$/.test(routing)) throw new Error('Enter a 9-digit routing number.');
     if (!/^[0-9]{10}$/.test(account)) throw new Error('Enter a 10-digit account number.');
+    await unwrap(db.rpc('gc_request_bank_withdrawal', { ...request, bank_name: name }));
     await unwrap(db.rpc('gc_request_bank_withdrawal', {
       ...request,
       bank_name: name,
