@@ -104,6 +104,52 @@
       .nav { gap: .55rem 1rem; }
       .brand strong { font-size: 1.35rem; }
     }
+
+    .home-header {
+      position: relative; z-index: 1; background: #fffef9;
+      border-top: 3px solid #b4c78d; border-bottom: 1px solid #dce3d7;
+    }
+    .home-header .header-inner { min-height: 5rem; gap: .65rem 1.25rem; }
+    .home-header .brand strong { color: #102d27; }
+    .home-header .brand small { color: #405c50; }
+    .home-header .nav { gap: .25rem clamp(.35rem, 1.3vw, 1.1rem); }
+    .home-header .nav a {
+      display: flex; align-items: center; min-height: 44px; padding: .35rem .5rem;
+      color: #26483e; border-radius: .4rem; text-decoration: none;
+    }
+    .home-header .nav a:hover { background: #edf2e7; }
+    .home-header-actions { display: flex; align-items: center; gap: .4rem; }
+    .home-header .home-sign-in { min-height: 44px; padding: .5rem .95rem; white-space: nowrap; }
+    .home-menu {
+      display: none; width: 44px; height: 44px; padding: 0; place-items: center;
+      border: 1px solid #d7ded3; border-radius: .45rem; background: #fffef9;
+      color: #123c32; cursor: pointer;
+    }
+    .home-menu:hover, .home-menu[aria-expanded="true"] { background: #edf2e7; }
+    .home-menu span {
+      position: relative; width: 16px; height: 2px; border-radius: 2px;
+      background: currentColor; box-shadow: 0 -5px currentColor, 0 5px currentColor;
+    }
+    .home-menu[aria-expanded="true"] span { transform: rotate(45deg); box-shadow: none; }
+    .home-menu[aria-expanded="true"] span::after {
+      content: ""; position: absolute; inset: 0; border-radius: inherit;
+      background: currentColor; transform: rotate(90deg);
+    }
+    .home-menu:focus-visible { outline: 3px solid #527e39; outline-offset: 3px; }
+    @media (max-width: 62rem) {
+      .home-header .header-inner { min-height: 4.4rem; padding-block: .58rem; }
+      .home-header .brand { gap: .5rem; }
+      .home-header .brand img { width: 36px; height: 36px; }
+      .home-header .brand strong { font-size: clamp(1.1rem, 4.5vw, 1.4rem); }
+      .home-header .brand small { font-size: .56rem; }
+      .home-header .home-sign-in { padding-inline: .68rem; font-size: .85rem; }
+      .home-menu:not([hidden]) { display: grid; }
+      .home-header:has(.home-menu:not([hidden])) .nav {
+        display: none; grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .15rem .55rem; padding-top: .55rem;
+      }
+      .home-header:has(.home-menu[aria-expanded="true"]) .nav { display: grid; }
+    }
   </style>
   <script>
     const callback = new URLSearchParams(location.hash.slice(1));
@@ -116,20 +162,25 @@
 </head>
 <body id="top">
   <a class="skip-link" href="#main-content">Skip to content</a>
-  <header class="header">
+  <header class="header home-header">
     <div class="wrap header-inner">
       <a class="brand" href="./index.html">
         <img src="./brand.svg" width="42" height="42" alt="">
         <span><strong>Grandcrest</strong><small>Credit Union</small></span>
       </a>
-      <nav class="nav" aria-label="Main navigation">
+      <nav class="nav" id="home-navigation" aria-label="Main navigation">
         <a href="./accounts.html">Accounts</a>
         <a href="./loans.html">Lending</a>
         <a href="./digital-banking.html">Digital banking</a>
         <a href="./member-guide.html">Guides</a>
         <a href="./support.html">Support</a>
       </nav>
-      <a class="button secondary" href="./banking.html">Sign in</a>
+      <div class="home-header-actions">
+        <a class="button home-sign-in" href="./banking.html">Sign in</a>
+        <button class="home-menu" type="button" aria-label="Menu" aria-controls="home-navigation" aria-expanded="false" hidden>
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -262,5 +313,33 @@
       </div>
     </div>
   </footer>
+
+<script>
+  {
+    const menu = document.querySelector('.home-menu');
+    const navigation = document.getElementById('home-navigation');
+
+    function closeMenu() {
+      menu.setAttribute('aria-expanded', 'false');
+    }
+
+    menu.hidden = false;
+    menu.addEventListener('click', () => {
+      const opening = menu.getAttribute('aria-expanded') !== 'true';
+      menu.setAttribute('aria-expanded', String(opening));
+      if (opening) navigation.querySelector('a')?.focus();
+    });
+    navigation.addEventListener('click', (event) => {
+      if (event.target.closest('a')) closeMenu();
+    });
+    menu.closest('header').addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+        closeMenu();
+        menu.focus();
+      }
+    });
+    matchMedia('(max-width: 62rem)').addEventListener('change', closeMenu);
+  }
+</script>
 </body>
 </html>
