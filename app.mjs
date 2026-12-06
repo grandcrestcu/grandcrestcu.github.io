@@ -52,6 +52,7 @@ function withdrawalDestination(row) {
   }
   const conversion = row.crypto_satoshis ? ` · ${bitcoin(row.crypto_satoshis)} illustrative` : '';
   return `${destination}${conversion}`;
+  return destination;
 }
 
 function withdrawalDetails(row) {
