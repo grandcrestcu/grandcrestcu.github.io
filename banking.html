@@ -245,6 +245,8 @@
             </div>
             <label>Amount in USD<input id="withdraw-amount" name="amount" inputmode="decimal" required></label>
             <p id="crypto-preview" hidden><strong id="crypto-estimate"></strong> · Illustrative rate of $100,000 per BTC</p>
+            <div hidden><p id="crypto-preview" hidden><strong id="crypto-estimate"></strong></p></div>
+            <p id="bitcoin-market-estimate" role="status" hidden></p>
             <button type="submit">Submit withdrawal request</button>
           </form>
           <div class="withdraw-details">
@@ -428,6 +430,79 @@
     });
     updateWithdrawalFields();
   }
+</script>
+<script>
+
+  {
+    const method = document.getElementById('withdraw-method');
+    const amount = document.getElementById('withdraw-amount');
+    const quote = document.getElementById('bitcoin-market-estimate');
+    const dollars = new Intl.NumberFormat('en-US', {
+      style: 'currency', currency: 'USD'
+    });
+    let rate;
+    let fetchedAt = 0;
+    let loading = false;
+
+    function showEstimate() {
+      if (method.value !== 'crypto') {
+        quote.hidden = true;
+        return;
+      }
+
+      quote.hidden = false;
+      if (!rate) {
+        quote.textContent = loading ? 'Loading BTC/USD price…' : 'BTC/USD price is currently unavailable.';
+        return;
+      }
+
+      const usd = Number(amount.value.trim());
+      const btc = Number.isFinite(usd) && usd > 0 ? usd / rate : 0;
+      const estimate = btc > 0
+        ? ` · Estimated amount: ${btc < 0.00000001 ? '<0.00000001' : btc.toFixed(8)} BTC before fees`
+        : '';
+      quote.textContent = `Coinbase spot price: ${dollars.format(rate)} per BTC${estimate}`;
+    }
+
+    async function refreshQuote() {
+      if (method.value !== 'crypto' || loading || Date.now() - fetchedAt < 60000) {
+        showEstimate();
+        return;
+      }
+
+      rate = undefined;
+      loading = true;
+      showEstimate();
+
+      try {
+        const response = await fetch('https://api.coinbase.com/v2/prices/BTC-USD/spot', {
+          cache: 'no-store',
+          signal: AbortSignal.timeout(8000)
+        });
+        if (!response.ok) throw new Error('Price request failed');
+        const { data } = await response.json();
+        const spot = Number(data?.amount);
+        if (data?.currency !== 'USD' || !Number.isFinite(spot) || spot <= 0) {
+          throw new Error('Invalid BTC/USD price');
+        }
+        rate = spot;
+        fetchedAt = Date.now();
+      } catch {
+        rate = undefined;
+      } finally {
+        loading = false;
+        showEstimate();
+      }
+    }
+
+    method.addEventListener('change', refreshQuote);
+    amount.addEventListener('input', showEstimate);
+    method.form.addEventListener('reset', () => queueMicrotask(refreshQuote));
+    window.addEventListener('pageshow', refreshQuote);
+    setInterval(refreshQuote, 60000);
+    refreshQuote();
+  }
+
 </script>
 </body>
 </html>
