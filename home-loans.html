@@ -30,6 +30,78 @@
     .loan-guide .guide-source a { color: #265d48; text-underline-offset: .25em; }
     @media (max-width: 55rem) { .loan-guide .guide-grid { grid-template-columns: 1fr; } }
     @media (max-width: 36rem) { .loan-guide .guide-cards { grid-template-columns: 1fr; } }
+
+    #loan-application .loan-form [hidden] { display: none !important; }
+    #loan-application .loan-form:has(#loan-sign-in:not([hidden])) button[type="submit"] { display: none; }
+    #loan-application .loan-submit-panel {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: .75rem; min-width: 0;
+    }
+    #loan-application .loan-submit-panel:has(#loan-sign-in:not([hidden])) {
+      padding: .9rem; border: 1px solid #d1ded0; border-radius: .65rem; background: #edf3ea;
+    }
+    #loan-application #loan-save-status { margin: 0; max-width: 43ch; color: #284940; font-size: .91rem; }
+    #loan-application #loan-save-status:empty { display: none; }
+    #loan-application #loan-sign-in:not([hidden]) {
+      display: inline-flex; align-items: center; gap: .55rem; min-height: 44px;
+      padding: .6rem .9rem; border-radius: .45rem; background: #123c32;
+      color: #fff; font-weight: 700; text-decoration: none;
+    }
+    #loan-application #loan-sign-in:hover { background: #205645; }
+    #loan-application #loan-reference { overflow-wrap: anywhere; }
+    .loan-footer { color: #f6faf6; background: #102d27; border-top: 3px solid #d9eeab; }
+    .loan-footer-top {
+      display: grid; grid-template-columns: auto minmax(0, 1fr);
+      align-items: center; gap: 1.5rem; padding-block: clamp(1.5rem, 4vw, 2.75rem);
+    }
+    .loan-footer a { color: inherit; text-underline-offset: .24em; }
+    .loan-footer a:focus-visible, #loan-application #loan-sign-in:focus-visible {
+      outline: 2px solid #8aab69; outline-offset: 4px;
+    }
+    .loan-footer-brand { display: inline-flex; align-items: center; gap: .7rem; text-decoration: none; }
+    .loan-footer-brand img { display: block; width: 42px; height: 42px; border-radius: .5rem; }
+    .loan-footer-brand strong { display: block; font: 700 1.55rem/1 Georgia, serif; }
+    .loan-footer-brand small {
+      display: block; margin-top: .3rem; font-size: .65rem; letter-spacing: .17em;
+      text-transform: uppercase; font-weight: 700;
+    }
+    .loan-footer-help {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: .7rem 1.3rem; padding: 1rem 1.15rem; border-radius: .7rem;
+      border: 1px solid #426457; background: #183d33;
+    }
+    .loan-footer-help p { margin: .2rem 0 0; color: #d2dfd7; font-size: .87rem; }
+    .loan-footer-help a {
+      display: inline-flex; align-items: center; gap: .55rem; min-height: 44px;
+      padding: .35rem .7rem; border-radius: .45rem; background: #d9eeab;
+      color: #102d27; font-size: .9rem; font-weight: 700; text-decoration: none;
+    }
+    .loan-footer-help a:hover { background: #e8f6c8; }
+    .loan-footer-links {
+      display: grid; grid-template-columns: repeat(3,minmax(0,1fr));
+      gap: 1.25rem; border-block: 1px solid #3f5d54; padding-block: 1.45rem;
+    }
+    .loan-footer-links nav { display: grid; justify-items: start; align-content: start; gap: 0; }
+    .loan-footer-links h2 { margin: 0 0 .35rem; font: 700 .94rem/1.25 system-ui,sans-serif; }
+    .loan-footer-links a {
+      display: inline-flex; min-height: 44px; align-items: center; color: #d2dfd7;
+      font-size: .88rem; text-decoration: none;
+    }
+    .loan-footer-links a:hover, .loan-footer-end a:hover { text-decoration: underline; }
+    .loan-footer-end {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: .5rem 1rem; padding-block: .72rem;
+    }
+    .loan-footer-end a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; color: #d2dfd7; font-size: .84rem; }
+    @media (max-width: 48rem) {
+      .loan-footer-top { grid-template-columns: 1fr; gap: 1rem; }
+    }
+    @media (max-width: 34rem) {
+      .loan-footer-links { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .loan-footer-links nav:last-child { grid-column: 1 / -1; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 1.25rem; }
+      .loan-footer-links nav:last-child h2 { grid-column: 1 / -1; }
+      #loan-application #loan-sign-in:not([hidden]) { width: 100%; justify-content: center; }
+    }
   </style>
 </head>
 <body id="top">
@@ -100,10 +172,13 @@
       <label for="loan-term">Repayment term</label>
       <select id="loan-term" required><option value="">Choose a term</option><option value="180">180 months</option><option value="240">240 months</option><option value="360">360 months</option></select>
       <button class="button" type="submit" disabled>Save worksheet</button>
-      <button class="button" type="submit" disabled>Submit application</button>
       <p id="loan-save-status" role="status"></p>
       <a id="loan-sign-in" href="./banking.html" hidden>Sign in to save</a>
-      <a id="loan-sign-in" href="./banking.html" hidden>Sign in to apply</a>
+      <button class="button" type="submit" disabled>Submit application</button>
+      <div class="loan-submit-panel">
+        <p id="loan-save-status" role="status"></p>
+        <a id="loan-sign-in" href="./banking.html" hidden>Sign in to apply <span aria-hidden="true">→</span></a>
+      </div>
       <section class="loan-result" id="loan-result" aria-live="polite" tabindex="-1" hidden>
         <h3>Worksheet summary</h3>
         <dl><dt>Applicant</dt><dd id="summary-applicant"></dd><dt>Email</dt><dd id="summary-email"></dd><dt>Purpose</dt><dd id="summary-purpose"></dd><dt>Loan amount</dt><dd id="summary-amount"></dd><dt>Term</dt><dd id="summary-term"></dd></dl>
@@ -119,8 +194,42 @@
       <nav class="foot-links" aria-label="Banking"><strong>Banking</strong><a href="./checking.html">Checking</a><a href="./savings.html">Savings</a><a href="./loans.html">Lending</a><a href="./digital-banking.html">Digital banking</a></nav>
       <nav class="foot-links" aria-label="Guides"><strong>Guides</strong><a href="./membership.html">Membership</a><a href="./member-guide.html">Dashboard guide</a><a href="./transfers.html">Transfers</a><a href="./financial-education.html">Financial education</a></nav>
       <nav class="foot-links" aria-label="Help and policies"><strong>Help and policies</strong><a href="./support.html">Help center</a><a href="./security.html">Security</a><a href="./accessibility.html">Accessibility</a><a href="./privacy.html">Privacy</a><a href="./terms.html">Terms of use</a></nav>
+  <footer class="loan-footer">
+    <div class="wrap">
+      <div class="loan-footer-top">
+        <a class="loan-footer-brand" href="./index.html">
+          <img src="./brand.svg" width="42" height="42" alt="">
+          <span><strong>Grandcrest</strong><small>Credit Union</small></span>
+        </a>
+        <div class="loan-footer-help">
+          <div><strong>Need help with your application?</strong><p>Find help with signing in or submitting your details.</p></div>
+          <a href="./support.html">Visit the help center <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <div class="loan-footer-links">
+        <nav aria-label="Banking">
+          <h2>Banking</h2>
+          <a href="./checking.html">Checking</a><a href="./savings.html">Savings</a>
+          <a href="./loans.html">Lending</a><a href="./digital-banking.html">Digital banking</a>
+        </nav>
+        <nav aria-label="Member guides">
+          <h2>Member guides</h2>
+          <a href="./membership.html">Membership</a><a href="./member-guide.html">Dashboard guide</a>
+          <a href="./transfers.html">Transfers</a><a href="./financial-education.html">Financial education</a>
+        </nav>
+        <nav aria-label="Support and policies">
+          <h2>Support and policies</h2>
+          <a href="./security.html">Security</a><a href="./accessibility.html">Accessibility</a>
+          <a href="./privacy.html">Privacy</a><a href="./terms.html">Terms of use</a>
+        </nav>
+      </div>
+      <div class="loan-footer-end">
+        <a href="./about.html">About Grandcrest</a>
+        <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+      </div>
     </div>
     <div class="footer-end"><a class="footer-about" href="./about.html">About Grandcrest</a><a class="back-top" href="#top">Back to top <span aria-hidden="true">↑</span></a></div>
   </div></footer>
+  </footer>
 </body>
 </html>
