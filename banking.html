@@ -7,7 +7,7 @@
   <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css?v=dashboard-activity">
-  <script type="module" src="./app.mjs?v=membership-id"></script>
+  <script type="module" src="./app.mjs?v=internal-destinations"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -169,16 +169,8 @@
               <datalist id="bank-suggestions"></datalist>
               <small id="withdraw-bank-hint">Select a suggestion or type an unlisted bank name. Enter the name only.</small>
             </div>
-            <fieldset id="withdraw-virtual-details">
-              <label>Virtual routing number
-                <input type="text" pattern="VR000742001" maxlength="11" placeholder="VR000742001" title="Enter VR000742001" autocomplete="off" spellcheck="false" required>
-              </label>
-              <label>Virtual account number
-                <input type="text" pattern="VA1000000000" maxlength="12" placeholder="VA1000000000" title="Enter VA1000000000" autocomplete="off" spellcheck="false" required>
-              </label>
-            </fieldset>
             <div id="withdraw-preset-message" hidden>
-              <label for="withdraw-destination-code" id="withdraw-destination-label">Virtual destination</label>
+              <label for="withdraw-destination-code" id="withdraw-destination-label">Internal destination</label>
               <input id="withdraw-destination-code" type="text" autocomplete="off" spellcheck="false" autocapitalize="none" required disabled>
             </div>
             <label>Amount in USD<input id="withdraw-amount" name="amount" inputmode="decimal" required></label>

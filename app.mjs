@@ -32,10 +32,10 @@ const usesBankDirectory = (method) => method === 'wire' || method === 'ach';
 const withdrawalMethods = {
   wire: { label: 'Wire transfer' },
   ach: { label: 'ACH transfer' },
-  paypal: { label: 'PayPal', destinationCode: 'paypal-sandbox', destinationLabel: 'Virtual PayPal recipient' },
-  zelle: { label: 'Zelle', destinationCode: 'zelle-sandbox', destinationLabel: 'Virtual Zelle recipient' },
-  crypto: { label: 'Bitcoin conversion', destinationCode: 'crypto-sandbox', destinationLabel: 'Virtual Bitcoin wallet' },
-  card: { label: 'Debit card payout', destinationCode: 'card-sandbox', destinationLabel: 'Virtual debit card' }
+  paypal: { label: 'PayPal', destinationCode: 'paypal-sandbox', destinationLabel: 'Internal PayPal reference' },
+  zelle: { label: 'Zelle', destinationCode: 'zelle-sandbox', destinationLabel: 'Internal Zelle reference' },
+  crypto: { label: 'Bitcoin conversion', destinationCode: 'crypto-sandbox', destinationLabel: 'Internal Bitcoin reference' },
+  card: { label: 'Debit card payout', destinationCode: 'card-sandbox', destinationLabel: 'Internal debit card reference' }
 };
 const bitcoin = (satoshis) => `${(satoshis / 100000000).toFixed(8)} BTC`;
 function withdrawalDetails(row) {
@@ -44,7 +44,7 @@ function withdrawalDetails(row) {
     ? `${method.destinationLabel} (${row.destination})` : '';
   const destination = row.destination_bank_name || legacyBanks.get(row.destination) || preset || 'Withdrawal destination';
   const virtualDestination = row.virtual_routing_number && row.virtual_account_number
-    ? ` · Virtual routing ${row.virtual_routing_number} · Virtual account ${row.virtual_account_number}` : '';
+    ? ` · Internal routing ${row.virtual_routing_number.replace(/^VR/, '')} · Internal account ${row.virtual_account_number.replace(/^VA/, '')}` : '';
   const conversion = row.crypto_satoshis ? ` · ${bitcoin(row.crypto_satoshis)} illustrative` : '';
   return `${dollars(row.cents)} · ${method.label} · ${destination}${virtualDestination}${conversion} · ${row.status}`;
 }
@@ -598,9 +598,6 @@ function updateWithdrawalDestinations() {
   const bankMethod = usesBankDirectory(method);
   const bank = get('withdraw-bank');
   get('withdraw-bank-field').hidden = !bankMethod;
-  const virtualDetails = get('withdraw-virtual-details');
-  virtualDetails.hidden = !bankMethod;
-  virtualDetails.disabled = !bankMethod;
   const destination = get('withdraw-destination-code');
   get('withdraw-preset-message').hidden = bankMethod;
   destination.disabled = bankMethod;
