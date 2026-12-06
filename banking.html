@@ -198,44 +198,138 @@
   >
 </fieldset>
 
-<div id="withdraw-details">
-  <label data-method="paypal" hidden>
-    PayPal email address
-    <input type="email" name="paypalRecipient" autocomplete="off" disabled required>
-  </label>
+<form id="withdraw-request" action="/api/withdrawals" method="post">
+  <label for="withdraw-source">Withdraw from</label>
+  <select id="withdraw-source" name="source" required>
+    <option value="checking">Checking</option>
+    <option value="savings">Savings</option>
+  </select>
 
-  <label data-method="zelle" hidden>
-    Zelle email address or U.S. mobile number
-    <input type="text" name="zelleContact" autocomplete="off" disabled required>
-  </label>
+  <label for="withdraw-request-method">Method</label>
+  <select id="withdraw-request-method" name="method" required>
+    <option value="">Select a withdrawal method</option>
+    <option value="wire">Wire transfer</option>
+    <option value="ach">ACH transfer</option>
+    <option value="paypal">PayPal</option>
+    <option value="zelle">Zelle</option>
+    <option value="crypto">Bitcoin</option>
+    <option value="card">Debit card payout</option>
+  </select>
 
-  <label data-method="crypto" hidden>
-    Bitcoin wallet address
-    <input
-      type="text"
-      name="bitcoinWallet"
-      autocomplete="off"
-      autocapitalize="none"
-      spellcheck="false"
-      disabled
-      required
-    >
-  </label>
+  <fieldset data-methods="wire ach" hidden disabled>
+    <legend>Bank details</legend>
 
-  <label data-method="card" hidden>
-    Saved debit card payout reference
-    <input
-      type="text"
-      name="debitCard"
-      autocomplete="off"
-      aria-describedby="debit-card-hint"
-      disabled
-      required
-    >
-    <small id="debit-card-hint">Use the reference issued by your payout provider.</small>
-  </label>
-</div>
+    <label>
+      Bank name
+      <input type="text" name="bank_name" maxlength="120" required>
+    </label>
 
+    <label>
+      Routing number
+      <input type="text" name="routingNumber" inputmode="numeric"
+             pattern="[0-9]{9}" maxlength="9" required>
+    </label>
+
+    <label>
+      Account number
+      <input type="text" name="accountNumber" inputmode="numeric"
+             pattern="[0-9]+" required>
+    </label>
+  </fieldset>
+
+  <fieldset data-methods="paypal" hidden disabled>
+    <legend>PayPal details</legend>
+    <label>
+      PayPal email address
+      <input type="email" name="paypalRecipient" required>
+    </label>
+  </fieldset>
+
+  <fieldset data-methods="zelle" hidden disabled>
+    <legend>Zelle details</legend>
+    <label>
+      Zelle email address or U.S. mobile number
+      <input type="text" name="zelleContact" required>
+    </label>
+  </fieldset>
+
+  <fieldset data-methods="crypto" hidden disabled>
+    <legend>Bitcoin details</legend>
+    <label>
+      Bitcoin wallet address
+      <input type="text" name="bitcoinWallet" autocapitalize="none"
+             spellcheck="false" required>
+    </label>
+  </fieldset>
+
+  <fieldset data-methods="card" hidden disabled>
+    <legend>Debit card payout details</legend>
+    <label>
+      Saved debit card payout reference
+      <input type="text" name="debitCard" required>
+    </label>
+    <small>Use the payout reference issued by your provider.</small>
+  </fieldset>
+
+  <label for="withdraw-request-amount">Amount in USD</label>
+  <input id="withdraw-request-amount" type="number" name="amount"
+         inputmode="decimal" min="0.01" step="0.01" required>
+
+  <button type="submit">Save withdrawal request</button>
+  <p id="withdraw-request-status" role="status"></p>
+</form>
+
+<script type="module">
+  const form = document.getElementById('withdraw-request');
+  const method = document.getElementById('withdraw-request-method');
+  const groups = form.querySelectorAll('fieldset[data-methods]');
+  const button = form.querySelector('button[type="submit"]');
+  const status = document.getElementById('withdraw-request-status');
+
+  function updateDestinationFields() {
+    for (const group of groups) {
+      const active = group.dataset.methods.split(' ').includes(method.value);
+      group.hidden = !active;
+      group.disabled = !active;
+    }
+  }
+
+  method.addEventListener('change', updateDestinationFields);
+  window.addEventListener('pageshow', updateDestinationFields);
+  updateDestinationFields();
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const request = Object.fromEntries(new FormData(form));
+    button.disabled = true;
+    status.textContent = 'Saving withdrawal request…';
+
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(request)
+      });
+
+      const result = response.ok ? await response.json() : null;
+      if (result?.saved !== true) {
+        throw new Error('Save could not be confirmed.');
+      }
+
+      form.reset();
+      updateDestinationFields();
+      status.textContent = 'Withdrawal request saved for review.';
+    } catch {
+      status.textContent = 'Could not confirm the save. Check withdrawal history before resubmitting.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
 <script>
   {
     const method = document.getElementById('withdraw-method');
