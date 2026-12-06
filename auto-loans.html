@@ -30,12 +30,17 @@
   <section class="section"><div class="wrap"><h2>How it works</h2><div class="tiles"><article class="tile"><h3>Amount financed</h3><p>The amount borrowed can include the purchase price and financed charges, reduced by a down payment or trade-in credit.</p></article><article class="tile"><h3>Term and monthly payment</h3><p>A longer term can lower the monthly payment while increasing total interest. Compare both numbers across offers.</p></article><article class="tile"><h3>Vehicle costs</h3><p>The loan payment is one part of ownership. Insurance, registration, and maintenance add to the total cost.</p></article></div><p class="loan-source"><a href="https://www.consumerfinance.gov/ask-cfpb/how-do-i-compare-auto-loan-offers-what-should-i-look-at-besides-the-monthly-payment-en-753/">Read the Consumer Financial Protection Bureau guide</a></p></div></section>
   <section class="section soft" id="practice-application"><div class="wrap split loan-practice">
     <div><h2>Loan worksheet</h2><p>Choose a purpose, amount, and term to review your loan details. Sign in to save one worksheet per loan type. Saving a worksheet does not submit a loan application.</p></div>
-    <form class="loan-form" data-loan-practice data-loan-type="auto" aria-label="Auto loan worksheet">
+    <form class="loan-form" data-loan-practice data-loan-type="auto" method="post" aria-label="Auto loan worksheet">
       <label for="loan-applicant">Applicant name</label>
-      <input id="loan-applicant" type="text" pattern="Jordan Sample" placeholder="Jordan Sample" autocomplete="off" aria-describedby="loan-applicant-hint" required>
+      <input id="loan-applicant" type="text" name="applicant_name" maxlength="120" autocomplete="name" aria-describedby="loan-applicant-hint" required>
       <label for="loan-email">Applicant email</label>
-      <input id="loan-email" type="email" pattern="jordan@example[.]invalid" placeholder="jordan@example.invalid" autocomplete="off" aria-describedby="loan-applicant-hint" required>
-      <p id="loan-applicant-hint">Enter the name and email shown in the fields.</p>
+      <input id="loan-email" type="email" name="applicant_email" maxlength="254" autocomplete="email" aria-describedby="loan-applicant-hint" required>
+      <p id="loan-applicant-hint">Enter your name and an email address you can access.</p>
+      <label for="loan-phone">Phone number (optional)</label>
+      <input id="loan-phone" name="phone" type="tel" autocomplete="tel" maxlength="35">
+      <label for="loan-address">Mailing address (optional)</label>
+      <textarea id="loan-address" name="mailing_address" rows="3" autocomplete="street-address" maxlength="400" aria-describedby="loan-contact-hint"></textarea>
+      <p id="loan-contact-hint">Phone and address are available for this session only.</p>
       <label for="loan-purpose">Purpose</label>
       <select id="loan-purpose" required><option value="">Choose a purpose</option><option>New vehicle purchase</option><option>Used vehicle purchase</option></select>
       <label for="loan-amount">Loan amount in USD</label>
@@ -46,7 +51,7 @@
       <p id="loan-save-status" role="status"></p>
       <a id="loan-sign-in" href="./banking.html" hidden>Sign in to save</a>
       <section class="loan-result" id="loan-result" aria-live="polite" tabindex="-1" hidden>
-        <h3>Application summary</h3>
+        <h3>Worksheet summary</h3>
         <dl><dt>Applicant</dt><dd id="summary-applicant"></dd><dt>Email</dt><dd id="summary-email"></dd><dt>Purpose</dt><dd id="summary-purpose"></dd><dt>Loan amount</dt><dd id="summary-amount"></dd><dt>Term</dt><dd id="summary-term"></dd></dl>
       </section>
     </form>
