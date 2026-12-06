@@ -24,7 +24,7 @@ const productName = (kind) => kind === 'savings' ? 'Savings' : 'Checking';
 const profileName = (row) => row.profile_type === 'business' ? 'Business' : 'Personal';
 const productNumber = (row, kind) => kind === 'savings' ? row?.savings_number : row?.account_number;
 const products = (rows) => rows.flatMap((row) => [
-  { number: row.account_number, previous: row.previous_account_number, balance: row.balance, label: `${profileName(row)} checking`, business: row.business_name },
+  { owner: row.id, paused: row.outgoing_paused, number: row.account_number, previous: row.previous_account_number, balance: row.balance, label: `${profileName(row)} checking`, business: row.business_name },
   { number: row.savings_number, balance: row.savings_balance, label: `${profileName(row)} savings`, business: row.business_name }
 ]);
 const legacyBanks = new Map([['north', 'Example bank A'], ['harbor', 'Example bank B'], ['desk', 'Grandcrest clearing example']]);
@@ -185,7 +185,10 @@ async function refresh() {
     unwrap(db.from('gc_profiles').select('*').eq('id', user.id).single())
   ]);
   const [accounts, roster, assigned] = await Promise.all([
-    admin ? readRows(db.from('gc_accounts').select('id,account_number,previous_account_number,balance,savings_number,savings_balance,profile_type,business_name').order('account_number')) : [],
+    admin ? readRows(db.from('gc_accounts').select(
+      'id,account_number,previous_account_number,balance,savings_number,savings_balance,profile_type,business_name'
+      + (typeof account.outgoing_paused === 'boolean' ? ',outgoing_paused' : '')
+    ).order('account_number')) : [],
     admin ? unwrap(db.rpc('gc_staff_roster')) : [],
     staff ? readRows(db.rpc('gc_assigned_account_products')) : []
   ]);
@@ -325,6 +328,18 @@ function renderStaffLists() {
       field.focus();
     };
     item.append(document.createElement('br'), button);
+    if (typeof row.paused === 'boolean') {
+      const pause = document.createElement('button');
+      pause.type = 'button';
+      pause.className = 'secondary';
+      pause.textContent = row.paused ? 'Resume outgoing requests' : 'Pause outgoing requests';
+      pause.onclick = () => run([pause], async () => {
+        await unwrap(db.rpc('gc_set_outgoing_pause', { customer_account: row.owner, paused: !row.paused }));
+        await refresh();
+        showMessage(row.paused ? 'Outgoing requests resumed.' : 'New outgoing requests paused for checking and savings.');
+      });
+      item.append(' ', pause);
+    }
   }, 'No matching accounts.');
   fillList('queue', transfers.filter((row) => transferStatus === 'all' || row.status === transferStatus), (item, row) => {
     item.textContent = `${dollars(row.cents)} from ${productNumber(byOwner.get(row.sender), row.source_product) || 'Unknown account'} to ${productNumber(byOwner.get(row.recipient), row.destination_product) || 'Unknown account'} · ${row.status}`;
@@ -400,6 +415,7 @@ function renderStaffManagement() {
     });
     item.append(' ', remove);
   }, staff ? 'No customers assigned.' : 'Choose a staff member to see their assignments.');
+  get('staff-assignment-count').textContent = staff ? `Assigned customers: ${assignedIds.size}` : '';
 }
 
 get('staff-member-select').onchange = renderStaffManagement;
