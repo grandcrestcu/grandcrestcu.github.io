@@ -6,7 +6,7 @@
   <title>Online Banking | Grandcrest Credit Union</title>
   <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=customer-forms">
+  <link rel="stylesheet" href="./styles.css?v=member-dashboard">
   <script type="module" src="./app.mjs?v=profile-picture"></script>
 </head>
 <body>
@@ -83,12 +83,14 @@
     </section>
     <form id="setup" hidden><h1>Set your password</h1><label>New password<input type="password" name="password" minlength="6" autocomplete="new-password" required></label><button>Save password</button></form>
     <nav id="dashboard-nav" class="dashboard-nav" aria-label="Account navigation" hidden>
-      <a data-bank-view="accounts" href="./banking.html?view=accounts">Accounts</a>
+      <a data-bank-view="accounts" href="./banking.html?view=accounts">Overview</a>
+      <a data-bank-view="details" href="./banking.html?view=details">Account details</a>
       <a data-bank-view="transfers" href="./banking.html?view=transfers">Transfers</a>
       <a data-bank-view="withdrawals" href="./banking.html?view=withdrawals">Withdrawals</a>
       <a data-bank-view="activity" href="./banking.html?view=activity">Activity</a>
       <a data-bank-view="profile" href="./banking.html?view=profile">Profile</a>
       <a data-bank-view="messages" href="./banking.html?view=messages">Messages</a>
+      <a data-bank-view="services" href="./banking.html?view=services">Account services</a>
       <a id="staff-link" data-bank-view="staff" href="./banking.html?view=staff" hidden>Staff workspace</a>
       <a id="assigned-link" data-bank-view="assigned" href="./banking.html?view=assigned" hidden>Assigned customers</a>
     </nav>
@@ -105,8 +107,8 @@
         </dl>
       </header>
       <div class="grid product-grid">
-        <section class="balance"><h2 id="checking-title">Personal checking</h2><strong id="balance"></strong><div class="account-detail"><p>Account number</p><div><span id="account-number"></span><button type="button" id="copy-number" class="secondary" aria-label="Copy checking account number">Copy</button></div></div></section>
-        <section class="balance savings"><h2 id="savings-title">Personal savings</h2><strong id="savings-balance"></strong><div class="account-detail"><p>Account number</p><div><span id="savings-number"></span><button type="button" id="copy-savings" class="secondary" aria-label="Copy savings account number">Copy</button></div></div></section>
+        <section class="balance"><h2 id="checking-title">Personal checking</h2><strong id="balance"></strong><a class="balance-link" data-bank-view="details" href="./banking.html?view=details">View account details</a></section>
+        <section class="balance savings"><h2 id="savings-title">Personal savings</h2><strong id="savings-balance"></strong><a class="balance-link" data-bank-view="details" href="./banking.html?view=details">View account details</a></section>
       </div>
       <nav class="overview-actions" aria-label="Quick actions">
         <a data-bank-view="transfers" href="./banking.html?view=transfers">Make a transfer <span aria-hidden="true">→</span></a>
@@ -120,6 +122,23 @@
         </div>
         <ul id="recent-activity"></ul>
       </section>
+    </section>
+    <section data-bank-panel="details" aria-labelledby="details-heading" hidden>
+      <h1 id="details-heading">Account details</h1>
+      <div class="grid">
+        <section class="panel member-card"><h2>Checking</h2><div class="account-detail"><p>Account number</p><div><span id="account-number"></span><button type="button" id="copy-number" class="secondary" aria-label="Copy checking account number">Copy</button></div></div></section>
+        <section class="panel member-card"><h2>Savings</h2><div class="account-detail"><p>Account number</p><div><span id="savings-number"></span><button type="button" id="copy-savings" class="secondary" aria-label="Copy savings account number">Copy</button></div></div></section>
+      </div>
+      <section class="panel member-card"><h2>Internal routing reference</h2><p><strong class="routing-id">000742001</strong></p><p>Use this reference for transfers between Grandcrest accounts.</p><a data-bank-view="transfers" href="./banking.html?view=transfers">Go to transfers</a></section>
+    </section>
+    <section data-bank-panel="services" aria-labelledby="services-heading" hidden>
+      <h1 id="services-heading">Account services</h1>
+      <div class="grid">
+        <section class="panel member-card"><h2>Manage your profile</h2><p>Update your name, profile picture, account nicknames, or activity time zone.</p><a data-bank-view="profile" href="./banking.html?view=profile">Edit profile</a></section>
+        <section class="panel member-card"><h2>Track a request</h2><p>Check the status of transfers and withdrawals you submitted for review.</p><a data-bank-view="activity" href="./banking.html?view=activity">View activity</a></section>
+        <section class="panel member-card"><h2>Contact support</h2><p>Start a conversation or check for a reply.</p><a data-bank-view="messages" href="./banking.html?view=messages">Open messages</a></section>
+        <section class="panel member-card"><h2>Sign-in and security</h2><p>Find guidance on passwords and protecting your account.</p><a href="./security.html">Visit the security center</a></section>
+      </div>
     </section>
     <section data-bank-panel="transfers" aria-labelledby="transfer-heading" hidden>
       <h1 id="transfer-heading">Transfers</h1>
