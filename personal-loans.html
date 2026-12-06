@@ -10,7 +10,27 @@
   <link rel="stylesheet" href="./site.css?v=member-guides">
   <script type="module" src="./loan-practice.mjs?v=applicant-contact"></script>
 
-  </head>
+  
+  <style>
+    .loan-guide { padding-block: clamp(2.5rem, 6vw, 5rem); background: #faf9f3; color: #172d26; }
+    .loan-guide .guide-heading { max-width: 47rem; margin-bottom: 1.5rem; }
+    .loan-guide h2 { margin: 0 0 .65rem; font: 500 clamp(2.25rem, 5vw, 3.65rem)/1.05 Georgia, serif; letter-spacing: -.04em; }
+    .loan-guide p { color: #50645a; line-height: 1.65; margin: .55rem 0 0; }
+    .loan-guide .guide-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+    .loan-guide .guide-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+    .loan-guide .guide-card { padding: clamp(1rem, 2.4vw, 1.55rem); border: 1px solid #d7ded3; border-top: 3px solid #759b74; border-radius: .65rem; background: #fff; }
+    .loan-guide h3 { margin: 0; font: 600 1.3rem/1.22 Georgia, serif; }
+    .loan-guide .guide-checklist { padding: clamp(1.15rem, 3vw, 1.8rem); border-radius: .8rem; background: #102d27; color: #fff; }
+    .loan-guide .guide-checklist ul { padding-left: 1.15rem; margin: 1rem 0; color: #dbe8de; }
+    .loan-guide .guide-checklist li + li { margin-top: .6rem; }
+    .loan-guide .guide-checklist a { color: #e3f3be; text-underline-offset: .25em; }
+    .loan-guide .guide-checklist a:focus-visible { outline: 2px solid #e3f3be; outline-offset: 3px; }
+    .loan-guide .guide-source { margin-top: 1rem; font-size: .9rem; }
+    .loan-guide .guide-source a { color: #265d48; text-underline-offset: .25em; }
+    @media (max-width: 55rem) { .loan-guide .guide-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 36rem) { .loan-guide .guide-cards { grid-template-columns: 1fr; } }
+  </style>
+</head>
 <body id="top">
   <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="mast"><div class="wrap">
@@ -27,7 +47,32 @@
     <h1>Personal loans</h1><p>A personal installment loan provides a lump sum that you repay in scheduled payments.</p>
     <a class="button" href="#practice-application">Open loan worksheet</a>
   </div></section>
-  <section class="section"><div class="wrap"><h2>How it works</h2><div class="tiles"><article class="tile"><h3>Amount and term</h3><p>The principal is the amount borrowed. The term is the period over which you repay it.</p></article><article class="tile"><h3>Interest and fees</h3><p>The annual percentage rate, or APR, helps compare borrowing costs. Ask what fees apply and how they are charged.</p></article><article class="tile"><h3>Repayment</h3><p>Compare the scheduled payment and the total amount you would repay over the entire term.</p></article></div><p class="loan-source"><a href="https://www.consumerfinance.gov/ask-cfpb/do-personal-installment-loans-have-fees-en-2120/">Read the Consumer Financial Protection Bureau guide</a></p></div></section>
+  <section class="loan-guide" aria-labelledby="loan-guide-heading">
+    <div class="wrap">
+      <header class="guide-heading">
+        <h2 id="loan-guide-heading">How it works</h2>
+        <p>A personal installment loan provides a lump sum that you repay over a set term. Compare what you receive, what you pay each month, and what you repay in total.</p>
+      </header>
+      <div class="guide-grid">
+        <div class="guide-cards">
+          <article class="guide-card"><h3>Start with the amount you need</h3><p>Separate the expense you want to cover from the amount a lender offers. Ask how much cash you will receive after any fees deducted from the proceeds.</p></article>
+          <article class="guide-card"><h3>Compare APR and fees</h3><p>Look at the annual percentage rate alongside the interest rate. Review the disclosure for origination fees, late charges, and any optional products included in the quote.</p></article>
+          <article class="guide-card"><h3>Review the repayment schedule</h3><p>Check the payment amount, due dates, and number of payments. A longer term may reduce the monthly payment while increasing total interest.</p></article>
+          <article class="guide-card"><h3>Check the terms before signing</h3><p>Ask whether collateral is required, what happens if you miss a payment, and whether any fees apply if you repay early.</p></article>
+        </div>
+        <aside class="guide-checklist" aria-labelledby="loan-checklist-heading">
+          <h3 id="loan-checklist-heading">What to compare</h3>
+          <ul>
+            <li>Net proceeds after any upfront deductions</li>
+            <li>APR, required fees, and optional products</li>
+            <li>Monthly payment and total repayment</li>
+          </ul>
+          <a href="#practice-application">Open the loan worksheet</a>
+        </aside>
+      </div>
+      <p class="guide-source"><a href="https://www.consumerfinance.gov/ask-cfpb/do-personal-installment-loans-have-fees-en-2120/">CFPB guide to personal installment loan fees</a></p>
+    </div>
+  </section>
   <section class="section soft" id="practice-application"><div class="wrap split loan-practice">
     <div><h2>Loan worksheet</h2><p>Choose a purpose, amount, and term to review your loan details. Sign in to save one worksheet per loan type. Saving a worksheet does not submit a loan application.</p></div>
     <form class="loan-form" data-loan-practice data-loan-type="personal" method="post" aria-label="Personal loan worksheet">

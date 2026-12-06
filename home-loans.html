@@ -10,7 +10,27 @@
   <link rel="stylesheet" href="./site.css?v=member-guides">
   <script type="module" src="./loan-practice.mjs?v=applicant-contact"></script>
 
-  </head>
+  
+  <style>
+    .loan-guide { padding-block: clamp(2.5rem, 6vw, 5rem); background: #faf9f3; color: #172d26; }
+    .loan-guide .guide-heading { max-width: 47rem; margin-bottom: 1.5rem; }
+    .loan-guide h2 { margin: 0 0 .65rem; font: 500 clamp(2.25rem, 5vw, 3.65rem)/1.05 Georgia, serif; letter-spacing: -.04em; }
+    .loan-guide p { color: #50645a; line-height: 1.65; margin: .55rem 0 0; }
+    .loan-guide .guide-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+    .loan-guide .guide-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+    .loan-guide .guide-card { padding: clamp(1rem, 2.4vw, 1.55rem); border: 1px solid #d7ded3; border-top: 3px solid #759b74; border-radius: .65rem; background: #fff; }
+    .loan-guide h3 { margin: 0; font: 600 1.3rem/1.22 Georgia, serif; }
+    .loan-guide .guide-checklist { padding: clamp(1.15rem, 3vw, 1.8rem); border-radius: .8rem; background: #102d27; color: #fff; }
+    .loan-guide .guide-checklist ul { padding-left: 1.15rem; margin: 1rem 0; color: #dbe8de; }
+    .loan-guide .guide-checklist li + li { margin-top: .6rem; }
+    .loan-guide .guide-checklist a { color: #e3f3be; text-underline-offset: .25em; }
+    .loan-guide .guide-checklist a:focus-visible { outline: 2px solid #e3f3be; outline-offset: 3px; }
+    .loan-guide .guide-source { margin-top: 1rem; font-size: .9rem; }
+    .loan-guide .guide-source a { color: #265d48; text-underline-offset: .25em; }
+    @media (max-width: 55rem) { .loan-guide .guide-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 36rem) { .loan-guide .guide-cards { grid-template-columns: 1fr; } }
+  </style>
+</head>
 <body id="top">
   <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="mast"><div class="wrap">
@@ -27,7 +47,32 @@
     <h1>Home loans</h1><p>A mortgage finances a home purchase. Compare the payment and upfront costs using Loan Estimates from lenders.</p>
     <a class="button" href="#practice-application">Open loan worksheet</a>
   </div></section>
-  <section class="section"><div class="wrap"><h2>How it works</h2><div class="tiles"><article class="tile"><h3>Down payment and principal</h3><p>A down payment is paid toward the purchase price. The loan principal is the amount you borrow.</p></article><article class="tile"><h3>Monthly housing payment</h3><p>In addition to principal and interest, the total payment can include amounts for property taxes, insurance, and mortgage insurance.</p></article><article class="tile"><h3>Closing costs</h3><p>Review the Loan Estimate for lender charges and other closing costs. Compare the amount due at closing across offers.</p></article></div><p class="loan-source"><a href="https://www.consumerfinance.gov/owning-a-home/loan-estimate/">Read the Consumer Financial Protection Bureau guide</a></p></div></section>
+  <section class="loan-guide" aria-labelledby="loan-guide-heading">
+    <div class="wrap">
+      <header class="guide-heading">
+        <h2 id="loan-guide-heading">How it works</h2>
+        <p>A home loan spreads repayment over a set term. Use the Loan Estimate to compare the projected monthly payment, closing costs, and cash needed at closing.</p>
+      </header>
+      <div class="guide-grid">
+        <div class="guide-cards">
+          <article class="guide-card"><h3>Estimate the amount you’ll borrow</h3><p>Start with the purchase price and your planned down payment. Check how the loan amount and term affect the estimated principal and interest payment.</p></article>
+          <article class="guide-card"><h3>Review the full monthly cost</h3><p>Check property taxes, homeowners insurance, and any mortgage insurance. Budget separately for association dues and expenses the lender will not collect with the payment.</p></article>
+          <article class="guide-card"><h3>Understand the rate and payment</h3><p>Check whether the rate is fixed or adjustable, whether it is locked, and which parts of the projected payment could change.</p></article>
+          <article class="guide-card"><h3>Compare closing costs and cash to close</h3><p>Review lender fees, points, and credits. Cash to close reflects the amount due at closing after items such as deposits and credits are taken into account.</p></article>
+        </div>
+        <aside class="guide-checklist" aria-labelledby="loan-checklist-heading">
+          <h3 id="loan-checklist-heading">What to compare</h3>
+          <ul>
+            <li>Loan amount, term, and rate type</li>
+            <li>Projected monthly payment and costs billed separately</li>
+            <li>Itemized closing costs and estimated cash to close</li>
+          </ul>
+          <a href="#practice-application">Open the loan worksheet</a>
+        </aside>
+      </div>
+      <p class="guide-source"><a href="https://www.consumerfinance.gov/owning-a-home/loan-estimate/">CFPB Loan Estimate explainer</a></p>
+    </div>
+  </section>
   <section class="section soft" id="practice-application"><div class="wrap split loan-practice">
     <div><h2>Loan worksheet</h2><p>Choose a purpose, amount, and term to review your loan details. Sign in to save one worksheet per loan type. Saving a worksheet does not submit a loan application.</p></div>
     <form class="loan-form" data-loan-practice data-loan-type="home" method="post" aria-label="Home loan worksheet">

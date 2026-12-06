@@ -8,10 +8,29 @@
   <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./site.css?v=member-guides">
-  <script type="module" src="./loan-practice.mjs?v=saved-worksheets"></script>
   <script type="module" src="./loan-practice.mjs?v=applicant-contact"></script>
 
-  </head>
+  
+  <style>
+    .loan-guide { padding-block: clamp(2.5rem, 6vw, 5rem); background: #faf9f3; color: #172d26; }
+    .loan-guide .guide-heading { max-width: 47rem; margin-bottom: 1.5rem; }
+    .loan-guide h2 { margin: 0 0 .65rem; font: 500 clamp(2.25rem, 5vw, 3.65rem)/1.05 Georgia, serif; letter-spacing: -.04em; }
+    .loan-guide p { color: #50645a; line-height: 1.65; margin: .55rem 0 0; }
+    .loan-guide .guide-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+    .loan-guide .guide-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+    .loan-guide .guide-card { padding: clamp(1rem, 2.4vw, 1.55rem); border: 1px solid #d7ded3; border-top: 3px solid #759b74; border-radius: .65rem; background: #fff; }
+    .loan-guide h3 { margin: 0; font: 600 1.3rem/1.22 Georgia, serif; }
+    .loan-guide .guide-checklist { padding: clamp(1.15rem, 3vw, 1.8rem); border-radius: .8rem; background: #102d27; color: #fff; }
+    .loan-guide .guide-checklist ul { padding-left: 1.15rem; margin: 1rem 0; color: #dbe8de; }
+    .loan-guide .guide-checklist li + li { margin-top: .6rem; }
+    .loan-guide .guide-checklist a { color: #e3f3be; text-underline-offset: .25em; }
+    .loan-guide .guide-checklist a:focus-visible { outline: 2px solid #e3f3be; outline-offset: 3px; }
+    .loan-guide .guide-source { margin-top: 1rem; font-size: .9rem; }
+    .loan-guide .guide-source a { color: #265d48; text-underline-offset: .25em; }
+    @media (max-width: 55rem) { .loan-guide .guide-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 36rem) { .loan-guide .guide-cards { grid-template-columns: 1fr; } }
+  </style>
+</head>
 <body id="top">
   <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="mast"><div class="wrap">
@@ -28,7 +47,32 @@
     <h1>Auto loans</h1><p>An auto loan finances a vehicle. Compare the amount financed, APR, loan length, and total repayment.</p>
     <a class="button" href="#practice-application">Open loan worksheet</a>
   </div></section>
-  <section class="section"><div class="wrap"><h2>How it works</h2><div class="tiles"><article class="tile"><h3>Amount financed</h3><p>The amount borrowed can include the purchase price and financed charges, reduced by a down payment or trade-in credit.</p></article><article class="tile"><h3>Term and monthly payment</h3><p>A longer term can lower the monthly payment while increasing total interest. Compare both numbers across offers.</p></article><article class="tile"><h3>Vehicle costs</h3><p>The loan payment is one part of ownership. Insurance, registration, and maintenance add to the total cost.</p></article></div><p class="loan-source"><a href="https://www.consumerfinance.gov/ask-cfpb/how-do-i-compare-auto-loan-offers-what-should-i-look-at-besides-the-monthly-payment-en-753/">Read the Consumer Financial Protection Bureau guide</a></p></div></section>
+  <section class="loan-guide" aria-labelledby="loan-guide-heading">
+    <div class="wrap">
+      <header class="guide-heading">
+        <h2 id="loan-guide-heading">How it works</h2>
+        <p>An auto loan finances part of a vehicle purchase. Start with the written purchase price, then compare financing terms and the ongoing cost of owning the vehicle.</p>
+      </header>
+      <div class="guide-grid">
+        <div class="guide-cards">
+          <article class="guide-card"><h3>Work out the amount financed</h3><p>Ask for the vehicle price, taxes, fees, and add-ons in writing. Check how your down payment and trade-in credit affect the amount you borrow.</p></article>
+          <article class="guide-card"><h3>Review your trade-in balance</h3><p>If you owe more on your trade-in than it is worth, ask where the difference appears in the offer. Rolling that balance into the new loan increases the amount financed.</p></article>
+          <article class="guide-card"><h3>Compare financing offers</h3><p>Compare the APR, amount financed, loan term, monthly payment, and total repayment. Ask which products or charges are optional.</p></article>
+          <article class="guide-card"><h3>Budget for vehicle ownership</h3><p>Allow for insurance, registration, fuel or charging, and maintenance. A longer loan term may lower the payment while increasing interest costs.</p></article>
+        </div>
+        <aside class="guide-checklist" aria-labelledby="loan-checklist-heading">
+          <h3 id="loan-checklist-heading">What to compare</h3>
+          <ul>
+            <li>Vehicle price and itemized charges</li>
+            <li>Down payment, trade-in credit, and any balance carried over</li>
+            <li>APR, term, monthly payment, and total repayment</li>
+          </ul>
+          <a href="#practice-application">Open the loan worksheet</a>
+        </aside>
+      </div>
+      <p class="guide-source"><a href="https://www.consumerfinance.gov/ask-cfpb/how-do-i-compare-auto-loan-offers-what-should-i-look-at-besides-the-monthly-payment-en-753/">CFPB guide to comparing auto loan offers</a></p>
+    </div>
+  </section>
   <section class="section soft" id="practice-application"><div class="wrap split loan-practice">
     <div><h2>Loan worksheet</h2><p>Choose a purpose, amount, and term to review your loan details. Sign in to save one worksheet per loan type. Saving a worksheet does not submit a loan application.</p></div>
     <form class="loan-form" data-loan-practice data-loan-type="auto" method="post" aria-label="Auto loan worksheet">
@@ -41,7 +85,6 @@
       <input id="loan-phone" name="phone" type="tel" autocomplete="tel" maxlength="35">
       <label for="loan-address">Mailing address (optional)</label>
       <textarea id="loan-address" name="mailing_address" rows="3" autocomplete="street-address" maxlength="400" aria-describedby="loan-contact-hint"></textarea>
-      <p id="loan-contact-hint">Phone and address are available for this session only.</p>
       <p id="loan-contact-hint">Your contact details are saved with this worksheet when you sign in.</p>
       <label for="loan-purpose">Purpose</label>
       <select id="loan-purpose" required><option value="">Choose a purpose</option><option>New vehicle purchase</option><option>Used vehicle purchase</option></select>
