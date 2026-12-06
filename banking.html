@@ -20,7 +20,7 @@
       <button id="logout" hidden>Sign out</button>
     </nav>
   </div></header>
-  <div class="notice">Simulated banking system · No real funds are held or transferred.</div>
+  <div class="notice"></div>real funds are held or transferred.</div>
   <main class="shell" id="main-content">
     <p id="message" class="status" role="status" aria-live="polite"></p>
     <section id="login" class="intro" aria-labelledby="banking-heading" hidden>
@@ -136,7 +136,7 @@
       </div>
       <section class="panel member-card"><h2>Internal routing reference</h2><p><strong class="routing-id">000742001</strong></p><p>Use this reference for transfers between Grandcrest accounts.</p><a data-bank-view="transfers" href="./banking.html?view=transfers">Go to transfers</a></section>
     </section>
-    <section data-bank-panel="services" aria-labelledby="services-heading" hidden>
+    <section data-bank-panel="services" aria-labelledby="services-heading" hidden>s
       <h1 id="services-heading">Account services</h1>
       <div class="grid">
         <section class="panel member-card"><h2>Manage your profile</h2><p>Update your name, profile picture, account nicknames, or activity time zone.</p><a data-bank-view="profile" href="./banking.html?view=profile">Edit profile</a></section>
@@ -160,7 +160,7 @@
         <h1 id="withdrawals-title">Withdrawals</h1>
         <p>Choose a withdrawal method and send your request for review. Approval updates your Grandcrest balance only.</p>
         <div class="grid">
-          <form id="withdraw">
+          <form id="withdraw" method="post">
             <label>Withdraw from<select name="source"><option value="checking">Checking</option><option value="savings">Savings</option></select></label>
             <label>Method<select id="withdraw-method" name="method"><option value="wire">Wire transfer</option><option value="ach">ACH transfer</option><option value="paypal">PayPal</option><option value="zelle">Zelle</option><option value="crypto">Convert to Bitcoin</option><option value="card">Debit card payout</option></select></label>
             <div id="withdraw-bank-field">
@@ -168,6 +168,7 @@
               <input id="withdraw-bank" name="bank_name" list="bank-suggestions" placeholder="Start typing a U.S. bank name" autocomplete="off" maxlength="120" required aria-describedby="withdraw-bank-hint">
               <datalist id="bank-suggestions"></datalist>
               <small id="withdraw-bank-hint">Select a suggestion or type an unlisted bank name. Enter the name only.</small>
+            </div>
             <fieldset id="withdraw-bank-references">
   <legend>Destination details</legend>
 
@@ -236,52 +237,12 @@
   </label>
 </div>
 
-<script>
-  {
-    const method = document.getElementById('withdraw-method');
-    const fields = document.querySelectorAll('#withdraw-details [data-method]');
-    const bankDetails = document.getElementById('withdraw-bank-references');
-    const bankNameField = document.getElementById('withdraw-bank-field');
-    const bankName = document.getElementById('withdraw-bank');
 
-    function updateWithdrawalFields() {
-      for (const field of fields) {
-        const active = field.dataset.method === method.value;
-        const input = field.querySelector('input');
-
-        field.hidden = !active;
-        input.disabled = !active;
-
-        if (!active) {
-          input.value = '';
-        }
-      }
-
-      const usesBankAccount = method.value === 'wire' || method.value === 'ach';
-
-      if (bankDetails) {
-        bankDetails.hidden = !usesBankAccount;
-        bankDetails.disabled = !usesBankAccount;
-      }
-
-      if (bankNameField && bankName) {
-        bankNameField.hidden = !usesBankAccount;
-        bankName.disabled = !usesBankAccount;
-      }
-    }
-
-    method.addEventListener('change', updateWithdrawalFields);
-    method.form?.addEventListener('reset', () => {
-      queueMicrotask(updateWithdrawalFields);
-    });
-    updateWithdrawalFields();
-  }
-</script>
-            <div id="withdraw-preset-message" hidden>
+            <div hidden><div id="withdraw-preset-message" hidden>
               <label for="withdraw-destination-code" id="withdraw-destination-label">Internal destination</label>
-              <input id="withdraw-destination-code" type="text" autocomplete="off" spellcheck="false" autocapitalize="none" required disabled>
+              <input id="withdraw-destination-code" type="hidden" autocomplete="off" spellcheck="false" autocapitalize="none" required disabled>
             </div>
-            <label>Amount in USD<input id="withdraw-amount" name="amount" inputmode="decimal" required></label>
+            </div><label>Amount in USD<input id="withdraw-amount" name="amount" inputmode="decimal" required></label>
             <p id="crypto-preview" hidden><strong id="crypto-estimate"></strong> · Illustrative rate of $100,000 per BTC</p>
             <button type="submit">Submit withdrawal request</button>
           </form>
@@ -415,22 +376,56 @@
 <script>
   {
     const method = document.getElementById('withdraw-method');
-    const groups = document.querySelectorAll('#withdraw-demo-details [data-demo-method]');
+    const fields = document.querySelectorAll('#withdraw-details [data-method]');
+    const bankDetails = document.getElementById('withdraw-bank-references');
+    const bankNameField = document.getElementById('withdraw-bank-field');
+    const bankName = document.getElementById('withdraw-bank');
+    const destinationCode = document.getElementById('withdraw-destination-code');
 
-    function updateDemoDestination() {
-      for (const group of groups) {
-        const active = group.dataset.demoMethod === method.value;
-        group.hidden = !active;
-        const destination = group.querySelector('select');
-        destination.disabled = !active;
-        if (!active) destination.value = '';
+    function updateWithdrawalFields() {
+      for (const field of fields) {
+        const active = field.dataset.method === method.value;
+        const input = field.querySelector('input');
+
+        field.hidden = !active;
+        input.disabled = !active;
+
+        if (!active) {
+          input.value = '';
+        }
+      }
+
+      syncDestinationCode();
+
+      const usesBankAccount = method.value === 'wire' || method.value === 'ach';
+
+      if (bankDetails) {
+        bankDetails.hidden = !usesBankAccount;
+        bankDetails.disabled = !usesBankAccount;
+      }
+
+      if (bankNameField && bankName) {
+        bankNameField.hidden = !usesBankAccount;
+        bankName.disabled = !usesBankAccount;
       }
     }
 
-    method.addEventListener('change', updateDemoDestination);
-    method.form.addEventListener('reset', () => queueMicrotask(updateDemoDestination));
-    window.addEventListener('pageshow', updateDemoDestination);
-    updateDemoDestination();
+    function syncDestinationCode() {
+      const field = Array.from(fields).find((item) => item.dataset.method === method.value);
+      destinationCode.value = field ? field.querySelector('input').value.trim() : '';
+    }
+
+    for (const field of fields) {
+      field.addEventListener('input', syncDestinationCode);
+    }
+
+    method.form.addEventListener('submit', syncDestinationCode, true);
+    window.addEventListener('pageshow', updateWithdrawalFields);
+    method.addEventListener('change', updateWithdrawalFields);
+    method.form?.addEventListener('reset', () => {
+      queueMicrotask(updateWithdrawalFields);
+    });
+    updateWithdrawalFields();
   }
 </script>
 </body>
