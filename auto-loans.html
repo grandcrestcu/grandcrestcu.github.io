@@ -8,7 +8,7 @@
   <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./site.css?v=loan-guides">
-  <script type="module" src="./loan-practice.mjs?v=applicant-fields"></script>
+  <script type="module" src="./loan-practice.mjs?v=saved-worksheets"></script>
 
   </head>
 <body id="top">
@@ -29,8 +29,8 @@
   </div></section>
   <section class="section"><div class="wrap"><h2>How it works</h2><div class="tiles"><article class="tile"><h3>Amount financed</h3><p>The amount borrowed can include the purchase price and financed charges, reduced by a down payment or trade-in credit.</p></article><article class="tile"><h3>Term and monthly payment</h3><p>A longer term can lower the monthly payment while increasing total interest. Compare both numbers across offers.</p></article><article class="tile"><h3>Vehicle costs</h3><p>The loan payment is one part of ownership. Insurance, registration, and maintenance add to the total cost.</p></article></div><p class="loan-source"><a href="https://www.consumerfinance.gov/ask-cfpb/how-do-i-compare-auto-loan-offers-what-should-i-look-at-besides-the-monthly-payment-en-753/">Read the Consumer Financial Protection Bureau guide</a></p></div></section>
   <section class="section soft" id="practice-application"><div class="wrap split loan-practice">
-    <div><h2>Loan worksheet</h2><p>Choose a purpose, amount, and term to review your loan details. This worksheet stays in your browser.</p></div>
-    <form class="loan-form" data-loan-practice aria-label="Auto loan worksheet">
+    <div><h2>Loan worksheet</h2><p>Choose a purpose, amount, and term to review your loan details. Sign in to save one worksheet per loan type. Worksheets are for simulated lending.</p></div>
+    <form class="loan-form" data-loan-practice data-loan-type="auto" aria-label="Auto loan worksheet">
       <label for="loan-applicant">Applicant name</label>
       <input id="loan-applicant" type="text" pattern="Jordan Sample" placeholder="Jordan Sample" autocomplete="off" aria-describedby="loan-applicant-hint" required>
       <label for="loan-email">Applicant email</label>
@@ -42,7 +42,9 @@
       <input id="loan-amount" type="number" min="1" max="100000000" step="0.01" inputmode="decimal" required>
       <label for="loan-term">Repayment term</label>
       <select id="loan-term" required><option value="">Choose a term</option><option value="24">24 months</option><option value="36">36 months</option><option value="48">48 months</option><option value="60">60 months</option><option value="72">72 months</option></select>
-      <button class="button" type="submit" disabled>Review application</button>
+      <button class="button" type="submit" disabled>Save worksheet</button>
+      <p id="loan-save-status" role="status"></p>
+      <a id="loan-sign-in" href="./banking.html" hidden>Sign in to save</a>
       <section class="loan-result" id="loan-result" aria-live="polite" tabindex="-1" hidden>
         <h3>Application summary</h3>
         <dl><dt>Applicant</dt><dd id="summary-applicant"></dd><dt>Email</dt><dd id="summary-email"></dd><dt>Purpose</dt><dd id="summary-purpose"></dd><dt>Loan amount</dt><dd id="summary-amount"></dd><dt>Term</dt><dd id="summary-term"></dd></dl>
