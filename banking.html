@@ -7,11 +7,176 @@
   <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css?v=dashboard-activity">
-  <script type="module" src="./app.mjs?v=withdrawal-reference-entry"></script>
   <script type="module" src="./app.mjs?v=live-market-estimate"></script>
   <style>
     #crypto-preview {
       display: none !important;
+    }
+    /* Customer access */
+    #login[hidden], #login [hidden], #setup[hidden] { display: none !important; }
+    body:has(#login:not([hidden])),
+    body:has(#setup:not([hidden])) {
+      background: #faf9f3;
+      color: #172d26;
+    }
+    body:has(#login:not([hidden])) .portal-header,
+    body:has(#setup:not([hidden])) .portal-header {
+      background: #fff;
+      border-bottom-color: #d7ded3;
+    }
+    body:has(#login:not([hidden])) .portal-footer,
+    body:has(#setup:not([hidden])) .portal-footer {
+      background: #102d27;
+      border-top-color: #d9eeab;
+    }
+    #login.intro {
+      --access-forest: #123c32;
+      --access-muted: #50645a;
+      --access-line: #d7ded3;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+      align-items: stretch;
+      gap: 0;
+      max-width: 74rem;
+      margin: clamp(1.5rem, 4vw, 3.5rem) auto clamp(2.5rem, 6vw, 5rem);
+      border: 1px solid var(--access-line);
+      border-radius: 1.25rem;
+      background: #fff;
+      box-shadow: 0 1rem 3rem #173d2712;
+      overflow: hidden;
+    }
+    #login .welcome {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: #102d27;
+      color: #fff;
+    }
+    #login .welcome-copy {
+      padding: clamp(1.7rem, 4.6vw, 4rem);
+      background: none;
+    }
+    #login .welcome h1 {
+      max-width: 10ch;
+      margin: 0;
+      font: 500 clamp(2.9rem, 6vw, 5.3rem)/.97 Georgia, serif;
+      letter-spacing: -.045em;
+    }
+    #login .welcome-copy > p {
+      max-width: 34ch;
+      color: #dbe8de;
+      font-size: 1.07rem;
+      margin: 1.1rem 0 0;
+    }
+    #login .registration-steps {
+      border-top-color: #729589;
+      color: #e4eee7;
+    }
+    #login .registration-steps li + li { margin-top: .35rem; }
+    #login .welcome-photo {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1.55;
+      min-height: 0;
+      margin-top: auto;
+      object-fit: cover;
+      object-position: center 42%;
+    }
+    #login .sign-in-card {
+      align-self: center;
+      min-width: 0;
+      padding: clamp(1.35rem, 4vw, 3.4rem);
+    }
+    #login .auth-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .3rem;
+      margin: 0 0 1.8rem;
+      padding: .3rem;
+      border: 1px solid var(--access-line);
+      border-radius: .65rem;
+      background: #e9efe5;
+    }
+    #login .auth-switch button {
+      min-height: 44px;
+      border-radius: .45rem;
+      color: #284d42;
+      background: transparent;
+    }
+    #login .auth-switch button[aria-pressed="true"] {
+      color: var(--access-forest);
+      background: #fff;
+      box-shadow: 0 1px 4px #102d2726;
+    }
+    #login .sign-in-card form {
+      display: grid;
+      gap: .95rem;
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+    #login .form-heading h2,
+    #setup h1 {
+      margin: 0;
+      color: #172d26;
+      font: 500 clamp(2.1rem, 4.5vw, 3.15rem)/1.05 Georgia, serif;
+      letter-spacing: -.035em;
+    }
+    #login .form-heading p,
+    #setup > p {
+      margin: .55rem 0 0;
+      color: #50645a;
+    }
+    #login .sign-in-card label { color: #172d26; }
+    #login .sign-in-card input,
+    #login .sign-in-card select,
+    #setup input {
+      min-height: 50px;
+      border-color: #a8b9ad;
+      border-radius: .55rem;
+      background: #fafcf9;
+      font-size: 1rem;
+    }
+    #login .sign-in-card input:focus,
+    #login .sign-in-card select:focus,
+    #setup input:focus { background: #fff; }
+    #login .sign-in-card :is(a, button, input, select):focus-visible,
+    #setup :is(a, button, input):focus-visible {
+      outline: 2px solid #527e39;
+      outline-offset: 3px;
+    }
+    #login .auth-submit,
+    #setup button {
+      width: 100%;
+      min-height: 50px;
+      border-radius: .5rem;
+      background: #123c32;
+      color: #fff;
+      font-weight: 750;
+    }
+    #login .auth-submit:hover,
+    #setup button:hover { background: #1b5344; }
+    #login .portal-help {
+      margin-top: 1.45rem;
+      border-top: 1px solid var(--access-line);
+      text-align: center;
+    }
+    #login .portal-help a { color: var(--access-forest); }
+    #setup:not([hidden]) {
+      width: min(100%, 32rem);
+      margin: clamp(2rem, 7vw, 5rem) auto;
+      padding: clamp(1.3rem, 5vw, 2.8rem);
+      border: 1px solid #d7ded3;
+      border-radius: 1.25rem;
+      background: #fff;
+      box-shadow: 0 1rem 3rem #173d2712;
+    }
+    @media (max-width: 48rem) {
+      #login.intro { grid-template-columns: 1fr; }
+      #login .welcome h1 { max-width: none; }
+      #login .welcome-photo { display: none; }
+      #login .sign-in-card { padding: clamp(1.1rem, 5vw, 2.1rem); }
     }
   </style>
 </head>
@@ -27,12 +192,13 @@
     </nav>
   </div></header>
   <main class="shell" id="main-content">
+    <noscript><p>Enable JavaScript to use online banking. <a href="./support.html">Visit the help center</a>.</p></noscript>
     <p id="message" class="status" role="status" aria-live="polite"></p>
     <section id="login" class="intro" aria-labelledby="banking-heading" hidden>
       <div class="welcome">
         <div class="welcome-copy">
-          <h1 id="banking-heading">Online<br> banking</h1>
-          <p>View your balance, follow transfers, or reach Grandcrest support.</p>
+          <h1 id="banking-heading">Online banking</h1>
+          <p>View your balances, track account activity, and contact Grandcrest support in one place.</p>
           <div class="registration-steps" id="registration-steps" hidden>
             <h2>What happens next</h2>
             <ol><li>Set a password and confirm your email.</li><li>Sign in to find your account number and activity.</li></ol>
@@ -46,7 +212,7 @@
           <button type="button" id="show-sign-up" aria-controls="sign-up" aria-pressed="false">Create an account</button>
         </div>
         <form id="sign-in" method="post">
-          <div class="form-heading"><h2>Welcome back</h2><p>Customers and staff use the same Grandcrest sign-in.</p></div>
+          <div class="form-heading"><h2>Welcome back</h2><p>Sign in with the email address you use for Grandcrest.</p></div>
           <label>Email address<input type="email" name="email" autocomplete="username" required></label>
           <div class="password-field">
             <label for="sign-in-password">Password</label>
@@ -86,7 +252,7 @@
         <p class="portal-help"><a href="./support.html">Need help signing in?</a></p>
       </div>
     </section>
-    <form id="setup" method="post" hidden><h1>Set your password</h1><label>New password<input type="password" name="password" minlength="6" autocomplete="new-password" required></label><button>Save password</button></form>
+    <form id="setup" method="post" hidden><h1>Set your password</h1><p>Choose a password for Grandcrest Online Banking.</p><label>New password<input type="password" name="password" minlength="6" autocomplete="new-password" required></label><button>Save password</button></form>
     <nav id="dashboard-nav" class="dashboard-nav" aria-label="Account navigation" hidden>
       <a data-bank-view="accounts" href="./banking.html?view=accounts">Overview</a>
       <a data-bank-view="details" href="./banking.html?view=details">Account details</a>
@@ -250,7 +416,6 @@
               </div>
             </div>
             <label>Amount in USD<input id="withdraw-amount" name="amount" inputmode="decimal" required></label>
-            <p id="crypto-preview" hidden><strong id="crypto-estimate"></strong> · Illustrative rate of $100,000 per BTC</p>
             <p id="bitcoin-market-estimate" role="status" hidden></p>
             <button type="submit">Submit withdrawal request</button>
           </form>
