@@ -522,6 +522,17 @@
     @media (max-width: 49rem) {
       [data-bank-panel="activity"] .activity-columns { grid-template-columns: minmax(0, 1fr); }
     }
+
+    #edit-profile .profile-verification {
+      padding: .9rem 1rem;
+      border: 1px solid #d7ded3;
+      border-radius: .65rem;
+      background: #edf3ea;
+    }
+    #edit-profile .profile-verification h2 { margin: 0; font-size: 1rem; }
+    #edit-profile .profile-verification small { color: #50645a; font-weight: 500; }
+    #edit-profile .profile-verification p { color: #50645a; margin: .35rem 0 0; }
+    #edit-profile .profile-verification a { display: inline-flex; align-items: center; min-height: 44px; color: #123c32; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -1366,6 +1377,12 @@
           </div></fieldset>
           <button type="submit">Save profile</button>
           <p id="profile-status" role="status" aria-live="polite"></p>
+          <section class="profile-verification" aria-labelledby="identity-verification-heading" data-verification-url="">
+            <h2 id="identity-verification-heading">Identity verification <small>(optional)</small></h2>
+            <p id="identity-verification-unavailable">Identity verification is currently unavailable. You can still save your profile.</p>
+            <a id="identity-verification-link" hidden>Verify identity</a>
+          </section>
+
         </form>
       </div>
     </section>
@@ -1664,6 +1681,22 @@
     progress.hidden = false;
     review.hidden = false;
     showStage(0);
+  }
+</script>
+
+<script>
+  {
+    const verification = document.querySelector('#edit-profile [data-verification-url]');
+    const providerUrl = verification.dataset.verificationUrl.trim();
+    if (providerUrl && URL.canParse(providerUrl)) {
+      const url = new URL(providerUrl);
+      if (url.protocol === 'https:' && !url.username && !url.password) {
+        const link = document.getElementById('identity-verification-link');
+        link.href = url.href;
+        link.hidden = false;
+        document.getElementById('identity-verification-unavailable').hidden = true;
+      }
+    }
   }
 </script>
 </body>
