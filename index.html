@@ -150,6 +150,171 @@
       }
       .home-header:has(.home-menu[aria-expanded="true"]) .nav { display: grid; }
     }
+
+    .home-content .hero {
+      background: radial-gradient(ellipse at 82% 12%, #234a3c 0, transparent 58%), #102d27;
+    }
+    .home-content .hero-grid {
+      grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr);
+      gap: clamp(1.8rem, 5vw, 4.7rem);
+      padding-block: clamp(2.4rem, 6vw, 5.25rem);
+    }
+    .home-content .hero h1 { max-width: 11ch; font-size: clamp(3.05rem, 6.9vw, 6.3rem); text-wrap: balance; }
+    .home-content .hero p { max-width: 39ch; margin: 1.15rem 0 1.5rem; line-height: 1.65; }
+    .home-content .hero .actions { gap: .65rem; }
+    .home-content .hero-image {
+      border: 1px solid #749184; border-radius: 1.05rem; box-shadow: 0 .7rem 2.5rem #061d1760;
+    }
+    .home-content .hero-image img { aspect-ratio: 6 / 5; object-position: center; }
+    .home-content .quick {
+      padding-block: .85rem; background: #e7eee1; border-bottom: 1px solid #d7e1d3;
+    }
+    .home-content .quick-grid { gap: .55rem; }
+    .home-content .quick a {
+      position: relative; align-content: center; min-height: 4.8rem;
+      border: 1px solid #d1ddce; border-radius: .65rem; padding: .75rem 2rem .75rem .8rem;
+      background: #f8fbf5; color: #173d31;
+    }
+    .home-content .quick a::after {
+      content: ""; position: absolute; right: .8rem; top: 50%;
+      width: .42rem; height: .42rem; border: solid currentColor; border-width: 1.5px 1.5px 0 0;
+      transform: translateY(-50%) rotate(45deg);
+    }
+    .home-content .quick a:hover { background: #eff5e8; border-color: #98ad93; }
+    .home-content .quick strong { line-height: 1.25; }
+    .home-content .quick span { font-size: .8rem; line-height: 1.35; }
+    .home-content .home-accounts { background: #faf9f3; }
+    .home-content .section-heading { margin-bottom: clamp(1.25rem, 3vw, 2.25rem); }
+    .home-content .section-heading h2 { text-wrap: balance; }
+    .home-content .card {
+      padding: clamp(1.2rem, 3vw, 1.85rem);
+      border-top: 3px solid #507d62; border-radius: .85rem;
+      box-shadow: 0 .4rem 1.25rem #102d2709;
+    }
+    .home-content .card:nth-child(2) { background: #f0f5eb; border-top-color: #8fa774; }
+    .home-content .card:nth-child(3) { background: #fffdf6; border-top-color: #a69258; }
+    .home-content .card p { margin-bottom: 1rem; }
+    .home-content .card a {
+      display: inline-flex; gap: .5rem; align-items: center; min-height: 44px;
+      text-decoration-thickness: 1px; font-size: .9rem;
+    }
+    .home-content .feature { background: #e9efe5; }
+    .home-content .feature-grid {
+      grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center;
+    }
+    .home-content .feature .section-heading { margin: 0; }
+    .home-content .feature-links { border: 1px solid #ccd9cc; border-radius: .8rem; background: #fbfcf8; }
+    .home-content .feature-links a { min-height: 60px; padding: .8rem 1.1rem; border-color: #d8e0d5; color: #214739; }
+    .home-content .feature-links li:last-child a { border-bottom: 0; }
+    .home-content .feature-links a span {
+      display: grid; place-items: center; flex: 0 0 1.8rem; height: 1.8rem;
+      border-radius: 50%; background: #e7efe3;
+    }
+    .home-content .home-support { background: #fdfcf7; }
+    .home-content .support-grid { align-items: center; }
+    .home-content .faq { padding: .25rem 1rem; border: 1px solid #d8e1d6; border-radius: .8rem; background: #fff; }
+    .home-content .faq details:last-child { border-bottom: 0; }
+    .home-content .faq summary { color: #244b3b; }
+    .footer { border-top: 3px solid #d9eeab; }
+    .footer .footer-grid { gap: 1.25rem 1.8rem; }
+    .footer .footer-contact {
+      display: flex; align-items: center; gap: .5rem; width: fit-content; min-height: 44px;
+      margin-top: .55rem; color: #e0efb9; font-size: .9rem; font-weight: 650;
+    }
+    .footer nav a, .footer-end a { display: flex; align-items: center; width: fit-content; min-height: 44px; }
+    .footer nav { gap: 0; }
+    .footer nav strong { margin-bottom: .3rem; }
+    .footer a:focus-visible { outline-color: #d9eeab; }
+    .footer-end { align-items: center; gap: .2rem 1.25rem; margin-top: 1.25rem; padding-top: .55rem; }
+    .footer-top-link { gap: .45rem; margin-inline-start: auto; }
+    @media (max-width: 44rem) {
+      .home-content .hero-grid, .home-content .feature-grid { grid-template-columns: 1fr; }
+      .home-content .hero h1 { font-size: clamp(2.7rem, 10vw, 4.6rem); }
+      .home-content .hero p { margin-block: .9rem 1.15rem; }
+      .home-content .hero-image img { aspect-ratio: 16 / 10; }
+      .home-content .quick a { min-height: 4.4rem; }
+      .footer .footer-grid > div { grid-column: 1 / -1; }
+    }
+    @media (max-width: 25rem) {
+      .home-content .hero .actions .button { min-height: 44px; padding-inline: .7rem; font-size: .86rem; }
+      .home-content .quick a { padding-right: 1.55rem; }
+      .home-content .quick a::after { right: .65rem; }
+      .footer-top-link { margin-inline-start: 0; }
+    }
+
+    .home-content .home-help { background: #f2f5ed; }
+    .home-help-banner {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.2rem 2rem; align-items: center;
+      padding: clamp(1.25rem, 4vw, 2.65rem); border-radius: 1.15rem; color: white;
+      background: radial-gradient(ellipse at 88% 0, #315849 0, transparent 70%), #102d27;
+    }
+    .home-help-banner p { color: #dbe8de; max-width: 42ch; margin: .65rem 0 0; }
+    .home-help-banner .actions { gap: .6rem; }
+    .home-help-banner .button { gap: .45rem; background: #d9eeab; color: #102d27; }
+    .home-help-banner .button:hover { background: #ebf7cf; }
+    .home-help-banner .button.secondary { background: transparent; color: white; border-color: #9cb3a7; }
+    .home-help-banner .button.secondary:hover { background: #274c3e; }
+    .home-help-banner a:focus-visible { outline-color: #d9eeab; }
+    .home-faq-layout {
+      display: grid; grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr);
+      align-items: start; gap: 1.2rem clamp(1.3rem, 5vw, 4rem); margin-top: clamp(1.7rem, 4vw, 3.25rem);
+    }
+    .home-faq-intro h3 { font: 500 clamp(1.75rem, 3.8vw, 2.7rem)/1.08 Georgia, serif; letter-spacing: -.025em; }
+    .home-faq-intro p { color: #50645a; margin: .55rem 0 0; }
+    .home-faq-list { display: grid; gap: .55rem; }
+    .home-faq-list details { padding: 0; border: 1px solid #d7e1d4; border-radius: .65rem; background: #fff; }
+    .home-faq-list details[open] { background: #fdfefb; border-color: #8fa78c; }
+    .home-faq-list summary {
+      display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+      min-height: 52px; padding: .65rem .9rem; list-style: none; color: #214739; line-height: 1.35;
+    }
+    .home-faq-list summary::-webkit-details-marker { display: none; }
+    .home-faq-list summary::after {
+      content: ""; flex: 0 0 1.55rem; height: 1.55rem; border-radius: 50%;
+      background: linear-gradient(#265845, #265845) center / .62rem 2px no-repeat,
+        linear-gradient(#265845, #265845) center / 2px .62rem no-repeat, #e9efe5;
+    }
+    .home-faq-list details[open] summary::after {
+      background: linear-gradient(#265845, #265845) center / .62rem 2px no-repeat, #e9efe5;
+    }
+    .home-faq-list details p { padding: 0 .9rem .85rem; margin: 0; max-width: 65ch; }
+    .home-footer .footer-grid { row-gap: 1.2rem; }
+    .home-footer .home-footer-brand { min-width: 0; }
+    .home-footer nav a, .home-footer .footer-end a { text-decoration: none; }
+    .home-footer nav a:hover, .home-footer .footer-end a:hover { text-decoration: underline; }
+    .home-footer .footer-end { margin-top: 1.1rem; }
+    .home-footer .footer-top-link {
+      border: 1px solid #729085; border-radius: .45rem; padding: .35rem .65rem;
+    }
+    @media (max-width: 60rem) { .home-help-banner { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 44rem) {
+      .home-faq-layout { grid-template-columns: minmax(0, 1fr); }
+      .home-footer .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .home-footer .home-footer-brand { grid-column: 1 / -1; border-bottom: 1px solid #527267; padding-bottom: .7rem; }
+      .home-footer .footer-end { column-gap: .9rem; }
+    }
+    @media (max-width: 30rem) { .home-help-banner .actions { display: grid; grid-template-columns: minmax(0, 1fr); } }
+    .home-content .home-headquarters { background: #faf9f3; }
+    .headquarters-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr);
+      align-items: center;
+      gap: clamp(1.25rem, 5vw, 4rem);
+    }
+    .headquarters-figure {
+      margin: 0; overflow: hidden; border: 1px solid #d9e1d4; border-radius: 1rem;
+      background: #e9efe5; box-shadow: 0 .65rem 2rem #102d2712;
+    }
+    .headquarters-figure img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+    .headquarters-figure figcaption {
+      padding: .65rem .9rem; border-top: 1px solid #d9e1d4;
+      background: #fffef9; color: #50645a; font-size: .8rem;
+    }
+    .headquarters-copy p { max-width: 38ch; margin: .9rem 0 1.1rem; color: #50645a; }
+    .headquarters-copy .button { gap: .5rem; }
+    @media (max-width: 44rem) {
+      .headquarters-grid { grid-template-columns: minmax(0, 1fr); }
+    }
   </style>
   <script>
     const callback = new URLSearchParams(location.hash.slice(1));
@@ -185,11 +350,14 @@
   </header>
 
   <main id="main-content">
+  <main id="main-content" class="home-content">
     <section class="hero" aria-labelledby="home-heading">
       <div class="wrap hero-grid">
         <div>
           <h1 id="home-heading">Banking that’s easier to keep track of.</h1>
           <p>See checking and savings in one place, follow account activity, and contact Grandcrest support from your dashboard.</p>
+          <h1 id="home-heading">See your accounts clearly.</h1>
+          <p>View your checking and savings balances, follow account activity, and message Grandcrest support in one place.</p>
           <div class="actions">
             <a class="button" href="./banking.html?view=signup">Create an account</a>
             <a class="button secondary" href="./digital-banking.html">Explore digital banking</a>
@@ -211,26 +379,32 @@
     </nav>
 
     <section class="section" aria-labelledby="accounts-heading">
+    <section class="section home-accounts" aria-labelledby="accounts-heading">
       <div class="wrap">
         <div class="section-heading">
           <h2 id="accounts-heading">Explore accounts and lending</h2>
           <p>See what you can manage online and find guides for your next financial decision.</p>
+          <p>Explore everyday banking and learn what to compare before you borrow.</p>
         </div>
         <div class="cards">
           <article class="card">
             <h3>Checking</h3>
             <p>Review everyday activity and find your checking account details in your dashboard.</p>
             <a href="./checking.html">Explore checking</a>
+            <a href="./checking.html">Explore checking <span aria-hidden="true">→</span></a>
           </article>
           <article class="card">
             <h3>Savings</h3>
             <p>Set savings aside, give your account a nickname, and keep track of your balance.</p>
             <a href="./savings.html">Explore savings</a>
+            <p>See your savings balance and find your account details in Online Banking.</p>
+            <a href="./savings.html">Explore savings <span aria-hidden="true">→</span></a>
           </article>
           <article class="card">
             <h3>Lending</h3>
             <p>Learn how common loan types work and which terms to compare.</p>
             <a href="./loans.html">Explore lending guides</a>
+            <a href="./loans.html">Explore lending guides <span aria-hidden="true">→</span></a>
           </article>
         </div>
       </div>
@@ -255,8 +429,30 @@
         <div class="support-copy">
           <h2 id="support-heading">How can we help?</h2>
           <p>Browse the help center or sign in to send a private message to Grandcrest support.</p>
+    <section class="section home-headquarters" aria-labelledby="headquarters-heading">
+      <div class="wrap headquarters-grid">
+        <figure class="headquarters-figure">
+          <img src="./grandcrest-headquarters-v2.png" width="1536" height="1024" loading="lazy" decoding="async" alt="Concept rendering of Grandcrest Credit Union with customers outside and staff helping customers inside">
+          <figcaption>Headquarters concept rendering</figcaption>
+        </figure>
+        <div class="headquarters-copy">
+          <h2 id="headquarters-heading">About Grandcrest</h2>
+          <p>Learn about Grandcrest, explore membership, and see what you can manage through Online Banking.</p>
+          <a class="button secondary" href="./about.html">Learn about Grandcrest <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section home-support home-help" aria-labelledby="support-heading">
+      <div class="wrap">
+        <div class="home-help-banner">
+          <div>
+            <h2 id="support-heading">How can we help?</h2>
+            <p>Find answers about online banking, account requests, and loan applications.</p>
+          </div>
           <div class="actions">
             <a class="button" href="./support.html">Visit the help center</a>
+            <a class="button" href="./support.html">Visit the help center <span aria-hidden="true">→</span></a>
             <a class="button secondary" href="./banking.html?support=1">Message support</a>
           </div>
         </div>
@@ -269,20 +465,40 @@
             <summary>Why is my transfer request pending?</summary>
             <p>A request stays pending while it awaits review. Open Activity to check its status.</p>
           </details>
+        <div class="home-faq-layout">
+          <div class="home-faq-intro">
+            <h3 id="faq-heading">Frequently asked questions</h3>
+            <p>Choose a question to see the answer.</p>
+          </div>
+          <div class="home-faq-list" aria-labelledby="faq-heading">
+          <details name="grandcrest-faq"><summary>Where do I find my account number?</summary><p>Sign in and open Account details to find your checking and savings account numbers.</p></details>
+          <details name="grandcrest-faq"><summary>Why is my transfer request pending?</summary><p>A pending request is awaiting review. Open Activity to see the latest status before submitting it again.</p></details>
+          <details name="grandcrest-faq"><summary>Where can I check a withdrawal request?</summary><p>Open Activity and look under Withdrawal history. Expand Destination details to see the recipient information available for that request.</p></details>
+          <details name="grandcrest-faq"><summary>What if I can’t sign in?</summary><p>Check that you’re using the email address you registered with. If you still can’t sign in, visit the Help Center.</p></details>
+          <details name="grandcrest-faq"><summary>What if my confirmation email hasn’t arrived?</summary><p>Check your spam or junk folder and check the address you entered during registration. If you still can’t find the message, contact support.</p></details>
+          <details name="grandcrest-faq"><summary>How do I update my phone number or mailing address?</summary><p>Sign in, open Profile, make your changes, and select Save profile.</p></details>
+          <details name="grandcrest-faq"><summary>Can I open a personal or business profile?</summary><p>On the account creation screen, choose the profile type that fits your needs. The business option also asks for your business name.</p></details>
+          <details name="grandcrest-faq"><summary>Does submitting a loan application guarantee approval?</summary><p>The application receipt confirms submission. Approval and funding are subject to review.</p></details>
+          <details name="grandcrest-faq"><summary>Where can I find my loan application reference?</summary><p>Sign in and return to the page for the loan type you applied for. The application section can show your latest receipt, including its reference number.</p></details>
+          <details name="grandcrest-faq"><summary>What should I do if I spot unfamiliar activity?</summary><p>Contact Grandcrest support promptly. Include the date and amount if available. Keep passwords and verification codes out of your message.</p></details>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="footer">
+  <footer class="footer home-footer">
     <div class="wrap">
       <div class="footer-grid">
         <div>
+        <div class="home-footer-brand">
           <a class="brand" href="./index.html">
             <img src="./brand.svg" width="42" height="42" alt="">
             <span><strong>Grandcrest</strong><small>Credit Union</small></span>
           </a>
           <p class="footer-note">Account guides and support for Grandcrest Online Banking.</p>
+          <a class="footer-contact" href="./support.html">Visit the help center <span aria-hidden="true">→</span></a>
         </div>
         <nav aria-label="Banking">
           <strong>Banking</strong>
@@ -310,6 +526,7 @@
         <a href="./privacy.html">Privacy</a>
         <a href="./terms.html">Terms of use</a>
         <a href="#top">Back to top ↑</a>
+        <a class="footer-top-link" href="#top">Back to top <span aria-hidden="true">↑</span></a>
       </div>
     </div>
   </footer>
