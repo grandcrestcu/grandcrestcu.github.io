@@ -33,24 +33,24 @@ const usesBankDirectory = (method) => method === 'wire' || method === 'ach';
 const withdrawalMethods = {
   wire: { label: 'Wire transfer' },
   ach: { label: 'ACH transfer' },
-  paypal: { label: 'PayPal', destinationCode: 'paypal-sandbox', destinationLabel: 'Internal PayPal reference' },
-  zelle: { label: 'Zelle', destinationCode: 'zelle-sandbox', destinationLabel: 'Internal Zelle reference' },
-  crypto: { label: 'Bitcoin conversion', destinationCode: 'crypto-sandbox', destinationLabel: 'Internal Bitcoin reference' },
-  card: { label: 'Debit card payout', destinationCode: 'card-sandbox', destinationLabel: 'Internal debit card reference' }
+  paypal: { label: 'PayPal', recipientField: 'paypalRecipient', recipientLabel: 'PayPal email' },
+  zelle: { label: 'Zelle', recipientField: 'zelleContact', recipientLabel: 'Zelle contact' },
+  crypto: { label: 'Bitcoin conversion', recipientField: 'bitcoinWallet', recipientLabel: 'Bitcoin wallet' },
+  card: { label: 'Debit card payout', recipientField: 'debitCard', recipientLabel: 'Debit card payout' }
 };
 function withdrawalDestination(row) {
   const method = withdrawalMethods[row.method];
-  const preset = method.destinationCode === row.destination
-    ? `${method.destinationLabel} (${row.destination})` : '';
-  const destination = row.destination_bank_name || legacyBanks.get(row.destination) || preset || 'Withdrawal destination';
   if (usesBankDirectory(row.method)) {
+    const bank = row.destination_bank_name || legacyBanks.get(row.destination) || 'Bank destination';
     if (row.recipient_routing_number && row.recipient_account_last_four) {
-      const lastFour = row.recipient_account_last_four;
-      return `${destination} · Routing ${row.recipient_routing_number} · Account ending in ${lastFour}`;
+      return `${bank} · Routing ${row.recipient_routing_number} · Account ending in ${row.recipient_account_last_four}`;
     }
-    return `${destination} · Recipient routing and account numbers unavailable for this request.`;
+    return `${bank} · Recipient routing and account numbers unavailable for this request.`;
   }
-  return destination;
+  if (row.recipient_payout_display && method?.recipientLabel) {
+    return `${method.recipientLabel} · ${row.recipient_payout_display}`;
+  }
+  return 'Recipient details unavailable for this request.';
 }
 
 function withdrawalDetails(row) {
@@ -694,20 +694,7 @@ function updateWithdrawalDestinations() {
   const bankReferences = get('withdraw-bank-references');
   bankReferences.hidden = !bankMethod;
   bankReferences.disabled = !bankMethod;
-  const destination = get('withdraw-destination-code');
-  get('withdraw-preset-message').hidden = bankMethod;
-  destination.disabled = bankMethod;
-  if (!bankMethod) {
-    const { destinationLabel, destinationCode } = withdrawalMethods[method];
-    if (destination.pattern !== destinationCode) destination.value = '';
-    get('withdraw-destination-label').textContent = destinationLabel;
-    destination.pattern = destinationCode;
-    destination.maxLength = destinationCode.length;
-    destination.title = `Enter ${destinationCode}`;
-    destination.placeholder = destinationCode;
-  } else {
-    destination.value = '';
-  }
+
   bank.disabled = !bankMethod;
   bank.required = bankMethod;
 }
@@ -763,9 +750,11 @@ submit('withdraw', async (form) => {
       recipient_account: account
     }));
   } else {
-    const destination = withdrawalMethods[method]?.destinationCode;
-    if (!destination) throw new Error('Choose a withdrawal method.');
-    await unwrap(db.rpc('gc_request_withdrawal', { ...request, destination_code: destination }));
+    const field = withdrawalMethods[method]?.recipientField;
+    const destination = field ? String(form.get(field) || '').trim() : '';
+    if (!field) throw new Error('Choose a withdrawal method.');
+    if (!destination || destination.length > 254) throw new Error('Enter the recipient details.');
+    await unwrap(db.rpc('gc_request_named_payout', { ...request, recipient_destination: destination }));
   }
   get('withdraw').reset();
   updateWithdrawalDestinations();

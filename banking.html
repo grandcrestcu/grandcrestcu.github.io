@@ -7,7 +7,7 @@
   <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="./brand.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css?v=dashboard-activity">
-  <script type="module" src="./app.mjs?v=dob-country-autofill"></script>
+  <script type="module" src="./app.mjs?v=saved-payout-destinations"></script>
   <style>
     #crypto-preview {
       display: none !important;
@@ -533,9 +533,110 @@
     #edit-profile .profile-verification small { color: #50645a; font-weight: 500; }
     #edit-profile .profile-verification p { color: #50645a; margin: .35rem 0 0; }
     #edit-profile .profile-verification a { display: inline-flex; align-items: center; min-height: 44px; color: #123c32; font-weight: 700; }
+
+    /* Portal footer */
+    .portal-footer.portal-footer-v2 {
+      color: #f6faf6;
+      background: #102d27;
+      border-top: 3px solid #d9eeab;
+    }
+    .portal-footer-v2 .portal-footer-feature {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(1rem, 4vw, 3rem);
+      padding-block: clamp(1.45rem, 4vw, 2.6rem);
+    }
+    .portal-footer-v2 .portal-footer-brand {
+      display: inline-flex;
+      align-items: center;
+      justify-self: start;
+      gap: .72rem;
+      text-decoration: none;
+    }
+    .portal-footer-v2 .portal-footer-brand img { display: block; border-radius: .65rem; }
+    .portal-footer-v2 .portal-footer-brand strong { display: block; font: 700 1.65rem/1 Georgia, serif; }
+    .portal-footer-v2 .portal-footer-brand small {
+      display: block;
+      margin-top: .28rem;
+      font-size: .65rem;
+      font-weight: 750;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+    .portal-footer-v2 .portal-footer-support {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .7rem 1.1rem;
+      padding: .9rem 1rem;
+      border: 1px solid #45685b;
+      border-radius: .7rem;
+      background: #183d33;
+    }
+    .portal-footer-v2 .portal-footer-support h2 { margin: 0; font: 650 1rem/1.25 system-ui, sans-serif; }
+    .portal-footer-v2 .portal-footer-support p { margin: .25rem 0 0; color: #d2dfd7; font-size: .87rem; }
+    .portal-footer-v2 .portal-footer-button {
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      min-height: 44px;
+      padding: .45rem .8rem;
+      border-radius: .5rem;
+      background: #d9eeab;
+      color: #102d27;
+      font-size: .87rem;
+      font-weight: 750;
+      text-decoration: none;
+    }
+    .portal-footer-v2 .portal-footer-button:hover { background: #e7f5c6; }
+    .portal-footer-v2 .portal-footer-links {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 1rem 2rem;
+      padding-block: 1.2rem;
+      border-block: 1px solid #3b5c51;
+    }
+    .portal-footer-v2 .portal-footer-links nav {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-content: start;
+      justify-items: start;
+      column-gap: .7rem;
+    }
+    .portal-footer-v2 .portal-footer-links h2 {
+      grid-column: 1 / -1;
+      margin: 0 0 .35rem;
+      font: 700 .92rem/1.25 system-ui, sans-serif;
+    }
+    .portal-footer-v2 :is(.portal-footer-links, .portal-footer-end) a {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      min-height: 44px;
+      color: #d2dfd7;
+      font-size: .86rem;
+      line-height: 1.25;
+      text-decoration: none;
+      text-underline-offset: .24em;
+    }
+    .portal-footer-v2 :is(.portal-footer-links, .portal-footer-end) a:hover { text-decoration: underline; }
+    .portal-footer-v2 a:focus-visible { outline: 2px solid #d9eeab; outline-offset: 4px; }
+    .portal-footer-v2 .portal-footer-end {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: .25rem 1rem;
+      padding-block: .65rem;
+    }
+    @media (max-width: 47rem) {
+      .portal-footer-v2 .portal-footer-feature { grid-template-columns: minmax(0, 1fr); }
+      .portal-footer-v2 .portal-footer-links nav { grid-template-columns: minmax(0, 1fr); }
+    }
   </style>
 </head>
-<body>
+<body id="top">
   <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="portal-header"><div class="shell masthead">
     <a class="brand bank-home" href="./index.html"><img src="./brand.svg" width="44" height="44" alt=""><span><strong>Grandcrest</strong><small>Credit Union</small></span></a>
@@ -1443,14 +1544,22 @@
     </form>
     </section>
   </main>
-  <footer class="portal-footer">
+  <footer class="portal-footer portal-footer-v2">
     <div class="shell">
-      <div class="footer-main">
-        <div>
-          <a class="brand bank-home" href="./index.html"><img src="./brand.svg" width="44" height="44" alt=""><span><strong>Grandcrest</strong><small>Credit Union</small></span></a>
-          <p>Find answers about signing in, account numbers, and transfers.</p>
-          <a class="footer-help" href="./support.html">Visit the help center</a>
+      <div class="portal-footer-feature">
+        <a class="portal-footer-brand" href="./index.html">
+          <img src="./brand.svg" width="44" height="44" alt="">
+          <span><strong>Grandcrest</strong><small>Credit Union</small></span>
+        </a>
+        <div class="portal-footer-support">
+          <div>
+            <h2>How can we help?</h2>
+            <p>Find answers about sign-in, account details, and transfers.</p>
+          </div>
+          <a class="portal-footer-button" href="./support.html">Visit the help center <span aria-hidden="true">→</span></a>
         </div>
+      </div>
+      <div class="portal-footer-links">
         <nav aria-labelledby="footer-banking">
           <h2 id="footer-banking">Banking</h2>
           <a href="./banking.html">Online banking</a>
@@ -1458,14 +1567,17 @@
           <a href="./membership.html">Membership</a>
         </nav>
         <nav aria-labelledby="footer-resources">
-          <h2 id="footer-resources">Resources</h2>
+          <h2 id="footer-resources">Resources and policies</h2>
           <a href="./security.html">Security</a>
           <a href="./accessibility.html">Accessibility</a>
           <a href="./privacy.html">Privacy</a>
           <a href="./terms.html">Terms of use</a>
         </nav>
       </div>
-      <div class="footer-bottom"><a href="./about.html">About Grandcrest</a></div>
+      <div class="portal-footer-end">
+        <a href="./about.html">About Grandcrest</a>
+        <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+      </div>
     </div>
   </footer>
 <script>
