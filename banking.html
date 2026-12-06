@@ -372,6 +372,156 @@
     #sign-up .registration-review div { padding-block: .35rem; }
     #sign-up .registration-review dt { color: #50645a; font-size: .8rem; }
     #sign-up .registration-review dd { margin: .1rem 0 0; overflow-wrap: anywhere; }
+
+    /* Account activity */
+    [data-bank-panel="activity"][hidden] { display: none !important; }
+    [data-bank-panel="activity"] {
+      --activity-ink: #172d26;
+      --activity-muted: #50645a;
+      --activity-line: #dbe3d8;
+      --activity-sage: #eef3e9;
+      margin-bottom: clamp(2rem, 5vw, 4rem);
+    }
+    [data-bank-panel="activity"] .activity-hero {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: .9rem 1.5rem;
+      margin-bottom: 1rem;
+      padding: clamp(1.2rem, 4vw, 2.45rem);
+      border: 1px solid #264c40;
+      border-radius: 1rem;
+      background: radial-gradient(ellipse at 100% 0%, #315748 0%, transparent 68%), #102d27;
+      color: #fff;
+    }
+    [data-bank-panel="activity"] .activity-hero h1 {
+      margin: 0;
+      font: 500 clamp(2.1rem, 5.5vw, 3.8rem)/1.03 Georgia, serif;
+      letter-spacing: -.04em;
+      color: #fff;
+    }
+    [data-bank-panel="activity"] .activity-hero p {
+      max-width: 40ch;
+      margin: .55rem 0 0;
+      color: #dbe8df;
+      font-size: .95rem;
+      line-height: 1.5;
+    }
+    [data-bank-panel="activity"] .activity-overview-link {
+      display: inline-flex;
+      align-items: center;
+      gap: .6rem;
+      min-height: 44px;
+      padding: .45rem .75rem;
+      border: 1px solid #809f91;
+      border-radius: .45rem;
+      color: #f4faf4;
+      font-weight: 650;
+      font-size: .85rem;
+      text-decoration: none;
+    }
+    [data-bank-panel="activity"] .activity-overview-link:hover { background: #315748; }
+    [data-bank-panel="activity"] .activity-columns {
+      display: grid;
+      grid-template-columns: minmax(0, .91fr) minmax(0, 1.09fr);
+      align-items: start;
+      gap: .9rem;
+    }
+    [data-bank-panel="activity"] .activity {
+      min-width: 0;
+      padding: 0;
+      border: 1px solid var(--activity-line);
+      border-radius: .95rem;
+      background: #fff;
+    }
+    [data-bank-panel="activity"] .activity-panel-heading {
+      padding: .95rem clamp(.9rem, 2.5vw, 1.35rem);
+      border-bottom: 1px solid var(--activity-line);
+      border-radius: .95rem .95rem 0 0;
+      background: var(--activity-sage);
+    }
+    [data-bank-panel="activity"] .activity-panel-heading h2 {
+      margin: 0;
+      color: var(--activity-ink);
+      font: 600 clamp(1.2rem, 2.8vw, 1.6rem)/1.18 Georgia, serif;
+      letter-spacing: -.02em;
+    }
+    [data-bank-panel="activity"] .activity > ul { margin: 0; padding: 0; list-style: none; }
+    [data-bank-panel="activity"] .activity > ul > li {
+      margin: 0;
+      padding: .9rem clamp(.9rem, 2.5vw, 1.35rem);
+      border: 0;
+      color: var(--activity-muted);
+    }
+    [data-bank-panel="activity"] .activity > ul > li + li { border-top: 1px solid var(--activity-line); }
+    [data-bank-panel="activity"] .activity-entry {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+      align-items: start;
+      gap: .25rem .7rem;
+    }
+    [data-bank-panel="activity"] .activity-entry > strong {
+      color: var(--activity-ink);
+      font-size: clamp(.9rem, 2vw, 1rem);
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+    [data-bank-panel="activity"] .activity-amount { text-align: right; font-variant-numeric: tabular-nums; }
+    [data-bank-panel="activity"] .activity-entry time { color: var(--activity-muted); font-size: .82rem; }
+    [data-bank-panel="activity"] .activity-status {
+      justify-self: end;
+      padding: .15rem .52rem;
+      border-radius: 999px;
+      background: #e9efeb;
+      color: #29463a;
+      font-size: .72rem;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+    [data-bank-panel="activity"] .activity-status[data-status="pending"] { background: #f8edcc; color: #654700; }
+    [data-bank-panel="activity"] .activity-status[data-status="approved"] { background: #e2f1e4; color: #1a542d; }
+    [data-bank-panel="activity"] .activity-status[data-status="rejected"] { background: #f9e5e5; color: #782d33; }
+    [data-bank-panel="activity"] .activity details { margin-top: .35rem; }
+    [data-bank-panel="activity"] .activity details summary {
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      min-height: 44px;
+      color: #235540;
+      font-size: .85rem;
+      font-weight: 650;
+      cursor: pointer;
+      list-style: none;
+    }
+    [data-bank-panel="activity"] .activity details summary::-webkit-details-marker { display: none; }
+    [data-bank-panel="activity"] .activity details summary::before {
+      content: "";
+      width: .42rem;
+      height: .42rem;
+      border: solid currentColor;
+      border-width: 0 1.5px 1.5px 0;
+      transform: rotate(-45deg);
+    }
+    [data-bank-panel="activity"] .activity details[open] summary::before { transform: rotate(45deg); }
+    [data-bank-panel="activity"] .activity details p {
+      margin: 0;
+      padding: .75rem .85rem;
+      border-inline-start: 3px solid #97ae8f;
+      border-radius: .3rem .55rem .55rem .3rem;
+      background: var(--activity-sage);
+      color: #314c40;
+      line-height: 1.55;
+      font-size: .87rem;
+      overflow-wrap: anywhere;
+    }
+    [data-bank-panel="activity"] :is(a, summary):focus-visible {
+      outline: 2px solid #6b934c;
+      outline-offset: 3px;
+    }
+    @media (max-width: 49rem) {
+      [data-bank-panel="activity"] .activity-columns { grid-template-columns: minmax(0, 1fr); }
+    }
   </style>
 </head>
 <body>
@@ -799,8 +949,27 @@
       </div>
     </section>
     <section data-bank-panel="activity" aria-labelledby="activity-heading" hidden>
-      <h1 id="activity-heading">Account activity</h1>
-      <div class="grid"><section class="panel activity"><h2>Transfers and adjustments</h2><ul id="history"></ul></section><section class="panel activity"><h2>Withdrawal history</h2><ul id="withdrawal-history"></ul></section></div>
+      <header class="activity-hero">
+        <div>
+          <h1 id="activity-heading">Account activity</h1>
+          <p>Review transfers, balance adjustments, and withdrawal requests.</p>
+        </div>
+        <a class="activity-overview-link" data-bank-view="accounts" href="./banking.html?view=accounts">Account overview <span aria-hidden="true">→</span></a>
+      </header>
+      <div class="activity-columns">
+        <section class="panel activity" aria-labelledby="transfer-activity-heading">
+          <header class="activity-panel-heading">
+            <h2 id="transfer-activity-heading">Transfers and adjustments</h2>
+          </header>
+          <ul id="history"></ul>
+        </section>
+        <section class="panel activity" aria-labelledby="withdrawal-history-heading">
+          <header class="activity-panel-heading">
+            <h2 id="withdrawal-history-heading">Withdrawal history</h2>
+          </header>
+          <ul id="withdrawal-history"></ul>
+        </section>
+      </div>
     </section>
     <section class="panel withdrawal-panel" data-bank-panel="withdrawals" aria-labelledby="withdrawals-title" hidden>
         <h1 id="withdrawals-title">Withdrawals</h1>
